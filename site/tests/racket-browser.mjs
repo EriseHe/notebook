@@ -11,18 +11,26 @@ const lecture = 'content/notes/理论/Programming Languages/3. Lecture 3';
 const notes = (await fs.readFile(path.join(repoRoot, lecture + '.md'), 'utf8')).replace(/\r\n/g, '\n');
 const blocks = Array.from(notes.matchAll(/^~~~racket\n([\s\S]*?)^~~~$/gm), (match) => match[1]);
 const modules = blocks.filter((code) => /^#lang plai-typed\n[\s\S]*\S/.test(code));
-assert.equal(modules.length, 2);
+assert.ok(modules.length > 2, 'The note contains independent teaching modules and the complete interpreter');
+const interpreterIndex = modules.length - 1;
 const originals = [
   ['lecture3a.rkt', 'a2d15b1ace9dae4f1dc044920fdc23b6f4d1069dea37ad9d6d6f2602c8670ddb'],
   ['lecture3b.rkt', '3e0811251cc1f5b9336738a3a0b248bcae729cd33de3d3720ef3a1f519c116a6'],
 ];
+const sourceModules = await Promise.all(
+  originals.map(([name]) =>
+    fs.readFile(path.join(repoRoot, 'docs/lecture-sources/programming-languages', name), 'utf8'),
+  ),
+);
 for (const [index, [name, expected]] of originals.entries()) {
-  assert.equal(createHash('sha256').update(modules[index]).digest('hex'), expected, name);
+  assert.equal(createHash('sha256').update(sourceModules[index]).digest('hex'), expected, name);
   if (process.env.NOTEBOOK_LECTURE_DIR) {
     const source = await fs.readFile(path.join(process.env.NOTEBOOK_LECTURE_DIR, name), 'utf8');
-    assert.equal(source, modules[index], name);
+    assert.equal(source, sourceModules[index], name);
   }
 }
+
+assert.equal(modules[interpreterIndex], sourceModules[1], 'The complete interpreter remains unchanged');
 
 const preview = await startServer({ outputDir: path.join(repoRoot, '.quiet-reader/dist'), port: 0 });
 let browser;
@@ -43,7 +51,7 @@ try {
   await page.setViewport({ width: 390, height: 844 });
   await page.goto(preview.url + encodePath(lecture + '.html'));
   const cells = await page.$$('.racket-runner');
-  assert.equal(cells.length, 2, 'Only the two complete modules are editable');
+  assert.equal(cells.length, modules.length, 'Each complete teaching module is editable');
 
   const checkedCell = (index, selector) =>
     `.racket-runner textarea[aria-label="Racket module ${index + 1}"]${selector}`;
@@ -93,13 +101,14 @@ try {
   }
   assert.equal(await cells[0].$eval('pre', (node) => getComputedStyle(node).display), 'none');
 
-  assert.match(await run(0, modules[0]), /^3\n7\n"hello"[\s\S]*'#\(1 2\)[\s\S]*#<procedure:map>/);
-  assert.equal(await run(1, modules[1]), '(No output)');
+  assert.equal(await run(0, modules[0]), '3\n7\n"hello"\n');
+  assert.match(await run(0, sourceModules[0]), /^3\n7\n"hello"[\s\S]*'#\(1 2\)[\s\S]*#<procedure:map>/);
+  assert.equal(await run(interpreterIndex, modules[interpreterIndex]), '(No output)');
   const cases = blocks.find((code) => code.startsWith("(test (parse '7)"));
   assert.ok(cases);
   const tested = await run(
-    1,
-    modules[1] + '\n' + cases + "\n(eval (parse '(+ 2 (* 3 4))))\n",
+    interpreterIndex,
+    modules[interpreterIndex] + '\n' + cases + "\n(eval (parse '(+ 2 (* 3 4))))\n",
     'Finished',
     true,
   );
@@ -107,10 +116,10 @@ try {
   assert.equal((tested.match(/^good /gm) || []).length, (cases.match(/^\(test /gm) || []).length);
   assert.doesNotMatch(tested, /\bbad\b|exception/);
 
-  await button(1, 'Reset');
-  assert.equal((await read(1)).trimEnd(), modules[1].trimEnd());
-  assert.equal(await status(1), 'Ready');
-  assert.equal(await cells[1].$eval('pre', (node) => node.hidden), true);
+  await button(interpreterIndex, 'Reset');
+  assert.equal((await read(interpreterIndex)).trimEnd(), modules[interpreterIndex].trimEnd());
+  assert.equal(await status(interpreterIndex), 'Ready');
+  assert.equal(await cells[interpreterIndex].$eval('pre', (node) => node.hidden), true);
 
   assert.match(await run(0, '#lang plai-typed\n(+ 3 "hello")', 'Execution failed'), /typecheck failed/i);
   assert.match(

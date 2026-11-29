@@ -1,6 +1,6 @@
 # Racket on the Notebook
 
-Open **Edit and run Racket** beneath either complete module in Lecture 3. Use Run or Ctrl/Command + Enter. Reset restores the code from the note and clears the output. Reset also cancels an active run. The arithmetic module defines an interpreter. Append the examples from Section 3.5 to exercise it.
+Open **Edit and run Racket** beneath an independent teaching module or the complete arithmetic interpreter in Lecture 3. Use Run or Ctrl/Command + Enter. Reset restores the code from the note and clears the output. Reset also cancels an active run. The arithmetic module defines an interpreter. Append the examples from Section 3.5 to exercise it.
 
 In an Obsidian note, add the YAML property `racket-runner: true` to enable editors for complete fenced `racket` modules declaring `#lang plai-typed`, `#lang racket`, or `#lang racket/base`. Snippets retain their ordinary code formatting. Editor changes live in the current page. The note stays editable in Markdown as before.
 
@@ -34,7 +34,7 @@ npm run test:browser
 npm run test:racket
 ```
 
-The build downloads and verifies pinned guest components on the first build containing an opt-in note. The download cache lives in `.tools/racket-downloads/`. Builds publish the guest and emulator assets alongside existing reader assets. The Racket test runs against the built website and asserts the exact SHA-256 digests of the two originals embedded in Lecture 3. Set `NOTEBOOK_LECTURE_DIR` to the directory containing the originals to also compare the files directly. Set `BROWSER_NAME=firefox` and `BROWSER_PATH` to select a local Firefox. The GitHub Actions matrix covers Chrome and Firefox.
+The build downloads and verifies pinned guest components on the first build containing an opt-in note. The download cache lives in `.tools/racket-downloads/`. Builds publish the guest and emulator assets alongside existing reader assets. The Racket test runs against the built website and asserts the exact SHA-256 digests of both archived originals and checks that the full arithmetic interpreter in Lecture 3 is unchanged. Set `NOTEBOOK_LECTURE_DIR` to the directory containing the originals to also compare the files directly. Set `BROWSER_NAME=firefox` and `BROWSER_PATH` to select a local Firefox. The GitHub Actions matrix covers Chrome and Firefox.
 
 The suite exercises both originals, every Section 3.5 test, the result `14` for `(+ 2 (* 3 4))`, compile and runtime errors, absent output, keyboard execution, mobile layout, cancellation and reset, output escaping, network isolation, and the source, output, memory, and execution-time limits.
 
