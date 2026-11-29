@@ -30,7 +30,7 @@ status=0
   ulimit -f 130
   ulimit -n 64
   ulimit -u 32
-  exec $bb chpst -u nobody:nogroup "$racket" /program.rkt
+  exec $bb su -p -s /bin/sh -c 'exec /racket/bin/racket /program.rkt' nobody
 ) </dev/null >/output/stdout 2>/output/stderr || status=$?
 printf 'NOTEBOOK_EXIT=%s\n' "$status"
 $bb base64 -w 0 /output/stdout

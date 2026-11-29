@@ -84,7 +84,7 @@
 
       job.timer = setTimeout(
         () => finish('Limit reached', 'The Racket runtime took too long to start.'),
-        120000,
+        180000,
       );
       worker.addEventListener('error', () =>
         finish('Runner unavailable', 'The Racket worker could not start. Reload the page and try again.'),

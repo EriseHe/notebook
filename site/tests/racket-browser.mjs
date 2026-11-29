@@ -64,7 +64,7 @@ try {
   async function waitFor(index, expected) {
     await page.waitForFunction(
       (i) => !document.querySelectorAll('.racket-runner button:first-child')[i].disabled,
-      { timeout: 190000 },
+      { timeout: 250000 },
       index,
     );
     const text = await output(index);

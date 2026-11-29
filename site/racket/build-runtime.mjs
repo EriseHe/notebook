@@ -44,9 +44,10 @@ const sources = {
     '5a0648df38b9b4228f25de2d7c28288a4743425bcb1a907398200b1a5a73a7af',
     'f1d440b4d0552ff0692822b80bdc6d6f42e80850',
   ],
-  busybox: [
-    'https://busybox.net/downloads/binaries/1.35.0-i686-linux-musl/busybox',
-    '27e409705b29937b9a6105038d9c2e3eb8dc3e2c8d606d22872dbde7f47c000f',
+  'busybox.deb': [
+    debian + 'b/busybox/busybox-static_1.35.0-4+deb12u1+b1_i386.deb',
+    '725ef9e6fbac4ab79b353165b05005e8c140d6e42177ebbc202ff1e13ded8b7c',
+    'd6dba27d7ab2009d8f0c280f1931e544140a724e',
   ],
   'bios.bin': [bios + 'seabios.bin', '73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98'],
   'vgabios.bin': [bios + 'vgabios.bin', 'a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880'],
@@ -137,7 +138,7 @@ async function assembleRuntime() {
     'libc6.deb',
     'libgcc.deb',
     'libffi.deb',
-    'busybox',
+    'busybox.deb',
   ];
   const [linux, racket, libraries, libc, libgcc, libffi, busybox] = await Promise.all(names.map(download));
   const entries = new Map();
@@ -157,7 +158,7 @@ async function assembleRuntime() {
       entries,
     );
   }
-  entries.set('bin/busybox', { mode: 0o100755, data: busybox });
+  await extractDeb(busybox, (name) => name === 'bin/busybox' && name, entries);
   entries.set('bin/sh', { mode: 0o120777, data: 'busybox' });
   entries.set('dev/console', { mode: 0o20600, major: 5, minor: 1 });
   entries.set('dev/null', { mode: 0o20666, major: 1, minor: 3 });
