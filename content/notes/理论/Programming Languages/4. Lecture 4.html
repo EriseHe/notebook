@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>4. Lecture 4 — E.H. Notebook</title>
+<meta name="description" content="Goal: Extend our arithmetic interpreter with variables, lazy evaluation and first-class functions without accidentally changing variable bindings.Sources: Instructor’s Le">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+<link rel="stylesheet" href="/notebook/assets/racket-runner.css"><script defer src="/notebook/assets/racket-runner.js"></script>
+
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Programming Languages file hierarchy" data-sidebar-root="content/notes/理论/Programming Languages"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/Programming%20Languages.html">Programming Languages</a><ul class="notes-tree"><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/1.%20Lecture%201.html"><span class="page-number">1</span><span>Course Introduction and Racket Basics</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/2.%20Lecture%202.html"><span class="page-number">2</span><span>Higher-Order Functions and State</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/3.%20Lecture%203.html"><span class="page-number">3</span><span>PLAI-Typed, Parsing, and Interpretation</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204.html"><span class="page-number">4</span><span>Substitution and Lambda</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html"><span class="page-number">4</span><span>Interpreter Implementations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205.html"><span class="page-number">5</span><span>Environments and Closures</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html"><span class="page-number">5</span><span>Interpreter Implementations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206.html"><span class="page-number">6</span><span>Mutation and Store</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html"><span class="page-number">6</span><span>Interpreter Implementations</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/Programming%20Languages.html">Programming Languages</a></nav><h1 id="reader-title">4. Lecture 4</h1><p class="article-meta">2026-10-02</p></header><div id="article-body" class="prose"><p><strong>Goal:</strong> Extend our arithmetic interpreter with variables, lazy evaluation and first-class functions without accidentally changing variable bindings.</p>
+<p><strong>Sources:</strong> Instructor’s Lecture 4 summary and lecture4a–d.rkt. Full original modules are linked below. Added examples are labeled as study examples.</p>
+<h2 data-original-heading="4.1 Let bindings and substitution" id="let-bindings-and-substitution">4.1 Let bindings and substitution</h2>
+<p>Our object language deliberately uses simpler syntax than Racket.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Construct</th>
+<th>Object language</th>
+<th>Racket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binding</td>
+<td><code>(let x 5 (+ x x))</code></td>
+<td><code>(let ([x 5]) (+ x x))</code></td>
+</tr>
+<tr>
+<td>Identifier</td>
+<td><code>x</code></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td>Function</td>
+<td><code>(lambda x (+ x 1))</code></td>
+<td><code>(lambda (x) (+ x 1))</code></td>
+</tr>
+<tr>
+<td>Application</td>
+<td><code>((lambda x (+ x 1)) 5)</code></td>
+<td><code>((lambda (x) (+ x 1)) 5)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The AST adds two constructors to the arithmetic language:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e1 : ArithE<span class="op">)</span> <span class="op">(</span>e2 : ArithE<span class="op">)]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>idC <span class="op">(</span>x : symbol<span class="op">)]</span></span></code></pre></div>
+<ul>
+<li><code>e1</code>: the defining expression.</li>
+<li><code>e2</code>: the body, where the new binding is in scope.</li>
+<li><code>x</code>: the name being bound, not an expression.</li>
+</ul>
+<p>For example:</p>
+<pre class="text"><code>(let x 5 (+ x x))
+         letC
+       /   |    \
+      x  numC   plusC
+          5     /   \
+              idC   idC
+               x     x</code></pre>
+<p><strong>Substitution</strong> replaces free occurrences of a name in an expression. Write <code>subst(erep, x, e)</code> for replacing free occurrences of x in e with erep. This is a transformation of syntax, not evaluation.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Node</th>
+<th>Substitution behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>numC</td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>idC</td>
+<td>Replace only if the name equals x</td>
+</tr>
+<tr>
+<td>plusC / timesC</td>
+<td>Recurse into both children</td>
+</tr>
+<tr>
+<td>letC</td>
+<td>Recurse into the defining expression; respect binding in the body</td>
+</tr>
+</tbody>
+</table></div>
+<h3 data-original-heading="Shadowing" id="shadowing">4.1.1 Shadowing</h3>
+<pre class="text"><code>(let x 5 (let x (* x 2) (+ x x)))
+                        inner x, not outer x
+
+inner definition: (* 5 2) = 10
+inner body:       (+ 10 10) = 20</code></pre>
+<p>The inner x is not in scope in its own defining expression. Substitution must stop at a shadowing binder’s body, but not at its defining expression.</p>
+<h2 data-original-heading="4.2 Eager versus lazy let" id="eager-versus-lazy-let">4.2 Eager versus lazy let</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Eager (previous interpreter)</th>
+<th>Lazy (lecture4a)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluate e1 first</td>
+<td>Substitute e1 directly</td>
+</tr>
+<tr>
+<td>Substitute a number</td>
+<td>Substitute an expression</td>
+</tr>
+<tr>
+<td>Unused definition still evaluated</td>
+<td>Unused definition need not run</td>
+</tr>
+<tr>
+<td>Reuse the computed value</td>
+<td>May evaluate the expression repeatedly</td>
+</tr>
+</tbody>
+</table></div>
+<p>The following rules are schematic; <code>subst</code> in lecture4a accepts an AST expression.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Eager: when eval returns a number</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst <span class="op">(</span>numC <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))</span> x e2<span class="op">))</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">; Lazy: lecture4a</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e1 x e2<span class="op">))</span></span></code></pre></div>
+<p>Study example:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th style="text-align: right;">Eager</th>
+<th style="text-align: right;">Lazy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(let x (+ 2 3) (+ x x))</code></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td><code>(let x y 5)</code></td>
+<td style="text-align: right;">Unbound variable</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>This lazy strategy is <strong>call-by-name</strong>, not call-by-need (no memoization).</p>
+<h2 data-original-heading="4.3 Variable capture" id="variable-capture">4.3 Variable capture</h2>
+<p>A variable occurrence is <strong>bound</strong> if a surrounding binder governs it; otherwise it is <strong>free</strong>. A term with no free variables is closed.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Free variables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td>x</td>
+</tr>
+<tr>
+<td><code>(+ x y)</code></td>
+<td>x, y</td>
+</tr>
+<tr>
+<td><code>(lambda x (+ x y))</code></td>
+<td>y</td>
+</tr>
+<tr>
+<td><code>(let x y (+ x x))</code></td>
+<td>y</td>
+</tr>
+</tbody>
+</table></div>
+<p>The professor compares these two programs:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> y <span class="dv">2</span> <span class="op">(+</span> x y<span class="op">)))</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> z <span class="dv">2</span> <span class="op">(+</span> x z<span class="op">)))</span></span></code></pre></div>
+<p>The inner binder has merely been renamed. Both should fail with an unbound y.</p>
+<p><strong>Incorrect substitution:</strong></p>
+<pre class="text"><code>(let x y (let y 2 (+ x y)))
+             |
+        substitute y for x
+             v
+(let y 2 (+ y y))
+             |
+             v
+             4   WRONG: free y became bound</code></pre>
+<p>The renamed program still fails. Thus the result now depends on an irrelevant choice of variable name.</p>
+<h3 data-original-heading="Capture-avoiding substitution" id="capture-avoiding-substitution">4.3.1 Capture-avoiding substitution</h3>
+<p>Rename the inner binder to a fresh symbol before inserting the replacement.</p>
+<pre class="text"><code>(let x y (let y 2 (+ x y)))
+             |
+        rename bound y to z (fresh)
+             v
+(let x y (let z 2 (+ x z)))
+             |
+        substitute y for x
+             v
+(let z 2 (+ y z))
+             |
+             v
+      unbound y   CORRECT</code></pre>
+<p>The instructor imports Racket’s <code>gensym</code> to produce fresh symbols.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">require</span> <span class="op">(</span>typed-in racket/base <span class="op">[</span>gensym : <span class="op">(</span>-&gt; symbol<span class="op">)]))</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> a </span><span class="op">(</span>gensym<span class="op">))</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> b </span><span class="op">(</span>gensym<span class="op">))</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">equal?</span> a b<span class="op">)</span></span></code></pre></div>
+<p>Expected: false. The printed names may vary.</p>
+<p>The three cases in <code>subst</code> for <code>letC (y e1 e2)</code>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th>Condition</th>
+<th>New binder</th>
+<th>Body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x equals y</td>
+<td>y</td>
+<td>Leave e2 alone</td>
+</tr>
+<tr>
+<td>y may be free in replacement</td>
+<td>fresh z</td>
+<td>Rename bound y, then substitute x</td>
+</tr>
+<tr>
+<td>Otherwise</td>
+<td>y</td>
+<td>Substitute x normally</td>
+</tr>
+</tbody>
+</table></div>
+<p>In every case, substitute into e1. The professor’s conservative <code>possibly-free?</code> always returns true: extra renaming is harmless, but costs work. Computing free variables precisely is an optional optimization.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4a">Full implementation: lecture4a.rkt</a></p>
+<p>Run the original four arithmetic examples (37, 11, 12, 20) and the two <code>test/exn</code> cases. Both capture examples must report the expected error.</p>
+<h2 data-original-heading="4.4 First-class functions" id="first-class-functions">4.4 First-class functions</h2>
+<p>A function can now be a value. Consequently, <code>eval</code> cannot return only a number.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 : Expr<span class="op">)</span> <span class="op">(</span>e2 : Expr<span class="op">)]</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>lambdaV <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)])</span></span></code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Runtime value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>numC</td>
+<td>numV</td>
+</tr>
+<tr>
+<td>lambdaC</td>
+<td>lambdaV</td>
+</tr>
+<tr>
+<td>appC</td>
+<td>Result of the call</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>value-&gt;expr</code> converts a computed value back into syntax for substitution. A lambda’s body is not executed when the lambda itself is evaluated.</p>
+<h3 data-original-heading="Eager application" id="eager-application">4.4.1 Eager application</h3>
+<pre class="text"><code>((lambda x (+ x 2)) (+ 3 4))
+      evaluate function -&gt; lambdaV
+      evaluate argument -&gt; numV 7
+      substitute 7 for x
+      (+ 7 2)
+      -&gt; numV 9</code></pre>
+<p>The parser treats a non-special list form as an application; the function position can itself be an expression. The language accepts one argument per lambda.</p>
+<p>Professor’s higher-order example:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">((</span><span class="kw">lambda</span> f <span class="op">(</span>f <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span> <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(*</span> <span class="dv">2</span> x<span class="op">)))</span></span></code></pre></div>
+<pre class="text"><code>f( f(1) ) -&gt; f(2) -&gt; 4</code></pre>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4b">Full implementation: lecture4b.rkt</a></p>
+<p>The source runs the four old arithmetic examples and two higher-order examples. The final example intentionally exposes a bug.</p>
+<h2 data-original-heading="4.5 Capture with lambda values" id="capture-with-lambda-values">4.5 Capture with lambda values</h2>
+<p>Even eager evaluation can capture variables now, because a lambda value may contain free variables.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> f <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(+</span> x y<span class="op">))</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> y <span class="dv">6</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span></span></code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lecture4b</td>
+<td>7 (incorrect capture)</td>
+</tr>
+<tr>
+<td>lecture4c</td>
+<td>Unbound-variable error</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why? The naive substitution inserts a lambda containing free y inside a let that binds y.</p>
+<pre class="text"><code>f = lambda x. x + y     y is free
+             |
+      insert under let y = 6
+             v
+(let y 6 ((lambda x (+ x y)) 1))
+             -&gt; 7</code></pre>
+<p>The repair is the same capture-avoidance principle as before. In lecture4c, <code>subst</code> accepts Expr again; eager let and application convert evaluated values using <code>value-&gt;expr</code> before substitution.</p>
+<p>The lambda substitution case:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>y e<span class="op">)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span><span class="kw">equal?</span> x y<span class="op">)</span> <span class="op">(</span>lambdaC y e<span class="op">)]</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="kw">else</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>z <span class="op">(</span>gensym<span class="op">))]</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>lambdaC z</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>subst erep x <span class="op">(</span>subst <span class="op">(</span>idC z<span class="op">)</span> y e<span class="op">))))])]</span></span></code></pre></div>
+<p>Do not substitute into the body when its parameter shadows x. Otherwise, rename the bound parameter before substitution.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4c">Full implementation: lecture4c.rkt</a></p>
+<p>The final lambda example prints a fresh parameter name, but the free y must remain free.</p>
+<h2 data-original-heading="4.6 Lazy application (provided extension)" id="lazy-application-provided-extension">4.6 Lazy application (provided extension)</h2>
+<p>The instructor also provides a version that does not evaluate the argument first. This is a supplied extension, not an additional claim about the in-class discussion.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Eager lecture4c</th>
+<th>Lazy lecture4d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>let</td>
+<td>Evaluate definition</td>
+<td>Substitute definition</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Evaluate argument</td>
+<td>Substitute argument</td>
+</tr>
+<tr>
+<td>Function position</td>
+<td>Evaluate</td>
+<td>Evaluate</td>
+</tr>
+<tr>
+<td>Capture avoidance</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>v1 <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e2 <span class="op">(</span>lambdaV-x v1<span class="op">)</span> <span class="op">(</span>lambdaV-e v1<span class="op">))))]</span></span></code></pre></div>
+<p>Study example:</p>
+<pre class="text"><code>((lambda x 7) y)
+eager -&gt; error
+lazy  -&gt; 7</code></pre>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4d">Full implementation: lecture4d.rkt</a></p>
+<h2 data-original-heading="4.7 Review" id="review">4.7 Review</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why is capture possible?</td>
+<td>Free variables in inserted syntax encounter a binder</td>
+</tr>
+<tr>
+<td>Does eager evaluation prevent all capture?</td>
+<td>No; lambda values can contain free variables</td>
+</tr>
+<tr>
+<td>What does gensym guarantee?</td>
+<td>A fresh symbol</td>
+</tr>
+<tr>
+<td>When is an argument evaluated in call-by-name?</td>
+<td>When its substituted occurrence is needed</td>
+</tr>
+<tr>
+<td>What changes in Lecture 5?</td>
+<td>Record bindings in an environment rather than repeatedly rewrite syntax</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading:</strong> PLAI 2nd ed.&nbsp;<a href="https://cs.brown.edu/courses/cs173/2012/book/adding-functions.html">Chapter 5</a>, <a href="https://cs.brown.edu/courses/cs173/2012/book/higher-order-functions.html">Chapter 7</a>, and <a href="https://cs.brown.edu/courses/cs173/2012/book/Alternate_Application_Semantics.html">Chapter 17</a> as background. The lecture’s syntax and substitution implementation remain the reference.</p></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/3.%20Lecture%203.html"><span>← Previous page</span><span>3. Lecture 3</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html"><span>Next page →</span><span>4. Lecture 4 Implementations</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">4. Lecture 4</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#let-bindings-and-substitution" class="is-active" aria-current="location">4.1 Let bindings and substitution</a></li><li style="--depth:1"><a href="#shadowing">4.1.1 Shadowing</a></li><li style="--depth:0"><a href="#eager-versus-lazy-let">4.2 Eager versus lazy let</a></li><li style="--depth:0"><a href="#variable-capture">4.3 Variable capture</a></li><li style="--depth:1"><a href="#capture-avoiding-substitution">4.3.1 Capture-avoiding substitution</a></li><li style="--depth:0"><a href="#first-class-functions">4.4 First-class functions</a></li><li style="--depth:1"><a href="#eager-application">4.4.1 Eager application</a></li><li style="--depth:0"><a href="#capture-with-lambda-values">4.5 Capture with lambda values</a></li><li style="--depth:0"><a href="#lazy-application-provided-extension">4.6 Lazy application (provided extension)</a></li><li style="--depth:0"><a href="#review">4.7 Review</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

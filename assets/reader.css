@@ -664,6 +664,7 @@ code span.dv {
   color: #235fa3;
 }
 .code-block {
+  position: relative;
   min-width: 0;
   margin: 16px 0;
   border: 1px solid var(--divider);
@@ -671,22 +672,27 @@ code span.dv {
   background: var(--sidebar);
 }
 .code-block-toolbar {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 2px;
+  inset-inline-end: 5px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 5px 6px;
-  border-bottom: 1px solid var(--divider);
-  font: 0.75rem/1.35 var(--ui);
+  gap: 3px;
 }
 .code-block-status {
-  margin-inline-end: auto;
-  color: var(--secondary);
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
 }
 .code-block-toolbar button {
-  min-height: 28px;
-  padding: 2px 8px;
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
   border: 1px solid var(--divider);
   border-radius: 4px;
   background: var(--bg);
@@ -694,19 +700,25 @@ code span.dv {
 .code-block-toolbar button:hover {
   background: var(--selected);
 }
+.code-block-toolbar img {
+  margin: 0;
+  inline-size: 16px;
+  block-size: 16px;
+}
 .code-block > .sourceCode,
 .code-block pre {
   margin: 0;
 }
-.code-block pre {
+.code-block pre,
+.code-block-editor {
+  /* Use the existing vertical padding for the corner icons. */
+  padding: 24px 16px 8px;
   border: 0;
 }
 .code-block-editor {
   display: block;
   width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: 0 0 4px 4px;
+  border-radius: 4px;
   background: var(--sidebar);
   color: inherit;
   line-height: 1.6;

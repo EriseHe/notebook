@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const iconDirectory = new URL('./icons/', document.currentScript.src);
   // Deferred runners claim executable blocks before the reader adds snippet controls.
   document.addEventListener('DOMContentLoaded', () => {
     const blocks = document.querySelectorAll('#article-body pre');
@@ -18,17 +19,21 @@
       status.className = 'code-block-status';
       status.setAttribute('role', 'status');
 
-      function button(text, label) {
+      function button(glyph, label) {
         const control = document.createElement('button');
+        const icon = document.createElement('img');
+        icon.alt = '';
+        icon.src = new URL(glyph + '.svg', iconDirectory).href;
         control.type = 'button';
-        control.textContent = text;
+        control.title = label;
         control.setAttribute('aria-label', label);
+        control.append(icon);
         return control;
       }
 
-      const copy = button('Copy', 'Copy code');
-      const edit = button('Edit', 'Edit code');
-      const reset = button('Reset', 'Reset code');
+      const copy = button('copy', 'Copy code');
+      const edit = button('edit', 'Edit code');
+      const reset = button('reset', 'Reset code');
       reset.hidden = true;
 
       const editor = document.createElement('textarea');
@@ -53,7 +58,11 @@
       function announce(message) {
         clearTimeout(statusTimer);
         status.textContent = message;
-        statusTimer = setTimeout(() => (status.textContent = ''), 3500);
+        statusTimer = setTimeout(() => {
+          status.textContent = '';
+          copy.firstElementChild.src = new URL('copy.svg', iconDirectory).href;
+          copy.title = 'Copy code';
+        }, 2500);
       }
 
       function renderCode() {
@@ -64,6 +73,8 @@
       copy.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(editor.value);
+          copy.firstElementChild.src = new URL('check.svg', iconDirectory).href;
+          copy.title = 'Copied';
           announce('Copied');
         } catch {
           if (!editor.hidden) {
@@ -76,7 +87,8 @@
             selection.removeAllRanges();
             selection.addRange(range);
           }
-          announce('Code selected. Use your browser’s copy command.');
+          copy.title = 'Code selected. Use your browser’s copy command.';
+          announce(copy.title);
         }
       });
 
@@ -84,7 +96,8 @@
         const opening = editor.hidden;
         editor.hidden = !opening;
         source.hidden = opening;
-        edit.textContent = opening ? 'Done' : 'Edit';
+        edit.firstElementChild.src = new URL(opening ? 'check.svg' : 'edit.svg', iconDirectory).href;
+        edit.title = opening ? 'Finish editing code' : 'Edit code';
         edit.setAttribute('aria-label', opening ? 'Finish editing code' : 'Edit code');
         edit.setAttribute('aria-expanded', String(opening));
         if (opening) editor.focus();

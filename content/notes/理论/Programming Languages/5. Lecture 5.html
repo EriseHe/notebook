@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>5. Lecture 5 — E.H. Notebook</title>
+<meta name="description" content="Goal: Replace substitution with lookup while preserving the intended meaning of programs.Sources: Instructor’s Lecture 5 summary and lecture5a–e.rkt. Assigned reading: PL">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+<link rel="stylesheet" href="/notebook/assets/racket-runner.css"><script defer src="/notebook/assets/racket-runner.js"></script>
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Programming Languages file hierarchy" data-sidebar-root="content/notes/理论/Programming Languages"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/Programming%20Languages.html">Programming Languages</a><ul class="notes-tree"><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/1.%20Lecture%201.html"><span class="page-number">1</span><span>Course Introduction and Racket Basics</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/2.%20Lecture%202.html"><span class="page-number">2</span><span>Higher-Order Functions and State</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/3.%20Lecture%203.html"><span class="page-number">3</span><span>PLAI-Typed, Parsing, and Interpretation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204.html"><span class="page-number">4</span><span>Substitution and Lambda</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html"><span class="page-number">4</span><span>Interpreter Implementations</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205.html"><span class="page-number">5</span><span>Environments and Closures</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html"><span class="page-number">5</span><span>Interpreter Implementations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206.html"><span class="page-number">6</span><span>Mutation and Store</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html"><span class="page-number">6</span><span>Interpreter Implementations</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/Programming%20Languages.html">Programming Languages</a></nav><h1 id="reader-title">5. Lecture 5</h1><p class="article-meta">2026-10-06</p></header><div id="article-body" class="prose"><p><strong>Goal:</strong> Replace substitution with lookup while preserving the intended meaning of programs.</p>
+<p><strong>Sources:</strong> Instructor’s Lecture 5 summary and lecture5a–e.rkt. Assigned reading: PLAI 2nd ed.&nbsp;<a href="https://cs.brown.edu/courses/cs173/2012/book/From_Substitution_to_Environments.html">Chapter 6</a> and <a href="https://cs.brown.edu/courses/cs173/2012/book/higher-order-functions.html">Chapter 7</a>.</p>
+<h2 data-original-heading="5.1 Alpha equivalence" id="alpha-equivalence">5.1 Alpha equivalence</h2>
+<p>Two expressions are <strong>alpha-equivalent</strong> if they differ only in consistent renaming of bound variables, without capture. Write <span class="math inline">\(e_1\equiv_\alpha e_2\)</span> (standard notation; the summary’s original displayed formula was unavailable).</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>First expression</th>
+<th>Second expression</th>
+<th>Equivalent?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(lambda x (+ x 1))</code></td>
+<td><code>(lambda z (+ z 1))</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>(lambda x (+ x y))</code></td>
+<td><code>(lambda z (+ z y))</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>(lambda x (+ x y))</code></td>
+<td><code>(lambda y (+ y y))</code></td>
+<td>No: free y captured</td>
+</tr>
+<tr>
+<td><code>(let x y x)</code></td>
+<td><code>(let z y z)</code></td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is the correctness principle behind Lecture 4’s fresh renaming. Free variable names cannot simply be renamed.</p>
+<h2 data-original-heading="5.2 Environments: eager let" id="environments-eager-let">5.2 Environments: eager let</h2>
+<p><strong>Problem:</strong> Substitution repeatedly traverses and reconstructs the AST.</p>
+<p><strong>Solution:</strong> Record bindings separately; look them up when evaluating identifiers.</p>
+<pre class="text"><code>Substitution                  Environment
+let x = 5                     let x = 5
+      |                             |
+rewrite (+ x x)               add binding x -&gt; 5
+      |                             |
+(+ 5 5)                       evaluate (+ x x) with Env
+      |                             |
+     10                            10</code></pre>
+<p>The professor’s environment representation:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Binding</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>bind <span class="op">(</span>name : symbol<span class="op">)</span> <span class="op">(</span>val : number<span class="op">)])</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias Env <span class="op">(</span>listof Binding<span class="op">))</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> empty-env </span>empty<span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> extend-env </span><span class="kw">cons</span><span class="op">)</span></span></code></pre></div>
+<p>An environment is a list of bindings, newest first.</p>
+<pre class="text"><code>Env = [(x, 10), (y, 6), (x, 5)]
+        ^
+lookup x returns 10, not 5</code></pre>
+<p>The <code>lookup</code> function recursively checks each binding. An empty list means the name is unbound.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>lookup <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>env : Env<span class="op">))</span> : number</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span>cons? env<span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">if</span> <span class="op">(</span><span class="kw">equal?</span> <span class="op">(</span>bind-name <span class="op">(</span>first env<span class="op">))</span> x<span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>bind-val <span class="op">(</span>first env<span class="op">))</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>lookup x <span class="op">(</span>rest env<span class="op">)))]</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="kw">else</span> <span class="op">(</span><span class="kw">error</span> 'lookup <span class="st">"No binding found"</span><span class="op">)]))</span></span></code></pre></div>
+<h3 data-original-heading="Changes to eval-env" id="changes-to-eval-env">5.2.1 Changes to eval-env</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>AST case</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>numC</td>
+<td>Return n</td>
+</tr>
+<tr>
+<td>idC</td>
+<td>Lookup x in env</td>
+</tr>
+<tr>
+<td>plusC / timesC</td>
+<td>Evaluate both children with the same env</td>
+</tr>
+<tr>
+<td>letC</td>
+<td>Evaluate e1 in env, extend env for e2</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>v1 <span class="op">(</span>eval-env env e1<span class="op">)])</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>eval-env <span class="op">(</span>extend-env <span class="op">(</span>bind x v1<span class="op">)</span> env<span class="op">)</span> e2<span class="op">))]</span></span></code></pre></div>
+<h3 data-original-heading="Trace: shadowing" id="trace-shadowing">5.2.2 Trace: shadowing</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x <span class="dv">5</span> <span class="op">(</span><span class="kw">let</span> x <span class="op">(*</span> x <span class="dv">2</span><span class="op">)</span> <span class="op">(+</span> x x<span class="op">)))</span></span></code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Expression</th>
+<th>Environment (newest first)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>empty</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(* x 2)</td>
+<td>x = 5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>(+ x x)</td>
+<td>x = 10, x = 5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>result</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Extending the list does not modify the old list. When the nested evaluation finishes, the outer context still has its own environment.</p>
+<p>The instructor also supplies a default environment containing pi = 3.14159 and e = 2.71828. <code>eval-default-env</code> uses that initial environment, whereas <code>eval</code> uses the empty one.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5a">Full implementation: lecture5a.rkt</a></p>
+<p>The module includes both substitution and environment evaluators. Compare their outputs (37, 11, 12, 20). The default-environment example returns approximately 314.159.</p>
+<h3 data-original-heading="Cost of environments" id="cost-of-environments">5.2.3 Cost of environments</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>Extend</th>
+<th>Lookup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linked list (course code)</td>
+<td>O(1)</td>
+<td>O(n) worst case</td>
+</tr>
+<tr>
+<td>Hash map</td>
+<td>Depends on persistence strategy</td>
+<td>Typically O(1) average</td>
+</tr>
+<tr>
+<td>Balanced tree</td>
+<td>O(log n) persistent update</td>
+<td>O(log n)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A persistent representation must preserve earlier lexical environments. Mutating one shared dictionary without managing scope can change their meaning. The main goal here is semantic correctness, not a particular optimization.</p>
+<h2 data-original-heading="5.3 Lazy environment: first attempt" id="lazy-environment-first-attempt">5.3 Lazy environment: first attempt</h2>
+<p>Lazy evaluation requires saving the <strong>defining expression</strong>, not its result.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>bind <span class="op">(</span>name : symbol<span class="op">)</span> <span class="op">(</span>defn : Expr<span class="op">)]</span></span></code></pre></div>
+<p>In lecture5b, <code>lookup</code> returns the stored expression; <code>eval-env1</code> evaluates it in the current environment.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>idC <span class="op">(</span>x<span class="op">)</span> <span class="op">(</span>eval-env1 env <span class="op">(</span>lookup x env<span class="op">))]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>eval-env1 <span class="op">(</span>extend-env <span class="op">(</span>bind x e1<span class="op">)</span> env<span class="op">)</span> e2<span class="op">)]</span></span></code></pre></div>
+<p>This implementation is deliberately wrong.</p>
+<p>Professor’s example:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x <span class="dv">1</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> y x</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">let</span> x <span class="dv">2</span> <span class="op">(+</span> y y<span class="op">))))</span></span></code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Current env</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>x -&gt; 1</td>
+<td>Bind outer x</td>
+</tr>
+<tr>
+<td>2</td>
+<td>y -&gt; x, x -&gt; 1</td>
+<td>Save expression x</td>
+</tr>
+<tr>
+<td>3</td>
+<td>x -&gt; 2, y -&gt; x, x -&gt; 1</td>
+<td>Bind inner x</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Same</td>
+<td>Evaluate y using current env</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Same</td>
+<td>Lookup x = 2</td>
+</tr>
+<tr>
+<td>6</td>
+<td></td>
+<td>2 + 2 = 4 (wrong)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rename the inner x to z and the result becomes 2. Another instructor example, <code>(let x y (let y 2 (+ x x)))</code>, incorrectly yields 4 rather than an unbound-variable error.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5b">Full implementation: lecture5b.rkt</a></p>
+<h2 data-original-heading="5.4 Lexical scope and saved environments" id="lexical-scope-and-saved-environments">5.4 Lexical scope and saved environments</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr>
+<th>Lexical (static) scope</th>
+<th>Dynamic scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binding determined by program structure</td>
+<td>Binding determined by execution context</td>
+</tr>
+<tr>
+<td>Inner binder cannot capture unrelated free name</td>
+<td>Current environment can supply that name</td>
+</tr>
+<tr>
+<td>Alpha renaming preserves meaning</td>
+<td>Renaming may change result</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Repair (lecture5c):</strong> Store an expression together with the environment where it was defined.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Binding</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>bind <span class="op">(</span>name : symbol<span class="op">)</span> <span class="op">(</span>env : Env<span class="op">)</span> <span class="op">(</span>defn : Expr<span class="op">)])</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>idC <span class="op">(</span>x<span class="op">)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>res <span class="op">(</span>lookup x env<span class="op">)])</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>eval-env2 <span class="op">(</span>bind-env res<span class="op">)</span> <span class="op">(</span>bind-defn res<span class="op">)))]</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>eval-env2 <span class="op">(</span>extend-env <span class="op">(</span>bind x env e1<span class="op">)</span> env<span class="op">)</span> e2<span class="op">)]</span></span></code></pre></div>
+<p>The saved expression plus environment is often called a thunk. Here it is evaluated anew on lookup, without memoization.</p>
+<pre class="text"><code>current env:
+ x -&gt; 2
+ y -&gt; (expression x, saved env) ----+
+ x -&gt; 1                            |
+                                   v
+                              saved env:
+                               x -&gt; 1
+
+lookup y -&gt; evaluate x in saved env -&gt; 1
+(+ y y) -&gt; 2</code></pre>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5c">Full implementation: lecture5c.rkt</a></p>
+<p>The first five expressions succeed. The final original expression intentionally produces an unbound-variable error. It confirms that a later binding no longer captures the free y.</p>
+<h2 data-original-heading="5.5 Eager functions: first attempt" id="eager-functions-first-attempt">5.5 Eager functions: first attempt</h2>
+<p>Return to the eager language with first-class lambda values.</p>
+<p>In lecture5d, a function value contains its parameter and body, but no environment.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaV <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)]</span></span></code></pre></div>
+<p>The application case evaluates the function and its argument, then extends the caller’s environment. This introduces dynamic scope.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x <span class="dv">2</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> addx <span class="op">(</span><span class="kw">lambda</span> y <span class="op">(+</span> y x<span class="op">))</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">let</span> x <span class="dv">5</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>addx <span class="dv">3</span><span class="op">))))</span></span></code></pre></div>
+<pre class="text"><code>definition site: x = 2
+call site:       x = 5
+argument:        y = 3
+
+using caller env: 3 + 5 = 8
+using lexical env: 3 + 2 = 5</code></pre>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5d">Full implementation: lecture5d.rkt</a></p>
+<p>The final original expression returns <code>(numV 8)</code>. It is a deliberately incorrect implementation of lexical scope.</p>
+<h2 data-original-heading="5.6 Closures: the correct function value" id="closures-the-correct-function-value">5.6 Closures: the correct function value</h2>
+<p>A <strong>closure</strong> is a function’s parameter, body, and the environment at the moment the lambda is evaluated.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>closV <span class="op">(</span>env : Env<span class="op">)</span> <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)])</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x e<span class="op">)</span> <span class="op">(</span>closV env x e<span class="op">)]</span></span></code></pre></div>
+<p>The crucial application rule:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>v1 <span class="op">(</span>eval-env env e1<span class="op">))</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span>v2 <span class="op">(</span>eval-env env e2<span class="op">))]</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>eval-env</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>extend-env <span class="op">(</span>bind <span class="op">(</span>closV-x v1<span class="op">)</span> v2<span class="op">)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                  <span class="op">(</span>closV-env v1<span class="op">))</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>closV-e v1<span class="op">)))]</span></span></code></pre></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Environment used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluate function expression e1</td>
+<td>Caller env</td>
+</tr>
+<tr>
+<td>Evaluate argument e2</td>
+<td>Caller env</td>
+</tr>
+<tr>
+<td>Evaluate body</td>
+<td>Closure’s saved env extended with parameter</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="text"><code>current env at call
+ x -&gt; 5
+ addx -&gt; closure -----------------+
+ x -&gt; 2                            |
+                                   v
+                              saved env
+                               x -&gt; 2
+                                   |
+                              extend y -&gt; 3
+                                   |
+                              (+ y x) -&gt; 5</code></pre>
+<p>The professor’s corrected module uses an inner x = 6 instead of 5; the result remains <code>(numV 5)</code>.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5e">Full implementation: lecture5e.rkt</a></p>
+<p>Independent study example in ordinary Racket:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>make-adder x<span class="op">)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>y<span class="op">)</span> <span class="op">(+</span> x y<span class="op">)))</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> add2 </span><span class="op">(</span>make-adder <span class="dv">2</span><span class="op">))</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> add6 </span><span class="op">(</span>make-adder <span class="dv">6</span><span class="op">))</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>add2 <span class="dv">3</span><span class="op">)</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>add6 <span class="dv">3</span><span class="op">)</span></span></code></pre></div>
+<p>Expected: 5, 9. The two functions carry distinct bindings for x even after <code>make-adder</code> returns.</p>
+<h2 data-original-heading="5.7 Summary of all five interpreters" id="summary-of-all-five-interpreters">5.7 Summary of all five interpreters</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Evaluation strategy</th>
+<th>Binding/value representation</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5a</td>
+<td>Eager let</td>
+<td>Name -&gt; number</td>
+<td>Correct</td>
+</tr>
+<tr>
+<td>5b</td>
+<td>Lazy let</td>
+<td>Name -&gt; expression</td>
+<td>Dynamic scope</td>
+</tr>
+<tr>
+<td>5c</td>
+<td>Lazy let</td>
+<td>Name -&gt; expression + saved env</td>
+<td>Lexical scope</td>
+</tr>
+<tr>
+<td>5d</td>
+<td>Eager lambda</td>
+<td>Parameter + body</td>
+<td>Dynamic scope</td>
+</tr>
+<tr>
+<td>5e</td>
+<td>Eager lambda</td>
+<td>Parameter + body + saved env</td>
+<td>Lexical scope</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam check:</strong> Given a function call, identify the environment used to evaluate the argument and the environment used to evaluate the body. They need not be the same.</p></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html"><span>← Previous page</span><span>4. Lecture 4 Implementations</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html"><span>Next page →</span><span>5. Lecture 5 Implementations</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">5. Lecture 5</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#alpha-equivalence" class="is-active" aria-current="location">5.1 Alpha equivalence</a></li><li style="--depth:0"><a href="#environments-eager-let">5.2 Environments: eager let</a></li><li style="--depth:1"><a href="#changes-to-eval-env">5.2.1 Changes to eval-env</a></li><li style="--depth:1"><a href="#trace-shadowing">5.2.2 Trace: shadowing</a></li><li style="--depth:1"><a href="#cost-of-environments">5.2.3 Cost of environments</a></li><li style="--depth:0"><a href="#lazy-environment-first-attempt">5.3 Lazy environment: first attempt</a></li><li style="--depth:0"><a href="#lexical-scope-and-saved-environments">5.4 Lexical scope and saved environments</a></li><li style="--depth:0"><a href="#eager-functions-first-attempt">5.5 Eager functions: first attempt</a></li><li style="--depth:0"><a href="#closures-the-correct-function-value">5.6 Closures: the correct function value</a></li><li style="--depth:0"><a href="#summary-of-all-five-interpreters">5.7 Summary of all five interpreters</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>
