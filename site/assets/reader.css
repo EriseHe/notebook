@@ -111,6 +111,7 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 input:focus-visible,
+.code-block-editor:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 3px;
@@ -620,7 +621,8 @@ body[data-has-outline='false'] .outline-sidebar {
 }
 pre,
 code,
-kbd {
+kbd,
+.code-block-editor {
   font-family: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   font-size: 0.8em;
 }
@@ -660,6 +662,57 @@ code span.co {
 code span.fu,
 code span.dv {
   color: #235fa3;
+}
+.code-block {
+  min-width: 0;
+  margin: 16px 0;
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: var(--sidebar);
+}
+.code-block-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--divider);
+  font: 0.75rem/1.35 var(--ui);
+}
+.code-block-status {
+  margin-inline-end: auto;
+  color: var(--secondary);
+}
+.code-block-toolbar button {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.code-block-toolbar button:hover {
+  background: var(--selected);
+}
+.code-block > .sourceCode,
+.code-block pre {
+  margin: 0;
+}
+.code-block pre {
+  border: 0;
+}
+.code-block-editor {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--sidebar);
+  color: inherit;
+  line-height: 1.6;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
 }
 .table-scroll {
   overflow-x: auto;
@@ -1260,6 +1313,7 @@ dialog {
   .math-theorem {
     break-inside: avoid;
   }
+  .code-block-toolbar,
   .page-navigation {
     display: none;
   }

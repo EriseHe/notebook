@@ -26,6 +26,7 @@
     const header = code.match(moduleHeader);
     if (!header || !code.slice(header[0].length).trim()) continue;
 
+    pre.setAttribute('data-racket-runnable', '');
     const details = make('details', 'racket-runner');
     const summary = make('summary', '', 'Edit and run Racket');
     const editor = make('textarea', 'racket-editor');

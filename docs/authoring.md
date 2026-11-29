@@ -8,7 +8,8 @@ The renderer uses Pandoc, the same Markdown engine as the existing Quarto site. 
 - `%% Obsidian comments %%` are omitted outside code and math.
 - TeX extensions `physics`, `cancel`, `color`, `mathtools`, and `amscd` are bundled. Fonts and MathJax are local, not CDN dependencies. Existing remote images still depend on their original hosts.
 - Obsidian-style manual equation tags inside `aligned`/`gathered` are adapted to MathJax-compatible notation in the rendered copy only; the source formulas and their labels stay unchanged.
-- Code is displayed, **not executed**. Obsidian-only plugin views (such as Dataview queries or live TikZ rendering) are not executed by the website. Pre-render diagrams as image attachments when needed.
+- Fenced code snippets have **Copy** and **Edit** controls. **Reset** appears after the text changes and restores the original snippet. Edits last until the page reloads. Use [the Racket runner](racket-runner.md) to make complete Racket modules executable.
+- Render Obsidian-only plugin views such as Dataview or TikZ as static content. Use image attachments for diagrams.
 
 Only these publication roots are included: `notes/理论`, `notes/计算`, `posts`, `research`, and `notes/index.md`, plus the authored root `index.md`. Hidden files, `.obsidian`, symlinked files, other vault folders, `_index.md`, and notes marked `draft: true`, `publish: false`, or `published: false` are excluded. Only attachments referenced by published pages are copied.
 

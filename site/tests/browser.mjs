@@ -88,6 +88,77 @@ try {
     }
   }
   assert.deepEqual(broken, [], 'All emitted local links must point to generated files');
+
+  console.log('Checking code block editing, clipboard, and reset…');
+  await page.setViewport({ width: 390, height: 844 });
+  await page.browserContext().overridePermissions(origin, ['clipboard-read', 'clipboard-sanitized-write']);
+  const lecture = 'content/notes/理论/Programming Languages/3. Lecture 3.html';
+  await go(lecture);
+  const runnable = await page.$$eval('.racket-runner', (nodes) => nodes.length);
+  assert.ok(runnable > 2, 'Lecture examples still get their runnable cells');
+  assert.equal(await page.$$eval('pre[data-racket-runnable]', (nodes) => nodes.length), runnable);
+  assert.equal(await page.$('.code-block pre[data-racket-runnable], .racket-runner .code-block'), null);
+
+  const snippet = '#article-body .code-block';
+  const selector = (element) => snippet + ' ' + element;
+  const copyCode = selector('[aria-label="Copy code"]');
+  const editCode = selector('[aria-label="Edit code"]');
+  const doneEditing = selector('[aria-label="Finish editing code"]');
+  const resetCode = selector('[aria-label="Reset code"]');
+  const textarea = selector('textarea');
+  const initial = await page.$eval(selector('pre code'), (node) => ({
+    text: node.textContent,
+    markup: node.innerHTML,
+  }));
+  assert.equal(initial.text.trim(), '#lang plai-typed', 'A header by itself gets snippet controls');
+  assert.ok(
+    await page.$eval(
+      selector('.code-block-toolbar'),
+      (node) => node.getBoundingClientRect().right <= innerWidth,
+    ),
+  );
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
+  await page.click(copyCode);
+  await page.waitForFunction(
+    (name) => document.querySelector(name).textContent === 'Copied',
+    {},
+    selector('[role="status"]'),
+  );
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), initial.text);
+
+  await page.click(editCode);
+  assert.equal(await page.$eval(textarea, (node) => node === document.activeElement), true);
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
+  const edited = '  <sample>&\n\tliteral text\n';
+  await page.locator(textarea).fill(edited);
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), false);
+  await page.click(copyCode);
+  await page.waitForFunction(
+    async (text) => (await navigator.clipboard.readText()).replace(/\r\n/g, '\n') === text,
+    {},
+    edited,
+  );
+  await page.click(doneEditing);
+  assert.equal(await page.$eval(textarea, (node) => node.hidden), true);
+  assert.equal(await page.$eval(selector('pre code'), (node) => node.textContent), edited);
+  assert.equal(await page.$eval(selector('pre code'), (node) => node.childElementCount), 0);
+  await page.click(resetCode);
+  assert.equal(await page.$eval(selector('pre code'), (node) => node.innerHTML), initial.markup);
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
+
+  await page.click(editCode);
+  await page.locator(textarea).fill('temporarily changed');
+  await page.locator(textarea).fill(initial.text);
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
+  await page.locator(textarea).fill('temporary edit');
+  await page.reload({ waitUntil: 'networkidle0' });
+  assert.equal(await page.$eval(selector('pre code'), (node) => node.textContent), initial.text);
+  assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
+
+  await go('content/notes/理论/PDEs/MFEM/1. MFEM Overview and Get Started.html');
+  assert.ok(await page.$('.code-block pre.bash'), 'Shell snippets get the same controls on ordinary notes');
+  await page.browserContext().clearPermissionOverrides();
+
   await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
   await go(pde);
   assert.ok(await page.$('mjx-container'), 'Math is typeset, not raw TeX');
