@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
 <script defer src="/notebook/assets/reader.js"></script>
 <link rel="stylesheet" href="/notebook/assets/racket-runner.css"><script defer src="/notebook/assets/racket-runner.js"></script>
-
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
 </head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
 <a class="skip-link" href="#article-body">Skip to content</a>
 <header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
@@ -56,13 +56,13 @@
 <li><code>x</code>: the name being bound, not an expression.</li>
 </ul>
 <p>For example:</p>
-<pre class="text"><code>(let x 5 (+ x x))
-         letC
-       /   |    \
-      x  numC   plusC
-          5     /   \
-              idC   idC
-               x     x</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(let\ {\color{#60A5FA}x}\ 5\ (+\ x\ x))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(letC\ {\color{#60A5FA}'x}\ (numC\ 5)}\\
+&amp;\qquad \mathtt{(plusC\ (idC\ 'x)\ (idC\ 'x)))}
+\end{aligned}
+\]</span></p>
 <p><strong>Substitution</strong> replaces free occurrences of a name in an expression. Write <code>subst(erep, x, e)</code> for replacing free occurrences of x in e with erep. This is a transformation of syntax, not evaluation.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <colgroup>
@@ -95,11 +95,16 @@
 </tbody>
 </table></div>
 <h3 data-original-heading="Shadowing" id="shadowing">4.1.1 Shadowing</h3>
-<pre class="text"><code>(let x 5 (let x (* x 2) (+ x x)))
-                        inner x, not outer x
-
-inner definition: (* 5 2) = 10
-inner body:       (+ 10 10) = 20</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(let\ {\color{#60A5FA}x}\ 5}\\
+&amp;\qquad \mathtt{(let\ {\color{#D4A65A}x}\ (*\ {\color{#60A5FA}x}\ 2)\ (+\ {\color{#D4A65A}x}\ {\color{#D4A65A}x})))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ {\color{#D4A65A}x}\ (*\ {\color{#60A5FA}5}\ 2)\ (+\ {\color{#D4A65A}x}\ {\color{#D4A65A}x}))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ (*\ {\color{#60A5FA}5}\ 2)\ (*\ {\color{#60A5FA}5}\ 2))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ 10\ 10)}\\[4pt]
+\longrightarrow\;&amp;20
+\end{aligned}
+\]</span></p>
 <p>The inner x is not in scope in its own defining expression. Substitution must stop at a shadowing binder’s body, but not at its defining expression.</p>
 <h2 data-original-heading="4.2 Eager versus lazy let" id="eager-versus-lazy-let">4.2 Eager versus lazy let</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
@@ -129,11 +134,11 @@ inner body:       (+ 10 10) = 20</code></pre>
 </tbody>
 </table></div>
 <p>The following rules are schematic; <code>subst</code> in lecture4a accepts an AST expression.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Eager: when eval returns a number</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst <span class="op">(</span>numC <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))</span> x e2<span class="op">))</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">; Lazy: lecture4a</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e1 x e2<span class="op">))</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">; Eager: when eval returns a number</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst <span class="op">(</span>numC <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))</span> x e2<span class="op">))</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">; Lazy: lecture4a</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e1 x e2<span class="op">))</span></span></code></pre></div>
 <p>Study example:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -186,40 +191,37 @@ inner body:       (+ 10 10) = 20</code></pre>
 </tbody>
 </table></div>
 <p>The professor compares these two programs:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> y <span class="dv">2</span> <span class="op">(+</span> x y<span class="op">)))</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> z <span class="dv">2</span> <span class="op">(+</span> x z<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> y <span class="dv">2</span> <span class="op">(+</span> x y<span class="op">)))</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> z <span class="dv">2</span> <span class="op">(+</span> x z<span class="op">)))</span></span></code></pre></div>
 <p>The inner binder has merely been renamed. Both should fail with an unbound y.</p>
 <p><strong>Incorrect substitution:</strong></p>
-<pre class="text"><code>(let x y (let y 2 (+ x y)))
-             |
-        substitute y for x
-             v
-(let y 2 (+ y y))
-             |
-             v
-             4   WRONG: free y became bound</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(let\ {\color{#60A5FA}x}\ {\color{#F87171}y}\ (let\ y\ 2\ (+\ {\color{#60A5FA}x}\ y)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ {\color{#F87171}y}\ 2\ (+\ {\color{#F87171}y}\ y))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ {\color{#F87171}2}\ 2)}\\[4pt]
+\longrightarrow\;&amp;4\quad\text{(incorrect)}
+\end{aligned}
+\]</span></p>
 <p>The renamed program still fails. Thus the result now depends on an irrelevant choice of variable name.</p>
 <h3 data-original-heading="Capture-avoiding substitution" id="capture-avoiding-substitution">4.3.1 Capture-avoiding substitution</h3>
 <p>Rename the inner binder to a fresh symbol before inserting the replacement.</p>
-<pre class="text"><code>(let x y (let y 2 (+ x y)))
-             |
-        rename bound y to z (fresh)
-             v
-(let x y (let z 2 (+ x z)))
-             |
-        substitute y for x
-             v
-(let z 2 (+ y z))
-             |
-             v
-      unbound y   CORRECT</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(let\ {\color{#60A5FA}x}\ {\color{#F87171}y}\ (let\ y\ 2\ (+\ {\color{#60A5FA}x}\ y)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ x\ {\color{#F87171}y}\ (let\ {\color{#60A5FA}z}\ 2\ (+\ x\ {\color{#60A5FA}z})))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ {\color{#60A5FA}z}\ 2\ (+\ {\color{#F87171}y}\ z))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ {\color{#F87171}y}\ 2)}\\[4pt]
+\longrightarrow\;&amp;{\color{#F87171}\text{Unbound variable }y}
+\end{aligned}
+\]</span></p>
 <p>The instructor imports Racket’s <code>gensym</code> to produce fresh symbols.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">require</span> <span class="op">(</span>typed-in racket/base <span class="op">[</span>gensym : <span class="op">(</span>-&gt; symbol<span class="op">)]))</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> a </span><span class="op">(</span>gensym<span class="op">))</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> b </span><span class="op">(</span>gensym<span class="op">))</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">equal?</span> a b<span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">require</span> <span class="op">(</span>typed-in racket/base <span class="op">[</span>gensym : <span class="op">(</span>-&gt; symbol<span class="op">)]))</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> a </span><span class="op">(</span>gensym<span class="op">))</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> b </span><span class="op">(</span>gensym<span class="op">))</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">equal?</span> a b<span class="op">)</span></span></code></pre></div>
 <p>Expected: false. The printed names may vary.</p>
 <p>The three cases in <code>subst</code> for <code>letC (y e1 e2)</code>:</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
@@ -258,11 +260,11 @@ inner body:       (+ 10 10) = 20</code></pre>
 <p>Run the original four arithmetic examples (37, 11, 12, 20) and the two <code>test/exn</code> cases. Both capture examples must report the expected error.</p>
 <h2 data-original-heading="4.4 First-class functions" id="first-class-functions">4.4 First-class functions</h2>
 <p>A function can now be a value. Consequently, <code>eval</code> cannot return only a number.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)]</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 : Expr<span class="op">)</span> <span class="op">(</span>e2 : Expr<span class="op">)]</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>lambdaV <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)])</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 : Expr<span class="op">)</span> <span class="op">(</span>e2 : Expr<span class="op">)]</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>lambdaV <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)])</span></span></code></pre></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -287,23 +289,33 @@ inner body:       (+ 10 10) = 20</code></pre>
 </table></div>
 <p><code>value-&gt;expr</code> converts a computed value back into syntax for substitution. A lambda’s body is not executed when the lambda itself is evaluated.</p>
 <h3 data-original-heading="Eager application" id="eager-application">4.4.1 Eager application</h3>
-<pre class="text"><code>((lambda x (+ x 2)) (+ 3 4))
-      evaluate function -&gt; lambdaV
-      evaluate argument -&gt; numV 7
-      substitute 7 for x
-      (+ 7 2)
-      -&gt; numV 9</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{((lambda\ {\color{#60A5FA}x}\ (+\ {\color{#60A5FA}x}\ 2))\ (+\ 3\ 4))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{((lambda\ x\ (+\ x\ 2))\ {\color{#60A5FA}7})}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ {\color{#60A5FA}7}\ 2)}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(numV\ 9)}
+\end{aligned}
+\]</span></p>
 <p>The parser treats a non-special list form as an application; the function position can itself be an expression. The language accepts one argument per lambda.</p>
 <p>Professor’s higher-order example:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">((</span><span class="kw">lambda</span> f <span class="op">(</span>f <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span> <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(*</span> <span class="dv">2</span> x<span class="op">)))</span></span></code></pre></div>
-<pre class="text"><code>f( f(1) ) -&gt; f(2) -&gt; 4</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">((</span><span class="kw">lambda</span> f <span class="op">(</span>f <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span> <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(*</span> <span class="dv">2</span> x<span class="op">)))</span></span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{((lambda\ f\ (f\ (f\ 1)))\ (lambda\ x\ (*\ 2\ x)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{((lambda\ x\ (*\ 2\ x))}\\
+&amp;\qquad \mathtt{((lambda\ x\ (*\ 2\ x))\ 1))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{((lambda\ x\ (*\ 2\ x))\ {\color{#60A5FA}2})}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(numV\ 4)}
+\end{aligned}
+\]</span></p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4b">Full implementation: lecture4b.rkt</a></p>
 <p>The source runs the four old arithmetic examples and two higher-order examples. The final example intentionally exposes a bug.</p>
 <h2 data-original-heading="4.5 Capture with lambda values" id="capture-with-lambda-values">4.5 Capture with lambda values</h2>
 <p>Even eager evaluation can capture variables now, because a lambda value may contain free variables.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> f <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(+</span> x y<span class="op">))</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> y <span class="dv">6</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> f <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(+</span> x y<span class="op">))</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> y <span class="dv">6</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>f <span class="dv">1</span><span class="op">)))</span></span></code></pre></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -323,21 +335,25 @@ inner body:       (+ 10 10) = 20</code></pre>
 </tbody>
 </table></div>
 <p>Why? The naive substitution inserts a lambda containing free y inside a let that binds y.</p>
-<pre class="text"><code>f = lambda x. x + y     y is free
-             |
-      insert under let y = 6
-             v
-(let y 6 ((lambda x (+ x y)) 1))
-             -&gt; 7</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(let\ {\color{#60A5FA}f}\ {\color{#60A5FA}(lambda\ x\ (+\ x}\ {\color{#F87171}y}{\color{#60A5FA}))}}\\
+&amp;\qquad \mathtt{(let\ {\color{#F87171}y}\ 6\ ({\color{#60A5FA}f}\ 1)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ {\color{#F87171}y}\ 6\ ((lambda\ x\ (+\ x\ {\color{#F87171}y}))\ 1))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(let\ {\color{#F87171}y}\ 6\ (+\ {\color{#60A5FA}1}\ {\color{#F87171}y}))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(+\ 1\ {\color{#F87171}6})}\\[4pt]
+\longrightarrow\;&amp;7\quad\text{(incorrect)}
+\end{aligned}
+\]</span></p>
 <p>The repair is the same capture-avoidance principle as before. In lecture4c, <code>subst</code> accepts Expr again; eager let and application convert evaluated values using <code>value-&gt;expr</code> before substitution.</p>
 <p>The lambda substitution case:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>y e<span class="op">)</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span><span class="kw">equal?</span> x y<span class="op">)</span> <span class="op">(</span>lambdaC y e<span class="op">)]</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="kw">else</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>z <span class="op">(</span>gensym<span class="op">))]</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>lambdaC z</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>subst erep x <span class="op">(</span>subst <span class="op">(</span>idC z<span class="op">)</span> y e<span class="op">))))])]</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>y e<span class="op">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span><span class="kw">equal?</span> x y<span class="op">)</span> <span class="op">(</span>lambdaC y e<span class="op">)]</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="kw">else</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>z <span class="op">(</span>gensym<span class="op">))]</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>lambdaC z</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>subst erep x <span class="op">(</span>subst <span class="op">(</span>idC z<span class="op">)</span> y e<span class="op">))))])]</span></span></code></pre></div>
 <p>Do not substitute into the body when its parameter shadows x. Otherwise, rename the bound parameter before substitution.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4c">Full implementation: lecture4c.rkt</a></p>
 <p>The final lambda example prints a fresh parameter name, but the free y must remain free.</p>
@@ -374,13 +390,16 @@ inner body:       (+ 10 10) = 20</code></pre>
 </tr>
 </tbody>
 </table></div>
-<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>v1 <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))]</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e2 <span class="op">(</span>lambdaV-x v1<span class="op">)</span> <span class="op">(</span>lambdaV-e v1<span class="op">))))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>appC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>v1 <span class="op">(</span><span class="kw">eval</span> e1<span class="op">))]</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>subst e2 <span class="op">(</span>lambdaV-x v1<span class="op">)</span> <span class="op">(</span>lambdaV-e v1<span class="op">))))]</span></span></code></pre></div>
 <p>Study example:</p>
-<pre class="text"><code>((lambda x 7) y)
-eager -&gt; error
-lazy  -&gt; 7</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\mathtt{((lambda\ x\ 7)\ {\color{#F87171}y})}&amp;\xrightarrow{\text{eager}}\text{Unbound variable }y\\[3pt]
+\mathtt{((lambda\ x\ 7)\ {\color{#F87171}y})}&amp;\xrightarrow{\text{lazy}}7
+\end{aligned}
+\]</span></p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4d">Full implementation: lecture4d.rkt</a></p>
 <h2 data-original-heading="4.7 Review" id="review">4.7 Review</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>

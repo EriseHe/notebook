@@ -262,45 +262,52 @@
 <h2 data-original-heading="3.3 Our first object language" id="our-first-object-language">3.3 Our first object language</h2>
 <p>We now implement a language that contains only numeric constants, binary addition, and binary multiplication. The implementation language is PLAI-Typed, while the object language is this small arithmetic language.</p>
 <p>We can describe the surface grammar informally:</p>
-<pre class="text"><code>expression ::= number
-             | (+ expression expression)
-             | (* expression expression)</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\text{expression}\ ::={}&amp;\ \text{number}\\[3pt]
+&amp;\mid\mathtt{(+}\ \text{expression}\ \text{expression}\ \mathtt{)}\\[3pt]
+&amp;\mid\mathtt{(*}\ \text{expression}\ \text{expression}\ \mathtt{)}
+\end{aligned}
+\]</span></p>
 <p>An <strong>abstract syntax tree</strong> (AST) represents the meaningful structure of a program independently of its textual punctuation. Every node represents one kind of expression; subexpressions are children. For <code>(+ 2 (* 3 4))</code> the tree is:</p>
-<pre class="text"><code>          plusC
-         /     \
-      numC    timesC
-       2      /    \
-           numC   numC
-             3      4</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(plusC}\\[3pt]
+&amp;\qquad \mathtt{{\color{#60A5FA}(numC\ 2)}}\\[3pt]
+&amp;\qquad \mathtt{(timesC}\\[3pt]
+&amp;\qquad\qquad \mathtt{{\color{#60A5FA}(numC\ 3)}}\\[3pt]
+&amp;\qquad\qquad \mathtt{{\color{#60A5FA}(numC\ 4)}))}
+\end{aligned}
+\]</span></p>
 <p>The data representation is <code>(plusC (numC 2) (timesC (numC 3) (numC 4)))</code>. Unlike a generic S-expression, the node types explicitly distinguish numeric constants and the two operators.</p>
 <h3 data-original-heading="Complete arithmetic interpreter: lecture3b.rkt" id="complete-arithmetic-interpreter-lecture3b.rkt">3.3.1 Complete arithmetic interpreter: lecture3b.rkt</h3>
 <p>Unlike the independent demonstrations above, the datatype, parser, and evaluator form one coherent program. Keep this module together. It contains definitions only; append the examples from Section 3.5 to run the interpreter.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type ArithE</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numC <span class="op">(</span>n : number<span class="op">)]</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>plusC <span class="op">(</span>e1 : ArithE<span class="op">)</span> <span class="op">(</span>e2 : ArithE<span class="op">)]</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>timesC <span class="op">(</span>e1 : ArithE<span class="op">)</span> <span class="op">(</span>e2 : ArithE<span class="op">)])</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>parse <span class="op">(</span>s : s-expression<span class="op">))</span> : ArithE</span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span>s-exp-number? s<span class="op">)</span> <span class="op">(</span>numC <span class="op">(</span>s-exp-&gt;number s<span class="op">))]</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span>s-exp-list? s<span class="op">)</span></span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>l <span class="op">(</span>s-exp-&gt;list s<span class="op">))]</span></span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span><span class="kw">case</span> <span class="op">(</span>s-exp-&gt;symbol <span class="op">(</span>first l<span class="op">))</span></span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>         <span class="op">[(+)</span> <span class="op">(</span>plusC <span class="op">(</span>parse <span class="op">(</span>second l<span class="op">))</span> <span class="op">(</span>parse <span class="op">(</span>third l<span class="op">)))]</span></span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>         <span class="op">[(*)</span> <span class="op">(</span>timesC <span class="op">(</span>parse <span class="op">(</span>second l<span class="op">))</span> <span class="op">(</span>parse <span class="op">(</span>third l<span class="op">)))]</span></span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>         <span class="op">)</span></span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>       <span class="op">)]</span></span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">))</span></span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>e : ArithE<span class="op">))</span> : number</span>
-<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case ArithE e</span>
-<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>numC <span class="op">(</span>n<span class="op">)</span> n<span class="op">]</span></span>
-<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(+</span> <span class="op">(</span><span class="kw">eval</span> e1<span class="op">)</span> <span class="op">(</span><span class="kw">eval</span> e2<span class="op">))]</span></span>
-<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>timesC <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(*</span> <span class="op">(</span><span class="kw">eval</span> e1<span class="op">)</span> <span class="op">(</span><span class="kw">eval</span> e2<span class="op">))]))</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type ArithE</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numC <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>plusC <span class="op">(</span>e1 : ArithE<span class="op">)</span> <span class="op">(</span>e2 : ArithE<span class="op">)]</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>timesC <span class="op">(</span>e1 : ArithE<span class="op">)</span> <span class="op">(</span>e2 : ArithE<span class="op">)])</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>parse <span class="op">(</span>s : s-expression<span class="op">))</span> : ArithE</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">cond</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span>s-exp-number? s<span class="op">)</span> <span class="op">(</span>numC <span class="op">(</span>s-exp-&gt;number s<span class="op">))]</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">[(</span>s-exp-list? s<span class="op">)</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>l <span class="op">(</span>s-exp-&gt;list s<span class="op">))]</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span><span class="kw">case</span> <span class="op">(</span>s-exp-&gt;symbol <span class="op">(</span>first l<span class="op">))</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>         <span class="op">[(+)</span> <span class="op">(</span>plusC <span class="op">(</span>parse <span class="op">(</span>second l<span class="op">))</span> <span class="op">(</span>parse <span class="op">(</span>third l<span class="op">)))]</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>         <span class="op">[(*)</span> <span class="op">(</span>timesC <span class="op">(</span>parse <span class="op">(</span>second l<span class="op">))</span> <span class="op">(</span>parse <span class="op">(</span>third l<span class="op">)))]</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>         <span class="op">)</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>       <span class="op">)]</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">))</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>e : ArithE<span class="op">))</span> : number</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case ArithE e</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>numC <span class="op">(</span>n<span class="op">)</span> n<span class="op">]</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(+</span> <span class="op">(</span><span class="kw">eval</span> e1<span class="op">)</span> <span class="op">(</span><span class="kw">eval</span> e2<span class="op">))]</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>             <span class="op">[</span>timesC <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(*</span> <span class="op">(</span><span class="kw">eval</span> e1<span class="op">)</span> <span class="op">(</span><span class="kw">eval</span> e2<span class="op">))]))</span></span></code></pre></div>
 <h2 data-original-heading="3.4 The parser" id="the-parser">3.4 The parser</h2>
 <p>The parser has type <code>(s-expression -&gt; ArithE)</code>. Its responsibility is to convert generic input data into the typed syntax tree. It does not evaluate the arithmetic.</p>
 <p>Read the code from top to bottom:</p>
@@ -311,10 +318,16 @@
 <li>Recursively parse the second and third elements and use the appropriate AST constructor.</li>
 </ol>
 <p>Consider the complete trace:</p>
-<pre class="text"><code>parse('(+ 2 (* 3 4)))
-= plusC(parse('2), parse('(* 3 4)))
-= plusC(numC(2), timesC(parse('3), parse('4)))
-= plusC(numC(2), timesC(numC(3), numC(4)))</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\mathtt{(parse\ '(+\ 2\ (*\ 3\ 4)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(plusC\ (parse\ '2)\ (parse\ '(*\ 3\ 4)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(plusC\ {\color{#60A5FA}(numC\ 2)}}\\
+&amp;\qquad \mathtt{(timesC\ (parse\ '3)\ (parse\ '4)))}\\[4pt]
+\longrightarrow\;&amp;\mathtt{(plusC\ (numC\ 2)}\\
+&amp;\qquad \mathtt{(timesC\ {\color{#60A5FA}(numC\ 3)}\ {\color{#60A5FA}(numC\ 4)}))}
+\end{aligned}
+\]</span></p>
 <p>The quotation notation in this trace is schematic for S-expression input. In real PLAI-Typed tests, the complete quoted list supplies the individual numeric S-expressions to the recursive calls.</p>
 <p>The course uses parenthesized surface syntax so that the Racket reader has already done the work of grouping tokens. The parser then recognizes which language construct each group denotes. For a language with infix syntax, precedence and associativity would have to be resolved as part of parsing.</p>
 <h3 data-original-heading="Limits of the original parser" id="limits-of-the-original-parser">3.4.1 Limits of the original parser</h3>
@@ -344,34 +357,24 @@
 \end{aligned}
 \]</span></p>
 <p>The process terminates for finite ASTs because recursive calls operate on proper subtrees. The parser and interpreter are different recursive functions with different outputs.</p>
-<pre class="text"><code>program text
-     |
-     v
-Racket reader / quoted datum
-     |
-     v
-S-expression
-     |
-   parse
-     |
-     v
-ArithE AST
-     |
-    eval
-     |
-     v
-number</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\text{Program text}&amp;\xrightarrow{\text{reader / quotation}}\text{S-expression}\\[3pt]
+\text{S-expression}&amp;\xrightarrow{\mathtt{parse}}\text{ArithE AST}\\[3pt]
+\text{ArithE AST}&amp;\xrightarrow{\mathtt{eval}}\text{Number}
+\end{aligned}
+\]</span></p>
 <p>The mathematical addition and multiplication rules above use the number operations of PLAI-Typed itself. That is an implementation choice: our small language inherits their behavior, including its numeric representation, unless we explicitly implement different semantics. Chapter 3 of PLAI asks us to notice this dependence on the host language.</p>
 <h3 data-original-heading="Tests (study additions)" id="tests-study-additions">3.5.1 Tests (study additions)</h3>
 <p>Append the following to the file <code>lecture3b.rkt</code>, after the original code. PLAI-Typed supplies a two-argument <code>test</code> form. The first argument is the computation; the second is its expected result.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span>parse '<span class="dv">7</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">7</span><span class="op">))</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span>parse '<span class="op">(+</span> <span class="dv">2</span> <span class="op">(*</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">)))</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>plusC <span class="op">(</span>numC <span class="dv">2</span><span class="op">)</span> <span class="op">(</span>timesC <span class="op">(</span>numC <span class="dv">3</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">4</span><span class="op">))))</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>numC <span class="dv">7</span><span class="op">))</span> <span class="dv">7</span><span class="op">)</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>timesC <span class="op">(</span>numC <span class="dv">3</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">4</span><span class="op">)))</span> <span class="dv">12</span><span class="op">)</span></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>parse '<span class="op">(+</span> <span class="dv">2</span> <span class="op">(*</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">))))</span> <span class="dv">14</span><span class="op">)</span></span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>parse '<span class="op">(*</span> <span class="op">(+</span> <span class="dv">1</span> <span class="dv">2</span><span class="op">)</span> <span class="op">(+</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">))))</span> <span class="dv">21</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span>parse '<span class="dv">7</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">7</span><span class="op">))</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span>parse '<span class="op">(+</span> <span class="dv">2</span> <span class="op">(*</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">)))</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>plusC <span class="op">(</span>numC <span class="dv">2</span><span class="op">)</span> <span class="op">(</span>timesC <span class="op">(</span>numC <span class="dv">3</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">4</span><span class="op">))))</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>numC <span class="dv">7</span><span class="op">))</span> <span class="dv">7</span><span class="op">)</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>timesC <span class="op">(</span>numC <span class="dv">3</span><span class="op">)</span> <span class="op">(</span>numC <span class="dv">4</span><span class="op">)))</span> <span class="dv">12</span><span class="op">)</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>parse '<span class="op">(+</span> <span class="dv">2</span> <span class="op">(*</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">))))</span> <span class="dv">14</span><span class="op">)</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>parse '<span class="op">(*</span> <span class="op">(+</span> <span class="dv">1</span> <span class="dv">2</span><span class="op">)</span> <span class="op">(+</span> <span class="dv">3</span> <span class="dv">4</span><span class="op">))))</span> <span class="dv">21</span><span class="op">)</span></span></code></pre></div>
 <p>Keep parse tests separate from evaluation tests: a parser can build the wrong tree even if a particular final number happens to be correct.</p>
 <h2 data-original-heading="3.6 Textbook supplement: desugaring" id="textbook-supplement-desugaring">3.6 Textbook supplement: desugaring</h2>
 <p>The course summary assigns Chapter 4 but explicitly notes that desugaring was not discussed in class. This section is supplemental, not a reconstruction of spoken Lecture 3 content.</p>
@@ -380,33 +383,33 @@ number</code></pre>
 e_1-e_2=e_1+(-1)e_2
 \]</span></p>
 <p>We distinguish a surface datatype that includes subtraction from the existing core datatype ArithE. Here is an independent adaptation to the instructor’s constructor names; it is not the textbook’s source code.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type ArithS</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numS <span class="op">(</span>n : number<span class="op">)]</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>plusS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>timesS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>minusS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>negS <span class="op">(</span>e : ArithS<span class="op">)])</span></span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>desugar <span class="op">(</span>s : ArithS<span class="op">))</span> : ArithE</span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case ArithS s</span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>numS <span class="op">(</span>n<span class="op">)</span> <span class="op">(</span>numC n<span class="op">)]</span></span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>plusS <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(</span>plusC <span class="op">(</span>desugar e1<span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">))]</span></span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>timesS <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(</span>timesC <span class="op">(</span>desugar e1<span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">))]</span></span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>minusS <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>            <span class="op">(</span>plusC <span class="op">(</span>desugar e1<span class="op">)</span></span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>                   <span class="op">(</span>timesC <span class="op">(</span>numC -<span class="dv">1</span><span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">)))]</span></span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>negS <span class="op">(</span>e<span class="op">)</span> <span class="op">(</span>desugar <span class="op">(</span>minusS <span class="op">(</span>numS <span class="dv">0</span><span class="op">)</span> e<span class="op">))]))</span></span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>desugar <span class="op">(</span>minusS <span class="op">(</span>numS <span class="dv">9</span><span class="op">)</span> <span class="op">(</span>numS <span class="dv">4</span><span class="op">))))</span> <span class="dv">5</span><span class="op">)</span></span>
-<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>desugar <span class="op">(</span>negS <span class="op">(</span>numS <span class="dv">7</span><span class="op">))))</span> -<span class="dv">7</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type ArithS</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numS <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>plusS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>timesS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>minusS <span class="op">(</span>e1 : ArithS<span class="op">)</span> <span class="op">(</span>e2 : ArithS<span class="op">)]</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>negS <span class="op">(</span>e : ArithS<span class="op">)])</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>desugar <span class="op">(</span>s : ArithS<span class="op">))</span> : ArithE</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case ArithS s</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>numS <span class="op">(</span>n<span class="op">)</span> <span class="op">(</span>numC n<span class="op">)]</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>plusS <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(</span>plusC <span class="op">(</span>desugar e1<span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">))]</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>timesS <span class="op">(</span>e1 e2<span class="op">)</span> <span class="op">(</span>timesC <span class="op">(</span>desugar e1<span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">))]</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>minusS <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>            <span class="op">(</span>plusC <span class="op">(</span>desugar e1<span class="op">)</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>                   <span class="op">(</span>timesC <span class="op">(</span>numC -<span class="dv">1</span><span class="op">)</span> <span class="op">(</span>desugar e2<span class="op">)))]</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>negS <span class="op">(</span>e<span class="op">)</span> <span class="op">(</span>desugar <span class="op">(</span>minusS <span class="op">(</span>numS <span class="dv">0</span><span class="op">)</span> e<span class="op">))]))</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>desugar <span class="op">(</span>minusS <span class="op">(</span>numS <span class="dv">9</span><span class="op">)</span> <span class="op">(</span>numS <span class="dv">4</span><span class="op">))))</span> <span class="dv">5</span><span class="op">)</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>test <span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>desugar <span class="op">(</span>negS <span class="op">(</span>numS <span class="dv">7</span><span class="op">))))</span> -<span class="dv">7</span><span class="op">)</span></span></code></pre></div>
 <p>This supplement uses AST constructors directly; the instructor’s original <code>parse</code> remains unchanged and therefore does not accept subtraction. A complete extended surface parser would produce ArithS nodes instead, recognize both unary and binary minus by arity, and feed its output to desugar.</p>
 <p>Why do we recursively desugar the child expressions? They could contain subtraction themselves. Merely changing the top-level constructor would leave surface nodes embedded in a core tree and would not type-check. We can even express unary negation in terms of binary subtraction, centralizing that transformation. The evaluator is unchanged because it never encounters surface-only nodes.</p>
 <p>The broader idea is to keep a small semantic core and express convenient features as translations. Later, we will study let and lambda, recursion and objects, and macros from this perspective.</p>
 <h2 data-original-heading="3.7 Where the lecture stops: let bindings" id="where-the-lecture-stops-let-bindings">3.7 Where the lecture stops: let bindings</h2>
 <p>The lecture summary states that class ended during an extension to arithmetic with basic let-bindings. The supplied <code>lecture3b.rkt</code> does not contain that unfinished extension. Lecture 4’s source will provide the concrete implementation. For now, the issue is that arithmetic alone cannot introduce names or refer to earlier values.</p>
 <p>In ordinary Racket:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>x <span class="op">(+</span> <span class="dv">2</span> <span class="dv">3</span><span class="op">)])</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(*</span> x x<span class="op">))</span> <span class="co">; 25</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>x <span class="op">(+</span> <span class="dv">2</span> <span class="dv">3</span><span class="op">)])</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(*</span> x x<span class="op">))</span> <span class="co">; 25</span></span></code></pre></div>
 <p>The object-language interpreter we wrote cannot yet parse or execute this expression. It has no AST node for a name or let, and eval has no rule for them. We need to decide how a bound name is represented and what its scope is. This motivates the next lecture’s substitution-based interpreter.</p>
 <h2 data-original-heading="3.8 Review and practice" id="review-and-practice">3.8 Review and practice</h2>
 <p><strong>1.</strong> Draw the AST of <code>(* (+ 2 3) 4)</code>. Answer: <code>(timesC (plusC (numC 2) (numC 3)) (numC 4))</code>. Its evaluation is 20.</p>

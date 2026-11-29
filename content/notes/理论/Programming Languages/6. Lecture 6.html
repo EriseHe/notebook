@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
 <script defer src="/notebook/assets/reader.js"></script>
 <link rel="stylesheet" href="/notebook/assets/racket-runner.css"><script defer src="/notebook/assets/racket-runner.js"></script>
-
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
 </head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
 <a class="skip-link" href="#article-body">Skip to content</a>
 <header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
@@ -22,9 +22,13 @@
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>set-box! c <span class="dv">7</span><span class="op">)</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>unbox b<span class="op">)</span></span></code></pre></div>
 <p>Expected: 7.</p>
-<pre class="text"><code>b ----+
-      +----&gt; [ box: 0 ]  -- set-box! --&gt; [ box: 7 ]
-c ----+</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+b,c&amp;\longrightarrow \boxed{0}\\[3pt]
+\mathtt{(set-box!\ c\ {\color{#60A5FA}7})}&amp;\quad b,c\longrightarrow\boxed{{\color{#60A5FA}7}}\\[3pt]
+\mathtt{(unbox\ b)}&amp;\longrightarrow {\color{#60A5FA}7}
+\end{aligned}
+\]</span></p>
 <p>The variable bindings remain unchanged; the shared object’s contents change.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -64,20 +68,22 @@ c ----+</code></pre>
 <p>Its <code>ex1</code>–<code>ex5</code> definitions are parsed ASTs, not executed programs. Run the module and append <code>ex1</code> to inspect a tree; <code>(eval ex1)</code> demonstrates the missing case.</p>
 <h2 data-original-heading="6.2 Why the environment alone fails" id="why-the-environment-alone-fails">6.2 Why the environment alone fails</h2>
 <p>Lecture6b first tries to represent a box as an ordinary immutable value:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxV <span class="op">(</span>v : Value<span class="op">)]</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxV <span class="op">(</span>v : Value<span class="op">)]</span></span></code></pre></div>
 <p>The key cases are:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV <span class="op">(</span>eval-env env a<span class="op">))]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>unboxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV-v <span class="op">(</span>eval-env env a<span class="op">))]</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>setboxC <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>v <span class="op">(</span>eval-env env e1<span class="op">)])</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>boxV <span class="op">(</span>eval-env env e2<span class="op">)))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV <span class="op">(</span>eval-env env a<span class="op">))]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>unboxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV-v <span class="op">(</span>eval-env env a<span class="op">))]</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>setboxC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>v <span class="op">(</span>eval-env env e1<span class="op">)])</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>boxV <span class="op">(</span>eval-env env e2<span class="op">)))]</span></span></code></pre></div>
 <p>The last case creates a new boxV; it never changes the old one.</p>
-<pre class="text"><code>env: b -&gt; boxV(0)
-
-set-box! b 1  -&gt; boxV(1)   (new, discarded)
-env: b -&gt; boxV(0)          (unchanged)
-
-unbox b -&gt; 0   WRONG</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{Env}(b)&amp;=\mathtt{(boxV\ 0)}\\[3pt]
+\mathtt{(set-box!\ b\ {\color{#60A5FA}1})}&amp;\longrightarrow \mathtt{(boxV\ {\color{#60A5FA}1})}\\[3pt]
+\mathrm{Env}(b)&amp;=\mathtt{(boxV\ {\color{#F87171}0})}\quad\text{(unchanged)}\\[3pt]
+\mathtt{(unbox\ b)}&amp;\longrightarrow {\color{#F87171}0}\quad\text{(incorrect)}
+\end{aligned}
+\]</span></p>
 <p>Professor’s examples (numeric contents shown without numV wrappers):</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -111,11 +117,11 @@ unbox b -&gt; 0   WRONG</code></pre>
 </tbody>
 </table></div>
 <p>The closure example:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> a <span class="op">(</span>box <span class="dv">1</span><span class="op">)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> f <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(+</span> x <span class="op">(</span>unbox a<span class="op">)))</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">begin</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>set-box! a <span class="dv">2</span><span class="op">)</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>f <span class="dv">10</span><span class="op">))))</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> a <span class="op">(</span>box <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> f <span class="op">(</span><span class="kw">lambda</span> x <span class="op">(+</span> x <span class="op">(</span>unbox a<span class="op">)))</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">begin</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>set-box! a <span class="dv">2</span><span class="op">)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>f <span class="dv">10</span><span class="op">))))</span></span></code></pre></div>
 <p>The same box must be visible to the function even after its contents change.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6b">Full implementation: lecture6b.rkt</a></p>
 <h2 data-original-heading="6.3 Store-passing interpretation" id="store-passing-interpretation">6.3 Store-passing interpretation</h2>
@@ -142,22 +148,24 @@ unbox b -&gt; 0   WRONG</code></pre>
 </tr>
 </tbody>
 </table></div>
-<pre class="text"><code>Environment                     Store
- a -&gt; boxV(L0) ----------------&gt; L0 -&gt; numV(1)
- f -&gt; closure                          |
-      saved env: a -&gt; boxV(L0)         | update
-                                       v
-                                  L0 -&gt; numV(2)</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{Env}(a)&amp;=\mathtt{(boxV}\ {\color{#60A5FA}L_0}\mathtt{)}\\[3pt]
+\mathrm{Env}_{\mathrm{closure}}(a)&amp;=\mathtt{(boxV}\ {\color{#60A5FA}L_0}\mathtt{)}\\[3pt]
+S_0(L_0)&amp;=\mathtt{(numV\ 1)}\\[3pt]
+S_1(L_0)&amp;=\mathtt{(numV\ {\color{#60A5FA}2})}
+\end{aligned}
+\]</span></p>
 <p>The closure captures a reference to the same location, not a copy of its current contents.</p>
 <h3 data-original-heading="Data representations" id="data-representations">6.3.1 Data representations</h3>
-<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias Location number<span class="op">)</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Storage</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>cell <span class="op">(</span>location : Location<span class="op">)</span> <span class="op">(</span>val : Value<span class="op">)])</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias Store <span class="op">(</span>listof Storage<span class="op">))</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> empty-store </span>empty<span class="op">)</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> override-store </span><span class="kw">cons</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias Location number<span class="op">)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Storage</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>cell <span class="op">(</span>location : Location<span class="op">)</span> <span class="op">(</span>val : Value<span class="op">)])</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias Store <span class="op">(</span>listof Storage<span class="op">))</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> empty-store </span>empty<span class="op">)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> override-store </span><span class="kw">cons</span><span class="op">)</span></span></code></pre></div>
 <p>The Value variant changes to <code>[boxV (l : Location)]</code>.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -186,36 +194,42 @@ unbox b -&gt; 0   WRONG</code></pre>
 </tbody>
 </table></div>
 <p>The list-based store keeps old cells. <code>fetch</code> searches newest first, so the newest cell for a location wins.</p>
-<pre class="text"><code>S0 = [(L0, 0)]
-S1 = [(L0, 1), (L0, 0)]
-S2 = [(L0, 2), (L0, 1), (L0, 0)]
-
-fetch(L0, S2) = 2</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+S_0&amp;=[(L_0,0)]\\[3pt]
+S_1&amp;=[{\color{#60A5FA}(L_0,1)},(L_0,0)]\\[3pt]
+S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
+\operatorname{fetch}(L_0,S_2)&amp;={\color{#60A5FA}2}
+\end{aligned}
+\]</span></p>
 <p>The original <code>new-loc</code> uses a host-language box holding a counter. Each call returns the old count and increments it.</p>
 <h3 data-original-heading="The evaluator’s new type" id="the-evaluators-new-type">6.3.2 The evaluator’s new type</h3>
-<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Result</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>res <span class="op">(</span>v : Value<span class="op">)</span> <span class="op">(</span>s : Store<span class="op">)])</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Result</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>res <span class="op">(</span>v : Value<span class="op">)</span> <span class="op">(</span>s : Store<span class="op">)])</span></span></code></pre></div>
 <p>Previously: <code>eval-env : (Env Expr -&gt; Value)</code>.</p>
 <p>Now: <code>eval-env : (Env Store Expr -&gt; Result)</code>.</p>
 <p>Every subexpression produces both a value and the store that must be used by the next subexpression.</p>
-<pre class="text"><code>                 evaluate e1          evaluate e2
-Env, S0  --------------------&gt; v1,S1 --------------------&gt; v2,S2
-                                                              |
-                                              return combined value, S2</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+(v_1,{\color{#60A5FA}S_1})&amp;=\operatorname{eval\text{-}env}(\mathrm{Env},S_0,e_1)\\[3pt]
+(v_2,{\color{#60A5FA}S_2})&amp;=\operatorname{eval\text{-}env}(\mathrm{Env},{\color{#60A5FA}S_1},e_2)\\[3pt]
+\text{Result}&amp;=(\text{combined value},{\color{#60A5FA}S_2})
+\end{aligned}
+\]</span></p>
 <h3 data-original-heading="Arithmetic and sequencing" id="arithmetic-and-sequencing">6.3.3 Arithmetic and sequencing</h3>
 <p>The instructor’s addition case:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e1<span class="op">)</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v1 sto-1<span class="op">)</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto-1 e2<span class="op">)</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">[</span>res <span class="op">(</span>v2 sto-2<span class="op">)</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">(</span>res <span class="op">(</span>numV <span class="op">(+</span> <span class="op">(</span>numV-n v1<span class="op">)</span> <span class="op">(</span>numV-n v2<span class="op">)))</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>               sto-2<span class="op">)])])]</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e1<span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v1 sto-1<span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto-1 e2<span class="op">)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">[</span>res <span class="op">(</span>v2 sto-2<span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">(</span>res <span class="op">(</span>numV <span class="op">(+</span> <span class="op">(</span>numV-n v1<span class="op">)</span> <span class="op">(</span>numV-n v2<span class="op">)))</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>               sto-2<span class="op">)])])]</span></span></code></pre></div>
 <p>Do not evaluate e2 with the original store. e1 may mutate a box.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>seqC <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e1<span class="op">)</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v1 sto-1<span class="op">)</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>eval-env env sto-1 e2<span class="op">)])]</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>seqC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e1<span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v1 sto-1<span class="op">)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>eval-env env sto-1 e2<span class="op">)])]</span></span></code></pre></div>
 <p>Discard the first result value, but <strong>keep its updated store</strong>.</p>
 <h3 data-original-heading="Boxes and updates" id="boxes-and-updates">6.3.4 Boxes and updates</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
@@ -246,11 +260,11 @@ Env, S0  --------------------&gt; v1,S1 --------------------&gt; v2,S2
 </table></div>
 <p>The lecture6c update returns the new value v2 and the updated store. It does not allocate a new location.</p>
 <h3 data-original-heading="Worked trace: ex4" id="worked-trace-ex4">6.3.5 Worked trace: ex4</h3>
-<div class="sourceCode" id="cb14"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> b <span class="op">(</span>box <span class="dv">0</span><span class="op">)</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">begin</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">begin</span> <span class="op">(</span>set-box! b <span class="dv">1</span><span class="op">)</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>           <span class="op">(</span>set-box! b <span class="op">(+</span> <span class="dv">1</span> <span class="op">(</span>unbox b<span class="op">))))</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>unbox b<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> b <span class="op">(</span>box <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">begin</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">begin</span> <span class="op">(</span>set-box! b <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>           <span class="op">(</span>set-box! b <span class="op">(+</span> <span class="dv">1</span> <span class="op">(</span>unbox b<span class="op">))))</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>unbox b<span class="op">)))</span></span></code></pre></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -294,23 +308,23 @@ Env, S0  --------------------&gt; v1,S1 --------------------&gt; v2,S2
 </table></div>
 <h3 data-original-heading="Let as application" id="let-as-application">6.3.6 Let as application</h3>
 <p>The source uses the following desugaring:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span> <span class="op">(</span>eval-env env sto <span class="op">(</span>appC <span class="op">(</span>lambdaC x e2<span class="op">)</span> e1<span class="op">))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span> <span class="op">(</span>eval-env env sto <span class="op">(</span>appC <span class="op">(</span>lambdaC x e2<span class="op">)</span> e1<span class="op">))]</span></span></code></pre></div>
 <p>A let is an application of a lambda to the defining expression. The application evaluates the function, the argument, and finally the body in the captured environment, threading the store through all three.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6c">Full implementation: lecture6c.rkt</a></p>
 <p>Run ex4 and ex5: the returned Result contains numV(2) and numV(12), respectively, alongside the updated stores.</p>
 <h2 data-original-heading="6.4 Mutable variables" id="mutable-variables">6.4 Mutable variables</h2>
 <p>Updating a box and assigning a variable are different operations.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>a <span class="dv">1</span><span class="op">])</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">set!</span> b <span class="dv">7</span><span class="op">)</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    a<span class="op">))</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>a <span class="dv">1</span><span class="op">])</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">set!</span> b <span class="dv">7</span><span class="op">)</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    a<span class="op">))</span></span></code></pre></div>
 <p>Expected: 1.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>a <span class="op">(</span>box <span class="dv">1</span><span class="op">)])</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>set-box! b <span class="dv">7</span><span class="op">)</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>unbox a<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>a <span class="op">(</span>box <span class="dv">1</span><span class="op">)])</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>set-box! b <span class="dv">7</span><span class="op">)</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>unbox a<span class="op">)))</span></span></code></pre></div>
 <p>Expected: 7.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -331,36 +345,40 @@ Env, S0  --------------------&gt; v1,S1 --------------------&gt; v2,S2
 </tbody>
 </table></div>
 <p>Lecture6d makes <strong>every variable binding point to a location</strong>.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>bind <span class="op">(</span>name : symbol<span class="op">)</span> <span class="op">(</span>loc : Location<span class="op">)]</span></span></code></pre></div>
-<pre class="text"><code>Env               Store
- x -&gt; L0 -------&gt; L0 -&gt; numV(2)
-                         |
-                     set! x 3
-                         v
-                   L0 -&gt; numV(3)</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>bind <span class="op">(</span>name : symbol<span class="op">)</span> <span class="op">(</span>loc : Location<span class="op">)]</span></span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{Env}(x)&amp;={\color{#60A5FA}L_0}\\[3pt]
+S_0(L_0)&amp;=\mathtt{(numV\ 2)}\\[3pt]
+\mathtt{(set!\ x\ {\color{#60A5FA}3})}&amp;\longrightarrow S_1(L_0)=\mathtt{(numV\ {\color{#60A5FA}3})}
+\end{aligned}
+\]</span></p>
 <p>A variable containing a box has two levels of indirection:</p>
-<pre class="text"><code>Env: b -&gt; L1
-Store: L1 -&gt; boxV(L0)
-       L0 -&gt; numV(7)
-
-set! b ...      updates L1
-set-box! b ...  updates L0</code></pre>
+<p><span class="math display">\[
+\begin{aligned}
+\mathrm{Env}(b)&amp;={\color{#60A5FA}L_1}\\[3pt]
+S({\color{#60A5FA}L_1})&amp;=\operatorname{boxV}({\color{#D4A65A}L_0})\\[3pt]
+S({\color{#D4A65A}L_0})&amp;=\mathtt{(numV\ 7)}\\[3pt]
+\mathtt{(set!\ b\ ...)}&amp;\longrightarrow\text{update }{\color{#60A5FA}L_1}\\[3pt]
+\mathtt{(set-box!\ b\ ...)}&amp;\longrightarrow\text{update }{\color{#D4A65A}L_0}
+\end{aligned}
+\]</span></p>
 <h3 data-original-heading="Changed evaluation rules" id="changed-evaluation-rules">6.4.1 Changed evaluation rules</h3>
-<div class="sourceCode" id="cb21"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>idC <span class="op">(</span>x<span class="op">)</span> <span class="op">(</span>res <span class="op">(</span>fetch <span class="op">(</span>lookup x env<span class="op">)</span> sto<span class="op">)</span> sto<span class="op">)]</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>idC <span class="op">(</span>x<span class="op">)</span> <span class="op">(</span>res <span class="op">(</span>fetch <span class="op">(</span>lookup x env<span class="op">)</span> sto<span class="op">)</span> sto<span class="op">)]</span></span></code></pre></div>
 <ul>
 <li><code>lookup</code> now returns Location, not Value.</li>
 <li>Every function application allocates a fresh parameter location and stores the evaluated argument there.</li>
 <li><code>letC</code> is still implemented as application.</li>
 </ul>
 <p>The new <code>setC</code> case:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>setC <span class="op">(</span>x e<span class="op">)</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e<span class="op">)</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v sto-1<span class="op">)</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>l <span class="op">(</span>lookup x env<span class="op">))]</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span>res v <span class="op">(</span>override-store <span class="op">(</span>cell l v<span class="op">)</span> sto-1<span class="op">)))])]</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>setC <span class="op">(</span>x e<span class="op">)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e<span class="op">)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v sto-1<span class="op">)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>l <span class="op">(</span>lookup x env<span class="op">))]</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span>res v <span class="op">(</span>override-store <span class="op">(</span>cell l v<span class="op">)</span> sto-1<span class="op">)))])]</span></span></code></pre></div>
 <p>Professor’s ex6:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> v <span class="op">(+</span> <span class="dv">1</span> <span class="dv">1</span><span class="op">)</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">begin</span> <span class="op">(</span><span class="kw">set!</span> v <span class="dv">3</span><span class="op">)</span> <span class="op">(+</span> v v<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> v <span class="op">(+</span> <span class="dv">1</span> <span class="dv">1</span><span class="op">)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">begin</span> <span class="op">(</span><span class="kw">set!</span> v <span class="dv">3</span><span class="op">)</span> <span class="op">(+</span> v v<span class="op">)))</span></span></code></pre></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -392,10 +410,10 @@ set-box! b ...  updates L0</code></pre>
 <p><strong>Textbook connection:</strong> This representation implements call-by-value parameters. A fresh parameter location is distinct from the caller’s variable location, although both may contain references to the same box.</p>
 <h2 data-original-heading="6.5 Metacircular interpretation" id="metacircular-interpretation">6.5 Metacircular interpretation</h2>
 <p>Instead of implementing state ourselves, lecture6e uses existing PLAI-Typed functions and boxes.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>closV <span class="op">(</span>f : <span class="op">(</span>Value -&gt; Value<span class="op">))]</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>boxV <span class="op">(</span>b : <span class="op">(</span>boxof Value<span class="op">))])</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type Value</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>numV <span class="op">(</span>n : number<span class="op">)]</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>closV <span class="op">(</span>f : <span class="op">(</span>Value -&gt; Value<span class="op">))]</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>boxV <span class="op">(</span>b : <span class="op">(</span>boxof Value<span class="op">))])</span></span></code></pre></div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -427,40 +445,43 @@ set-box! b ...  updates L0</code></pre>
 </tr>
 </tbody>
 </table></div>
-<div class="sourceCode" id="cb25"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x e<span class="op">)</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>closV <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>arg-value<span class="op">)</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>eval-env <span class="op">(</span>extend-env <span class="op">(</span>bind x arg-value<span class="op">)</span> env<span class="op">)</span> e<span class="op">)))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x e<span class="op">)</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>closV <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>arg-value<span class="op">)</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>eval-env <span class="op">(</span>extend-env <span class="op">(</span>bind x arg-value<span class="op">)</span> env<span class="op">)</span> e<span class="op">)))]</span></span></code></pre></div>
 <p>A host closure captures the object-language environment for us.</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV <span class="op">(</span>box <span class="op">(</span>eval-env env a<span class="op">)))]</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>unboxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>unbox <span class="op">(</span>boxV-b <span class="op">(</span>eval-env env a<span class="op">)))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV <span class="op">(</span>box <span class="op">(</span>eval-env env a<span class="op">)))]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>unboxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>unbox <span class="op">(</span>boxV-b <span class="op">(</span>eval-env env a<span class="op">)))]</span></span></code></pre></div>
 <p>The host box handles mutation. The original <code>setboxC</code> returns the box value v rather than the assigned contents, unlike lecture6c/d.&nbsp;The examples that discard this value still agree.</p>
 <p><strong>Tradeoff:</strong> Shorter interpreter, but less independent control over representation and semantics.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6e">Full implementation: lecture6e.rkt</a></p>
 <h2 data-original-heading="6.6 State monad (additional supplied implementation)" id="state-monad-additional-supplied-implementation">6.6 State monad (additional supplied implementation)</h2>
 <p>Lecture6f rewrites the box interpreter from 6c. It does not implement the mutable variables of 6d.</p>
 <p><strong>Motivation:</strong> Store passing makes every binary evaluation rule repeat the same bookkeeping.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type <span class="op">(</span>Result 'a<span class="op">)</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>res <span class="op">(</span>v : 'a<span class="op">)</span> <span class="op">(</span>s : Store<span class="op">)])</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias <span class="op">(</span>Stateful 'a<span class="op">)</span></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>Store -&gt; <span class="op">(</span>Result 'a<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type <span class="op">(</span>Result 'a<span class="op">)</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">[</span>res <span class="op">(</span>v : 'a<span class="op">)</span> <span class="op">(</span>s : Store<span class="op">)])</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>define-type-alias <span class="op">(</span>Stateful 'a<span class="op">)</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>Store -&gt; <span class="op">(</span>Result 'a<span class="op">)))</span></span></code></pre></div>
 <p>A stateful computation is a function waiting for an initial store:</p>
-<pre class="text"><code>Stateful A:   S  -&gt;  (A, S')</code></pre>
+<p><span class="math display">\[
+\mathrm{Stateful}(A):\quad S\longmapsto (A,S')
+\]</span></p>
 <h3 data-original-heading="The two main operations" id="the-two-main-operations">6.6.1 The two main operations</h3>
-<div class="sourceCode" id="cb29"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>mret <span class="op">(</span>v : 'a<span class="op">))</span> : <span class="op">(</span>Stateful 'a<span class="op">)</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>s<span class="op">)</span> <span class="op">(</span>res v s<span class="op">)))</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>mret <span class="op">(</span>v : 'a<span class="op">))</span> : <span class="op">(</span>Stateful 'a<span class="op">)</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>s<span class="op">)</span> <span class="op">(</span>res v s<span class="op">)))</span></span></code></pre></div>
 <p><code>mret</code> returns a value without changing the store.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>mbind <span class="op">(</span>m : <span class="op">(</span>Stateful 'a<span class="op">))</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>               <span class="op">(</span>f : <span class="op">(</span>'a -&gt; <span class="op">(</span>Stateful 'b<span class="op">))))</span> : <span class="op">(</span>Stateful 'b<span class="op">)</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>s1<span class="op">)</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>type-case <span class="op">(</span>Result 'a<span class="op">)</span> <span class="op">(</span>m s1<span class="op">)</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">[</span>res <span class="op">(</span>v s2<span class="op">)</span> <span class="op">((</span>f v<span class="op">)</span> s2<span class="op">)])))</span></span></code></pre></div>
-<pre class="text"><code>s1 -- m --&gt; (v, s2)
-             |    |
-             f    |
-             |    |
-             v    v
-           f(v) applied to s2 --&gt; (w, s3)</code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>mbind <span class="op">(</span>m : <span class="op">(</span>Stateful 'a<span class="op">))</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>               <span class="op">(</span>f : <span class="op">(</span>'a -&gt; <span class="op">(</span>Stateful 'b<span class="op">))))</span> : <span class="op">(</span>Stateful 'b<span class="op">)</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>s1<span class="op">)</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>type-case <span class="op">(</span>Result 'a<span class="op">)</span> <span class="op">(</span>m s1<span class="op">)</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">[</span>res <span class="op">(</span>v s2<span class="op">)</span> <span class="op">((</span>f v<span class="op">)</span> s2<span class="op">)])))</span></span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}
+m(s_1)&amp;=(v,{\color{#60A5FA}s_2})\\[3pt]
+f(v)({\color{#60A5FA}s_2})&amp;=(w,{\color{#60A5FA}s_3})\\[3pt]
+\operatorname{mbind}(m,f)(s_1)&amp;=(w,{\color{#60A5FA}s_3})
+\end{aligned}
+\]</span></p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <colgroup>
 <col style="width: 50%">
@@ -496,15 +517,15 @@ set-box! b ...  updates L0</code></pre>
 </tbody>
 </table></div>
 <p>The addition rule becomes:</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>mbind <span class="op">(</span>eval-env env e1<span class="op">)</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>v1<span class="op">)</span></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>mbind <span class="op">(</span>eval-env env e2<span class="op">)</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>v2<span class="op">)</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">(</span>mret <span class="op">(</span>numV <span class="op">(+</span> <span class="op">(</span>numV-n v1<span class="op">)</span> <span class="op">(</span>numV-n v2<span class="op">))))))))]</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>plusC <span class="op">(</span>e1 e2<span class="op">)</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>mbind <span class="op">(</span>eval-env env e1<span class="op">)</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>v1<span class="op">)</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>mbind <span class="op">(</span>eval-env env e2<span class="op">)</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">(</span><span class="kw">lambda</span> <span class="op">(</span>v2<span class="op">)</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">(</span>mret <span class="op">(</span>numV <span class="op">(+</span> <span class="op">(</span>numV-n v1<span class="op">)</span> <span class="op">(</span>numV-n v2<span class="op">))))))))]</span></span></code></pre></div>
 <p>The helper functions now thread the store. <code>eval-env</code> returns a Stateful Value, which <code>eval</code> runs with empty-store.</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>e : Expr<span class="op">))</span> : <span class="op">(</span>Result Value<span class="op">)</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">((</span>eval-env empty-env e<span class="op">)</span> empty-store<span class="op">))</span></span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span><span class="kw">eval</span> <span class="op">(</span>e : Expr<span class="op">))</span> : <span class="op">(</span>Result Value<span class="op">)</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">((</span>eval-env empty-env e<span class="op">)</span> empty-store<span class="op">))</span></span></code></pre></div>
 <p>Note: in the supplied source, <code>moverride</code> returns boxV, so the monadic set-box! return value differs from lecture6c. The state changes agree for the professor’s sequencing examples. Do not silently assume equivalence for every expression.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6f">Full implementation: lecture6f.rkt</a></p>
 <h2 data-original-heading="6.7 Interpreter comparison" id="interpreter-comparison">6.7 Interpreter comparison</h2>
