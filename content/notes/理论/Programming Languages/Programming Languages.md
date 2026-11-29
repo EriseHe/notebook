@@ -8,9 +8,9 @@ These are study notes following the instructor's lecture summaries, slides, and 
 
 ## Foundations
 
-- [[1. Lecture 1|Lecture 1 — Course Introduction and Racket Basics]]
-- [[2. Lecture 2|Lecture 2 — Higher-Order Functions and State]]
-- [[3. Lecture 3|Lecture 3 — PLAI-Typed, Parsing, and Interpretation]]
+- [Lecture 1 — Course Introduction and Racket Basics](1.%20Lecture%201.md)
+- [Lecture 2 — Higher-Order Functions and State](2.%20Lecture%202.md)
+- [Lecture 3 — PLAI-Typed, Parsing, and Interpretation](3.%20Lecture%203.md)
 
 ## References
 
