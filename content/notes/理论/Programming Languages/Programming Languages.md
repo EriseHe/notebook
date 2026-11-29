@@ -12,6 +12,12 @@ These are study notes following the instructor's lecture summaries, slides, and 
 - [Lecture 2 — Higher-Order Functions and State](2.%20Lecture%202.md)
 - [Lecture 3 — PLAI-Typed, Parsing, and Interpretation](3.%20Lecture%203.md)
 
+## Binding and state
+
+- [Lecture 4 — Substitution and Lambda](4.%20Lecture%204.md) · [Implementations](4.%20Lecture%204%20Implementations.md)
+- [Lecture 5 — Environments and Closures](5.%20Lecture%205.md) · [Implementations](5.%20Lecture%205%20Implementations.md)
+- [Lecture 6 — Mutation and Store](6.%20Lecture%206.md) · [Implementations](6.%20Lecture%206%20Implementations.md)
+
 ## References
 
 - Prabhakar Ragde, [Teach Yourself Racket](https://cs.uwaterloo.ca/~plragde/flaneries/TYR/).
