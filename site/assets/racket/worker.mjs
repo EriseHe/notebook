@@ -81,15 +81,17 @@ function attachConsole(vm, packageEntries) {
     } else if (line === 'NOTEBOOK_END' && output.length === 2) {
       const [stdout, stderr] = output;
       const length = stdout.length + stderr.length;
+      const errorText = decoder.decode(stderr.subarray(0, Math.max(0, MAX_OUTPUT - stdout.length)));
       let error = null;
       if (length > MAX_OUTPUT) error = 'Output exceeded the 64 KiB limit.';
       else if (exitCode === 153) error = 'A file exceeded the guest file-size limit.';
-      else if (exitCode === 137) error = 'The program exceeded the available resources.';
+      else if (exitCode === 137 || (exitCode !== 0 && /^out of memory[ \t]*\r?\n/i.test(errorText)))
+        error = 'The program exceeded the available resources.';
       postMessage({
         type: 'result',
         exitCode,
         stdout: decoder.decode(stdout.subarray(0, MAX_OUTPUT)),
-        stderr: decoder.decode(stderr.subarray(0, Math.max(0, MAX_OUTPUT - stdout.length))),
+        stderr: errorText,
         error,
       });
     }
