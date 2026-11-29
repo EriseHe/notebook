@@ -41,6 +41,7 @@ Obsidian settings and plugins under `content/` are tracked for syncing between d
 - [Writing notes and controlling publication](docs/authoring.md)
 - [Development, tests, and local publication](docs/development.md)
 - [Styling the reader](docs/styling.md)
+- [Interactive Racket runner](docs/racket-runner.md)
 - [Initial Markdown compatibility audit](docs/compatibility.md)
 
 The former Quarto site is preserved on `codex/legacy-site-2026-09-20`. Its old build scripts and Hugo/Quarto configuration are no longer part of the active source tree. The reader’s original [Figma design](https://www.figma.com/design/RjULRTUH4yd9FcAQriMuss?node-id=9-2) remains a visual reference.

@@ -1,117 +1,143 @@
 (() => {
-  const script = document.currentScript;
-  const endpoint = new URL('../api/racket', script.src);
+  const workerUrl = new URL('./racket/worker.mjs', document.currentScript.src);
   const article = document.getElementById('article-body');
-  if (!article) return;
+  const moduleHeader = /^#lang[ \t]+(?:racket(?:\/base)?|plai-typed)[ \t]*(?:\n|$)/;
+  const editors = [];
+  let active = null;
+  let compilerCache = null;
 
-  const make = (tag, className, text) => {
+  function make(tag, className, text) {
     const element = document.createElement(tag);
-    if (className) element.className = className;
+    element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
-  };
-  const modules = [...article.querySelectorAll('pre')]
-    .filter(
-      (pre) =>
-        pre.matches('.racket, .sourceCode.racket') ||
-        pre.querySelector('code.racket') ||
-        pre.parentElement?.matches('.racket'),
-    )
-    .map((pre) => ({ pre, code: pre.querySelector('code')?.textContent || pre.textContent }))
-    .filter(({ code }) => /^#lang[ \t]+(?:racket(?:\/base)?|plai-typed)[ \t]*\r?\n[\s\S]*\S/.test(code));
-  if (!modules.length) return;
-
-  const banner = make('p', 'racket-runner-note');
-  article.prepend(banner);
-
-  function explain(message) {
-    banner.textContent = message;
   }
 
-  async function initialize() {
-    if (!['127.0.0.1', 'localhost'].includes(location.hostname)) {
-      explain('Racket execution is available only in the opt-in local preview. The published site is read-only.');
-      return;
+  function unlock() {
+    clearTimeout(active.timer);
+    active.worker.terminate();
+    active = null;
+    for (const button of editors) button.disabled = false;
+  }
+
+  for (const pre of article?.querySelectorAll('pre') ?? []) {
+    if (!pre.matches('.racket') && !pre.closest('div.racket') && !pre.querySelector('code.racket')) continue;
+    const code = pre.querySelector('code')?.textContent ?? pre.textContent;
+    const header = code.match(moduleHeader);
+    if (!header || !code.slice(header[0].length).trim()) continue;
+
+    const details = make('details', 'racket-runner');
+    const summary = make('summary', '', 'Edit and run Racket');
+    const editor = make('textarea', 'racket-editor');
+    editor.value = code;
+    editor.rows = Math.min(24, Math.max(8, code.split('\n').length));
+    editor.spellcheck = false;
+    editor.setAttribute('aria-label', `Racket module ${editors.length + 1}`);
+    editor.setAttribute('autocapitalize', 'off');
+    editor.setAttribute('autocomplete', 'off');
+    editor.setAttribute('wrap', 'off');
+
+    const toolbar = make('div', 'racket-runner-toolbar');
+    const run = make('button', '', 'Run');
+    const reset = make('button', '', 'Reset');
+    run.type = reset.type = 'button';
+    const status = make('span', 'racket-runner-status', 'Ready');
+    status.setAttribute('role', 'status');
+    const output = make('pre', 'racket-runner-output');
+    output.setAttribute('aria-label', 'Execution output');
+    output.hidden = true;
+    toolbar.append(run, reset, status);
+    details.append(summary, editor, toolbar, output);
+    (pre.closest('div.sourceCode') ?? pre).after(details);
+    editors.push(run);
+
+    function show(message, text) {
+      status.textContent = message;
+      output.textContent = text;
+      output.hidden = !text;
     }
-    try {
-      const response = await fetch(endpoint, { cache: 'no-store' });
-      const status = await response.json();
-      if (!response.ok || !status.enabled) {
-        explain('Racket runner disabled. See docs/racket-runner.md for local setup.');
+
+    function execute() {
+      if (active) return;
+      const source = editor.value;
+      if (new TextEncoder().encode(source).length > 65536 || !moduleHeader.test(source)) {
+        show('Input error', 'Use #lang racket, racket/base or plai-typed. The source limit is 64 KiB.');
         return;
       }
-    } catch {
-      explain('Local Racket runner unavailable.');
-      return;
-    }
-    explain('Edit and run complete Racket modules below. Each run starts a fresh process; snippets do not share definitions.');
-    modules.forEach(({ pre, code }, index) => {
-      const details = make('details', 'racket-runner');
-      const summary = make('summary', '', 'Edit and run Racket');
-      const editor = make('textarea', 'racket-editor');
-      editor.value = code;
-      editor.spellcheck = false;
-      editor.setAttribute('aria-label', `Racket module ${index + 1}`);
-      editor.setAttribute('autocapitalize', 'off');
-      editor.setAttribute('autocomplete', 'off');
-      editor.rows = Math.min(24, Math.max(8, code.split('\n').length));
-      const toolbar = make('div', 'racket-runner-toolbar');
-      const run = make('button', '', 'Run');
-      const reset = make('button', '', 'Reset');
-      run.type = reset.type = 'button';
-      const status = make('span', 'racket-runner-status', 'Ready');
-      status.setAttribute('role', 'status');
-      const output = make('pre', 'racket-runner-output');
-      output.setAttribute('aria-label', 'Execution output');
-      output.hidden = true;
-      toolbar.append(run, reset, status);
-      details.append(summary, editor, toolbar, output);
-      const container = pre.closest('div.sourceCode') || pre;
-      container.after(details);
+      let worker;
+      try {
+        worker = new Worker(workerUrl, { type: 'module' });
+      } catch {
+        show('Runner unavailable', 'This browser could not start the Racket worker.');
+        return;
+      }
+      const job = { worker, run, timer: null };
+      active = job;
+      for (const button of editors) button.disabled = true;
+      show(compilerCache ? 'Preparing Racket…' : 'Preparing Racket for first use…', '');
 
-      async function execute() {
-        if (run.disabled) return;
-        run.disabled = reset.disabled = true;
-        status.textContent = 'Running…';
-        output.hidden = false;
-        output.textContent = '';
-        try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: editor.value }),
-            signal: AbortSignal.timeout(20000),
-          });
-          const result = await response.json();
-          const sections = [];
-          if (result.stdout) sections.push(result.stdout);
-          if (result.stderr) sections.push('stderr:\n' + result.stderr);
-          if (result.error) sections.push(result.error);
-          const success = response.ok && result.exitCode === 0 && !result.error;
-          status.textContent = success ? 'Finished' : 'Execution failed';
-          output.textContent = sections.join('\n') || (success ? '(No output)' : 'No output received.');
-        } catch {
-          status.textContent = 'Connection failed';
-          output.textContent = 'Could not reach the local runner or the request timed out.';
-        } finally {
-          run.disabled = reset.disabled = false;
-        }
+      function finish(message, text) {
+        if (active !== job) return;
+        unlock();
+        show(message, text);
       }
 
-      run.addEventListener('click', execute);
-      reset.addEventListener('click', () => {
-        editor.value = code;
-        output.hidden = true;
-        output.textContent = '';
-        status.textContent = 'Ready';
-      });
-      editor.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-          event.preventDefault();
-          execute();
+      job.timer = setTimeout(
+        () => finish('Limit reached', 'The Racket runtime took too long to start.'),
+        120000,
+      );
+      worker.addEventListener('error', () =>
+        finish('Runner unavailable', 'The Racket worker could not start. Reload the page and try again.'),
+      );
+      worker.addEventListener('message', ({ data }) => {
+        if (active !== job) return;
+        if (data.type === 'cache') {
+          compilerCache = data.cache;
+          return;
         }
+        if (data.type === 'running') {
+          show('Running…', '');
+          clearTimeout(job.timer);
+          job.timer = setTimeout(() => finish('Limit reached', 'Execution timed out.'), 60000);
+          return;
+        }
+        if (data.type === 'error') {
+          finish('Runner unavailable', data.message);
+          return;
+        }
+        if (data.type !== 'result') return;
+        const text = [data.stdout, data.stderr && 'stderr:\n' + data.stderr, data.error]
+          .filter(Boolean)
+          .join('\n');
+        const label = data.error ? 'Limit reached' : data.exitCode === 0 ? 'Finished' : 'Execution failed';
+        finish(
+          label,
+          text || (data.exitCode === 0 ? '(No output)' : `Racket exited with status ${data.exitCode}.`),
+        );
       });
+      worker.postMessage({ source, cache: compilerCache });
+    }
+
+    run.addEventListener('click', execute);
+    reset.addEventListener('click', () => {
+      if (active?.run === run) unlock();
+      editor.value = code;
+      show('Ready', '');
+    });
+    editor.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        execute();
+      }
     });
   }
-  initialize();
+
+  window.addEventListener('pagehide', () => {
+    if (active) {
+      const button = active.run;
+      unlock();
+      const status = button.parentElement.querySelector('[role="status"]');
+      status.textContent = 'Ready';
+    }
+  });
 })();

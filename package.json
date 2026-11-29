@@ -7,6 +7,7 @@
     "preview": "node site/cli.mjs preview",
     "test": "node --test site/tests/*.test.mjs",
     "test:browser": "node site/tests/browser.mjs",
+    "test:racket": "npm run build && node site/tests/racket-browser.mjs",
     "test:math": "node site/tests/math-audit.mjs",
     "format": "prettier --write \"site/**/*.mjs\" \"site/assets/*.js\" \"site/assets/*.css\" package.json",
     "format:check": "prettier --check \"site/**/*.mjs\" \"site/assets/*.js\" \"site/assets/*.css\" package.json"
@@ -16,6 +17,9 @@
     "cheerio": "^1.1.2",
     "mathjax": "3.2.2",
     "puppeteer": "25.11.0",
+    "tar-stream": "3.1.7",
+    "v86": "0.5.494",
+    "xz-decompress": "0.2.3",
     "yaml": "^2.8.1"
   },
   "engines": {

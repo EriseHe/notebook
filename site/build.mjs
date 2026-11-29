@@ -1,3 +1,4 @@
+import { emitRacketRuntime } from './racket/build-runtime.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,6 +141,8 @@ export async function build(options = {}) {
   const assetsDir = path.join(root, 'site', 'assets');
   for (const file of await walkFiles(assetsDir))
     await copy(file, `assets/${slash(path.relative(assetsDir, file))}`);
+  if (context.pages.some((page) => page.meta?.['racket-runner'] === true))
+    await emitRacketRuntime(write, copy);
   const fontRoot = path.join(root, 'node_modules', '@fontsource', 'stix-two-text');
   for (const variant of ['400-normal', '400-italic', '600-normal', '700-normal']) {
     const name = `stix-two-text-latin-${variant}.woff2`;

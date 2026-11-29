@@ -1,42 +1,43 @@
-# Experimental Racket runner
+# Racket on the Notebook
 
-This experiment adds an editable, executable cell to complete Racket modules on opt-in note pages. It uses the actual Racket executable, not a JavaScript approximation. It is intentionally local-only; GitHub Pages cannot run Docker or Racket, and the hosted website does not send code to localhost or any third-party service.
+Open **Edit and run Racket** beneath either complete module in Lecture 3. Use Run or Ctrl/Command + Enter. Reset restores the code from the note and clears the output. Reset also cancels an active run. The arithmetic module defines an interpreter. Append the examples from Section 3.5 to exercise it.
 
-## Setup
+In an Obsidian note, add the YAML property `racket-runner: true` to enable editors for complete fenced `racket` modules declaring `#lang plai-typed`, `#lang racket`, or `#lang racket/base`. Snippets retain their ordinary code formatting. Editor changes live in the current page. The note stays editable in Markdown as before.
 
-Install Docker Desktop (or Docker Engine on Linux), start it, and from the repository root run:
+## Architecture
+
+GitHub Pages serves the reader and the runtime files. A browser worker uses [v86](https://github.com/copy/v86) to boot a minimal 32-bit Linux guest with the genuine Racket BC 7.9 executable from Debian. The BC build is small enough to download on demand and uses the official Racket compiler and runtime. The guest includes the headless Racket core and the libraries needed by PLAI-Typed. Graphical packages, a package manager service, and installation of additional libraries are outside this runner’s scope.
+
+The worker fetches the six runtime source files of [upstream PLAI-Typed](https://github.com/mflatt/plai-typed/tree/07fd70cdf2678bc27e4d95346a7d5a2906410f99) directly from GitHub at a pinned commit, without credentials or a referrer. It verifies each SHA-256 hash before loading the compiler. The first run downloads roughly 21 MiB of runtime assets and compiles the package. The page reuses the verified package and its compiled bytecode in memory on subsequent runs. Every submitted module gets a new guest and process. The submission and its results stay in the browser.
+
+The guest runs the program as UID 65534 with no host-mounted filesystem or network relay. The worker accepts bounded responses over an emulated serial port. The editor renders all output as text. One execution can run per page. Limits are 64 KiB of UTF-8 source, 64 KiB of combined output, 256 MiB of guest RAM, and 8 MiB of writable scratch space. The guest limits open files and processes. The page terminates the worker after 120 seconds of preparation or 60 seconds of execution, whichever stage expires. Preparation includes download, Linux boot, and first-time package compilation.
+
+### Remote hosting options
+
+| Option | Tradeoff |
+| --- | --- |
+| GitHub Pages + browser worker | Runs actual Racket within the visitor’s browser. Uses the existing site deployment, with no separate execution infrastructure or per-run server costs. First use is slower and requires WebAssembly, workers, and access to GitHub’s raw asset host. |
+| Google Cloud Run with a fresh nested sandbox per request | Runs native Racket at server speed. Preview sandboxes block outbound traffic by default. A public API would need a billing-backed project, request quotas, bounded concurrency, and a deployment check for isolation and egress. Free-tier usage still permits charges above the allowance. [Sandbox docs](https://docs.cloud.google.com/run/docs/code-execution) · [Pricing](https://cloud.google.com/run/pricing) |
+| Cloudflare Containers | Can run native Racket in a separately hosted service. The container product starts on Workers Paid and would still need an isolation and abuse-control design for public submissions. [Pricing](https://developers.cloudflare.com/containers/platform/pricing/) |
+| A browser language subset | Libraries such as WebRacket target a subset of Racket. The lecture modules need the upstream PLAI-Typed reader, macros, and typechecker. [WebRacket](https://github.com/soegaard/webracket) |
+
+The browser worker avoids a public submission endpoint and lets the existing GitHub Pages deployment serve this feature. The previous opt-in Docker endpoint and its image were removed. The Docker CI failure was caused by optional documentation setup requiring SQLite. [Failed runtime job](https://github.com/EriseHe/notebook/actions/runs/46231896170/job/141249320780)
+
+## Local verification
 
 ```sh
-docker build -t notebook-racket:local site/racket
 npm ci
 npm run setup
-NOTEBOOK_RACKET=1 npm run preview
-```
-
-On PowerShell, replace the last command with:
-
-```powershell
-$env:NOTEBOOK_RACKET = '1'
-npm run preview
-```
-
-Open the printed local preview URL, then Notes → 理论 → Programming Languages → Lecture 3. Open "Edit and run Racket" beneath one of the two complete modules and click Run (or Ctrl/Command + Enter). Reset restores the exact text extracted from the original code block; the Markdown is never modified. Run the original arithmetic interpreter with the additional expression `(eval (parse '(+ 2 (* 3 4))))` appended; the expected result is 14. For the full tests, copy the tests in Section 3.5 into that same editor.
-
-Each run starts a new container and executes a standalone file. A definition in one cell is not in scope in another cell. The original arithmetic module alone may produce no output because it only defines functions. Ordinary snippets are still displayed as normal code blocks.
-
-## Verification
-
-```sh
+npm run format:check
 npm test
-NOTEBOOK_RACKET_TEST=1 node --test site/tests/racket-runner.test.mjs
+npm run test:browser
+npm run test:racket
 ```
 
-The second command requires the built Docker image and exercises the two full lecture modules and appended tests, ordinary Racket, and a compile error. Without the environment flag, only HTTP/validation tests run. On PowerShell use `$env:NOTEBOOK_RACKET_TEST = '1'` before the command.
+The build downloads and verifies pinned guest components on the first build containing an opt-in note. The download cache lives in `.tools/racket-downloads/`. Builds publish the guest and emulator assets alongside existing reader assets. The Racket test runs against the built website and asserts the exact SHA-256 digests of the two originals embedded in Lecture 3. Set `NOTEBOOK_LECTURE_DIR` to the directory containing the originals to also compare the files directly. Set `BROWSER_NAME=firefox` and `BROWSER_PATH` to select a local Firefox. The GitHub Actions matrix covers Chrome and Firefox.
 
-## Boundaries
+The suite exercises both originals, every Section 3.5 test, the result `14` for `(+ 2 (* 3 4))`, compile and runtime errors, absent output, keyboard execution, mobile layout, cancellation and reset, output escaping, network isolation, and the source, output, memory, and execution-time limits.
 
-The existing preview binds to 127.0.0.1. The execution route is off unless NOTEBOOK_RACKET=1, requires the exact loopback host and same-origin JSON for POST, and limits concurrent runs to one. The container is unprivileged, has no host mounts or network, has a read-only root and a bounded temporary filesystem, and is subject to CPU, memory, process, execution-time and output limits. Docker itself must be trusted. This is not a public multi-tenant service or a formally verified sandbox; do not expose the preview over the network or use it to execute arbitrary untrusted code. No remote credentials, API keys, or external code-execution provider are required.
+## Runtime sources
 
-To enable the editor on another note, add the YAML boolean property `racket-runner: true` and include a complete fenced Racket module starting with `#lang racket`, `#lang racket/base`, or `#lang plai-typed`. The original code is preserved for reading and copying.
-
-To deploy a public execution service later, use a separately hosted authenticated and rate-limited execution API with an independently reviewed isolation boundary. This branch does not deploy such a service.
+The runtime pins and verification digests are in `site/racket/build-runtime.mjs` and `site/assets/racket/worker.mjs`. The deployed runtime’s [source notices](../site/assets/racket/SOURCES.txt) identify the redistributed components.

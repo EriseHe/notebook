@@ -1,27 +1,45 @@
-name: Experimental Racket runtime
+name: Racket browser runtime
 
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'site/racket/**'
-      - 'site/racket-runner.mjs'
-      - 'site/tests/racket-runner.test.mjs'
-      - '.github/workflows/racket-smoke.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  racket-smoke:
+  racket-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      BROWSER_NAME: ${{ matrix.browser }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
-      - run: node --test site/tests/racket-runner.test.mjs
-      - run: docker build -t notebook-racket:local site/racket
-      - run: NOTEBOOK_RACKET_TEST=1 node --test site/tests/racket-runner.test.mjs
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - name: Select Chromium
+        if: matrix.browser == 'chrome'
+        run: echo "BROWSER_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+      - name: Install Firefox pinned by Puppeteer
+        if: matrix.browser == 'firefox'
+        run: npx puppeteer browsers install firefox
+      - run: npm run test:racket
+      - name: Keep runner screenshot
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: racket-${{ matrix.browser }}
+          path: .preview-artifacts/racket*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

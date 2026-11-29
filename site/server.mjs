@@ -3,12 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { within } from './content.mjs';
 import { normalizeBasePath } from './build.mjs';
-import { handleRacketRequest } from './racket-runner.mjs';
 
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -33,10 +34,6 @@ export async function startServer({ outputDir, basePath = '/notebook/', port = 4
   const base = normalizeBasePath(basePath);
   const server = http.createServer(async (request, response) => {
     try {
-      if (request.url?.split('?')[0] === `${base}api/racket`) {
-        await handleRacketRequest(request, response);
-        return;
-      }
       if (!['GET', 'HEAD'].includes(request.method)) {
         response.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return;
