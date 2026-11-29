@@ -1,5 +1,110 @@
 (() => {
   'use strict';
+  // Deferred runners claim executable blocks before the reader adds snippet controls.
+  document.addEventListener('DOMContentLoaded', () => {
+    const blocks = document.querySelectorAll('#article-body pre');
+    for (const [index, pre] of blocks.entries()) {
+      const code = pre.querySelector(':scope > code');
+      if (!code || pre.hasAttribute('data-racket-runnable')) continue;
+
+      const original = code.textContent;
+      const originalNodes = [...code.childNodes];
+      const source = pre.parentElement.matches('div.sourceCode') ? pre.parentElement : pre;
+      const block = document.createElement('div');
+      block.className = 'code-block';
+      const toolbar = document.createElement('div');
+      toolbar.className = 'code-block-toolbar';
+      const status = document.createElement('span');
+      status.className = 'code-block-status';
+      status.setAttribute('role', 'status');
+
+      function button(text, label) {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.textContent = text;
+        control.setAttribute('aria-label', label);
+        return control;
+      }
+
+      const copy = button('Copy', 'Copy code');
+      const edit = button('Edit', 'Edit code');
+      const reset = button('Reset', 'Reset code');
+      reset.hidden = true;
+
+      const editor = document.createElement('textarea');
+      editor.className = 'code-block-editor';
+      editor.id = `code-block-editor-${index + 1}`;
+      editor.setAttribute('aria-label', 'Code editor');
+      editor.setAttribute('wrap', 'off');
+      editor.setAttribute('autocapitalize', 'off');
+      editor.setAttribute('autocomplete', 'off');
+      editor.spellcheck = false;
+      editor.rows = Math.min(18, Math.max(3, original.split('\n').length));
+      editor.value = original;
+      editor.hidden = true;
+      edit.setAttribute('aria-controls', editor.id);
+      edit.setAttribute('aria-expanded', 'false');
+
+      toolbar.append(status, copy, edit, reset);
+      source.before(block);
+      block.append(toolbar, source, editor);
+
+      let statusTimer;
+      function announce(message) {
+        clearTimeout(statusTimer);
+        status.textContent = message;
+        statusTimer = setTimeout(() => (status.textContent = ''), 3500);
+      }
+
+      function renderCode() {
+        if (editor.value === original) code.replaceChildren(...originalNodes);
+        else code.textContent = editor.value;
+      }
+
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(editor.value);
+          announce('Copied');
+        } catch {
+          if (!editor.hidden) {
+            editor.focus();
+            editor.select();
+          } else {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          announce('Code selected. Use your browser’s copy command.');
+        }
+      });
+
+      edit.addEventListener('click', () => {
+        const opening = editor.hidden;
+        editor.hidden = !opening;
+        source.hidden = opening;
+        edit.textContent = opening ? 'Done' : 'Edit';
+        edit.setAttribute('aria-label', opening ? 'Finish editing code' : 'Edit code');
+        edit.setAttribute('aria-expanded', String(opening));
+        if (opening) editor.focus();
+        else renderCode();
+      });
+
+      editor.addEventListener('input', () => {
+        reset.hidden = editor.value === original;
+      });
+
+      reset.addEventListener('click', () => {
+        editor.value = original;
+        renderCode();
+        reset.hidden = true;
+        (editor.hidden ? edit : editor).focus();
+        announce('Original code restored');
+      });
+    }
+  });
+
   const body = document.body;
   const viewport = document.querySelector('#reading-viewport');
   // Below this breakpoint, use sidebar drawers to preserve room for reading.
