@@ -36,9 +36,10 @@ export function runRacket(code) {
       '--name',
       name,
       '--network=none',
+      '--log-driver=none',
       '--read-only',
       '--tmpfs',
-      '/tmp:rw,nosuid,nodev,size=32m',
+      '/tmp:rw,nosuid,nodev,mode=1777,size=32m',
       '--memory=512m',
       '--memory-swap=512m',
       '--cpus=1',
@@ -103,7 +104,8 @@ export function runRacket(code) {
     });
     child.on('close', (exitCode) => {
       if (exitCode === 137 || exitCode === 124) failure = 'Time or memory limit exceeded.';
-      if (exitCode === 125 && !failure) failure = 'Docker could not start the local image. Check the error output and setup.';
+      if (exitCode === 125 && !failure)
+        failure = 'Docker could not start the local image. Check the error output and setup.';
       finish(exitCode);
     });
     timer = setTimeout(() => abort('Execution timed out.'), TIMEOUT);
@@ -172,6 +174,7 @@ export async function handleRacketRequest(request, response, options = {}) {
       reply(response, 400, { error: 'Use #lang racket, racket/base or plai-typed; maximum 64 KiB.' });
       return;
     }
+    request.setTimeout(0);
     const result = await runner(body.code);
     if (!response.destroyed) reply(response, 200, result);
   } catch {

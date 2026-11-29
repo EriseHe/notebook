@@ -11,9 +11,12 @@
     return element;
   };
   const modules = [...article.querySelectorAll('pre')]
-    .filter((pre) => pre.matches('.racket, .sourceCode.racket') ||
-      pre.querySelector('code.racket') ||
-      pre.parentElement?.matches('.racket'))
+    .filter(
+      (pre) =>
+        pre.matches('.racket, .sourceCode.racket') ||
+        pre.querySelector('code.racket') ||
+        pre.parentElement?.matches('.racket'),
+    )
     .map((pre) => ({ pre, code: pre.querySelector('code')?.textContent || pre.textContent }))
     .filter(({ code }) => /^#lang[ \t]+(?:racket(?:\/base)?|plai-typed)[ \t]*\r?\n[\s\S]*\S/.test(code));
   if (!modules.length) return;
@@ -63,7 +66,8 @@
       output.hidden = true;
       toolbar.append(run, reset, status);
       details.append(summary, editor, toolbar, output);
-      pre.closest('div.sourceCode')?.after(details) || (!details.isConnected && pre.after(details));
+      const container = pre.closest('div.sourceCode') || pre;
+      container.after(details);
 
       async function execute() {
         if (run.disabled) return;
