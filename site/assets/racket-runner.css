@@ -1,0 +1,72 @@
+.racket-runner {
+  margin-block: 0.75rem 1.25rem;
+  font-family: var(--ui);
+  font-size: 0.85rem;
+}
+
+.racket-runner {
+  border: 1px solid var(--divider);
+  border-radius: 5px;
+  padding: 0.6rem;
+}
+
+.racket-runner summary {
+  cursor: pointer;
+}
+
+.racket-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-block: 0.6rem;
+  padding: 0.65rem;
+  border: 1px solid var(--divider);
+  border-radius: 3px;
+  background: var(--sidebar);
+  color: var(--ink);
+  font:
+    0.85rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  resize: vertical;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.racket-runner-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.racket-runner-toolbar button {
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  padding: 0.25rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.racket-runner-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.racket-runner-status {
+  font-size: 0.8rem;
+}
+
+.prose .racket-runner-output {
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose .racket-runner-output[hidden] {
+  display: none;
+}
