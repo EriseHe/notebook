@@ -112,10 +112,26 @@ try {
   }));
   assert.equal(initial.text.trim(), '#lang plai-typed', 'A header by itself gets snippet controls');
   assert.ok(
-    await page.$eval(
-      selector('.code-block-toolbar'),
-      (node) => node.getBoundingClientRect().right <= innerWidth,
-    ),
+    await page.$eval(snippet, (block) => {
+      const toolbar = block.querySelector('.code-block-toolbar');
+      const code = block.querySelector('pre');
+      const bounds = toolbar.getBoundingClientRect();
+      const visibleButtons = [...toolbar.querySelectorAll('button:not([hidden])')];
+      return (
+        getComputedStyle(toolbar).position === 'absolute' &&
+        code.getBoundingClientRect().top <= bounds.top &&
+        bounds.right <= innerWidth &&
+        visibleButtons.length === 2 &&
+        visibleButtons.every((button) => {
+          const icon = button.querySelector('img');
+          if (button.textContent.trim() || !icon?.naturalWidth) return false;
+          const iconBounds = icon.getBoundingClientRect();
+          const buttonBounds = button.getBoundingClientRect();
+          return iconBounds.top >= buttonBounds.top && iconBounds.bottom <= buttonBounds.bottom;
+        })
+      );
+    }),
+    'Two icon-only controls overlay the original code block corner',
   );
   assert.equal(await page.$eval(resetCode, (node) => node.hidden), true);
   await page.click(copyCode);
