@@ -162,6 +162,7 @@ export function pageTemplate(page, context) {
 <meta name="description" content="${e((page.plainText || 'Mathematics and physics study notes.').slice(0, 170))}">
 <link rel="stylesheet" href="${asset('reader.css')}"><link rel="preload" href="${asset('fonts/texgyretermes-regular.otf')}" as="font" type="font/otf" crossorigin>
 <script defer src="${asset('reader.js')}"></script>
+${page.meta?.['racket-runner'] === true ? `<link rel="stylesheet" href="${asset('racket-runner.css')}"><script defer src="${asset('racket-runner.js')}"></script>` : ''}
 ${!isDirectory && page.html?.includes('class="math ') ? `<script src="${asset('math-config.js')}"></script><script defer id="MathJax-script" src="${asset('vendor/mathjax/tex-chtml-full.js')}"></script>` : ''}
 </head><body data-layout="${isDirectory ? 'directory' : 'reader'}" data-has-notes="${hasSidebar}" data-has-outline="${hasOutline}" data-notes-open="${hasSidebar}" data-outline-open="${hasOutline}" data-search-index="${asset('search.json')}">
 <a class="skip-link" href="#article-body">Skip to content</a>
