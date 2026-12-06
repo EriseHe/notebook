@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>20. Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials — E.H. Notebook</title>
+<meta name="description" content="Numerical Methods I — Florian Schaefer. Source: Lecture 20.pdf, pp. 1–11.20.1 Recap: Arnoldi Eigenvectors, Lanczos Iteration, and the Rayleigh–Ritz SetupLecture 19 extend">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="false"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="false"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6" hidden><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a></nav><h1 id="reader-title">20. Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</h1></header><div id="article-body" class="prose"><p><em>Numerical Methods I — Florian Schaefer. Source: <a href="https://brightspace.nyu.edu/content/enforced/609409-FA26_MATH-GA_2010_1_001_crse/Lecture%2020.pdf">Lecture 20.pdf</a>, pp.&nbsp;1–11.</em></p>
+<h2 data-original-heading="20.1 Recap: Arnoldi Eigenvectors, Lanczos Iteration, and the Rayleigh–Ritz Setup" id="recap-arnoldi-eigenvectors-lanczos-iteration-and-the-rayleighritz-setup">20.1 Recap: Arnoldi Eigenvectors, Lanczos Iteration, and the Rayleigh–Ritz Setup</h2>
+<!-- Source: Lecture 20.pdf, p. 1. -->
+<p>Lecture 19 extended the Arnoldi process to eigenvector approximation, specialized it to symmetric matrices via the Lanczos iteration, analyzed Lanczos convergence, and introduced the Rayleigh–Ritz framework:</p>
+<ol type="1">
+<li><p><strong>Arnoldi and eigenvectors:</strong> Running <span class="math inline">\(k\)</span> steps of Arnoldi on <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> produces <span class="math inline">\(Q_k \in \mathbb{R}^{m \times k}\)</span> (orthonormal columns) and upper Hessenberg <span class="math inline">\(H_k = Q_k^T A Q_k \in \mathbb{R}^{k \times k}\)</span>. If <span class="math inline">\(H_k = X_k \Lambda_k X_k^{-1}\)</span> is diagonalizable, then <span class="math display">\[
+A \;\approx\; Q_k H_k Q_k^T
+\;=\;
+\underbrace{\begin{bmatrix} \mid &amp; &amp; \mid \\ q_1 &amp; \cdots &amp; q_k \\ \mid &amp; &amp; \mid \end{bmatrix}}_{Q_k \in \mathbb{R}^{m \times k}}
+\underbrace{\begin{bmatrix} \phantom{\mid} \\ X_k \\ \phantom{\mid} \end{bmatrix}}_{k \times k}
+\underbrace{\begin{bmatrix} \phantom{\mid} \\ \Lambda_k \\ \phantom{\mid} \end{bmatrix}}_{k \times k}
+\underbrace{\begin{bmatrix} \phantom{\mid} \\ X_k^{-1} \\ \phantom{\mid} \end{bmatrix}}_{k \times k}
+\underbrace{\begin{bmatrix} \text{---} &amp; q_1^T &amp; \text{---} \\ &amp; \vdots &amp; \\ \text{---} &amp; q_k^T &amp; \text{---} \end{bmatrix}}_{Q_k^T \in \mathbb{R}^{k \times m}},
+\]</span> so the columns of <span class="math inline">\(Q_k X_k\)</span> (<strong>Ritz vectors</strong>) approximate eigenvectors of <span class="math inline">\(A\)</span> with corresponding approximate eigenvalues (<strong>Ritz values</strong>) on the diagonal of <span class="math inline">\(\Lambda_k\)</span>.</p></li>
+<li><p><strong>The Lanczos iteration:</strong> When <span class="math inline">\(A = A^T \in \mathbb{R}^{m \times m}\)</span> is real symmetric, an orthogonal similarity reduction to upper Hessenberg form yields a <strong>symmetric tridiagonal</strong> matrix <span class="math display">\[
+Q^T A Q = T =
+\begin{pmatrix}
+\alpha_1 &amp; \beta_1 &amp; &amp; 0 \\
+\beta_1 &amp; \ddots &amp; \ddots &amp; \\
+&amp; \ddots &amp; \ddots &amp; \beta_{m-1} \\
+0 &amp; &amp; \beta_{m-1} &amp; \alpha_m
+\end{pmatrix}.
+\]</span> Consequently, Arnoldi collapses to a three-term recurrence (initialized with <span class="math inline">\(q_0 = 0\)</span>, <span class="math inline">\(\beta_0 = 0\)</span>, and unit vector <span class="math inline">\(q_1\)</span>): <span class="math display">\[
+\begin{aligned}
+\alpha_k &amp;= q_k^T A q_k, \\
+r_k &amp;= A q_k - \beta_{k-1} q_{k-1} - \alpha_k q_k, \\
+\beta_k &amp;= \|r_k\|_2, \\
+q_{k+1} &amp;= r_k / \beta_k.
+\end{aligned}
+\]</span></p></li>
+<li><p><strong>Convergence of Lanczos:</strong> Ordering the eigenvalues of <span class="math inline">\(A\)</span> as <span class="math inline">\(\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_m\)</span>, Courant–Fischer gives the largest Ritz value <span class="math inline">\(\mu_1\)</span> of <span class="math inline">\(T_k = Q_k^T A Q_k\)</span> as <span class="math display">\[
+\mu_1
+= \max_{x \neq 0} \frac{x^T Q_k^T A Q_k x}{\|x\|_2^2}
+= \max_{y \in \mathcal{K}_k(A, q_1) \setminus \{0\}} \frac{y^T A y}{\|y\|_2^2}
+= \max_{\substack{\deg(f) &lt; k \\ f(A) q_1 \neq 0}} \frac{q_1^T f(A)^T A f(A) q_1}{q_1^T f(A)^2 q_1}.
+\]</span> Taking <span class="math inline">\(f(x) = T_{k-1}\!\left(\frac{2x - (\lambda_2 + \lambda_m)}{\lambda_2 - \lambda_m}\right)\)</span> (a shifted and scaled Chebyshev polynomial of degree <span class="math inline">\(k - 1\)</span>) makes <span class="math inline">\(f\)</span> oscillate within <span class="math inline">\([-1, 1]\)</span> on <span class="math inline">\([\lambda_m, \lambda_2]\)</span> while diverging rapidly outside that interval—in particular at the isolated extreme eigenvalue <span class="math inline">\(\lambda_1 &gt; \lambda_2\)</span>—producing the Kaniel–Paige exponential convergence bound.</p></li>
+<li><p><strong>The Rayleigh–Ritz method (RRM):</strong> Completing any orthonormal <span class="math inline">\(Q_k \in \mathbb{R}^{m \times k}\)</span> to an orthogonal matrix <span class="math inline">\(Q = [Q_k, Q_u] \in \mathbb{R}^{m \times m}\)</span> transforms symmetric <span class="math inline">\(A\)</span> into block form <span class="math display">\[
+Q^T A Q
+= [Q_k, Q_u]^T A [Q_k, Q_u]
+= \begin{pmatrix} Q_k^T A Q_k &amp; Q_k^T A Q_u \\ Q_u^T A Q_k &amp; Q_u^T A Q_u \end{pmatrix}
+= \begin{pmatrix} T_k &amp; T_{ku}^T \\ T_{ku} &amp; T_u \end{pmatrix}.
+\]</span> Diagonalizing <span class="math inline">\(T_k = V \Lambda V^T\)</span> produces Ritz values <span class="math inline">\(\Lambda\)</span> and Ritz vectors <span class="math inline">\(Q_k V\)</span>.</p></li>
+</ol>
+<p>We now review the optimality of the Rayleigh–Ritz method, derive its quantitative error bounds for Ritz values, residuals, and Ritz vectors (Demmel, Theorem 7.2), revisit finite-precision loss of orthogonality to design <strong>selective reorthogonalization</strong>, and uncover the exact equivalence between Lanczos and <strong>orthogonal polynomials</strong> for a spectral measure.</p>
+<h2 data-original-heading="20.2 Optimality of the Rayleigh–Ritz Method" id="optimality-of-the-rayleighritz-method">20.2 Optimality of the Rayleigh–Ritz Method</h2>
+<!-- Source: Lecture 20.pdf, pp. 2–3. -->
+<p><em>(Carried over from Lecture 19, Section 19.6.2, to set up the error bounds in Section 20.3.)</em></p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Optimality of the Rayleigh–Ritz Method</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> be real symmetric and <span class="math inline">\(Q = [Q_k, Q_u] \in \mathbb{R}^{m \times m}\)</span> orthogonal with <span class="math inline">\(T = Q^T A Q = \begin{pmatrix} T_k &amp; T_{ku}^T \\ T_{ku} &amp; T_u \end{pmatrix}\)</span>.</p>
+<ol type="1">
+<li>The minimum of <span class="math inline">\(\|A Q_k - Q_k R\|_2\)</span> over all symmetric matrices <span class="math inline">\(R \in \mathbb{R}^{k \times k}\)</span> (in fact, over <em>all</em> <span class="math inline">\(R \in \mathbb{R}^{k \times k}\)</span>) is attained by <span class="math inline">\(R = T_k\)</span>, in which case <span class="math display">\[
+\|A Q_k - Q_k T_k\|_2 = \|T_{ku}\|_2.
+\]</span></li>
+<li>Let <span class="math inline">\(T_k = V \Lambda V^T\)</span> be the orthogonal eigendecomposition of <span class="math inline">\(T_k\)</span>. The minimum of <span class="math inline">\(\|A P_k - P_k D\|_2\)</span> over all <span class="math inline">\(P_k \in \mathbb{R}^{m \times k}\)</span> with orthonormal columns (<span class="math inline">\(P_k^T P_k = I_k\)</span>) satisfying <span class="math inline">\(\operatorname{span}(P_k) = \operatorname{span}(Q_k)\)</span> and over all diagonal matrices <span class="math inline">\(D \in \mathbb{R}^{k \times k}\)</span> is <span class="math inline">\(\|T_{ku}\|_2\)</span>, attained by <span class="math display">\[
+P_k = Q_k V, \qquad D = \Lambda.
+\]</span></li>
+</ol>
+</div>
+</div>
+<p><strong>Proof:</strong></p>
+<p><em>Part 1:</em> Abbreviate <span class="math inline">\(T = T_k\)</span> and <span class="math inline">\(Q = Q_k\)</span> (so <span class="math inline">\(Q^T Q = I_k\)</span> and <span class="math inline">\(T = Q^T A Q = T^T\)</span>). Write any candidate <span class="math inline">\(R \in \mathbb{R}^{k \times k}\)</span> as <span class="math inline">\(R = T + Z\)</span> with <span class="math inline">\(Z \in \mathbb{R}^{k \times k}\)</span>. We show <span class="math inline">\(\|A Q - Q R\|_2^2\)</span> is minimized at <span class="math inline">\(Z = 0\)</span>. Using <span class="math inline">\(\|M\|_2^2 = \lambda_{\max}(M^T M)\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\|A Q - Q R\|_2^2
+&amp;= \lambda_{\max}\!\left((A Q - Q R)^T (A Q - Q R)\right) \\
+&amp;= \lambda_{\max}\!\left(\bigl(A Q - Q(T + Z)\bigr)^T \bigl(A Q - Q(T + Z)\bigr)\right) \\
+&amp;= \lambda_{\max}\!\Bigl((A Q - Q T)^T (A Q - Q T) - (A Q - Q T)^T (Q Z) \\
+&amp;\qquad\qquad - (Q Z)^T (A Q - Q T) + (Q Z)^T (Q Z)\Bigr).
+\end{aligned}
+\]</span></p>
+<p>Using <span class="math inline">\(A^T = A\)</span>, <span class="math inline">\(T^T = T\)</span>, and <span class="math inline">\(Q^T Q = I_k\)</span>, the cross terms simplify to</p>
+<p><span class="math display">\[
+(A Q - Q T)^T (Q Z) = (Q^T A Q - T) Z = 0,
+\qquad
+(Q Z)^T (A Q - Q T) = Z^T (Q^T A Q - T) = 0,
+\]</span></p>
+<p>and <span class="math inline">\((Q Z)^T (Q Z) = Z^T Z\)</span>. Hence</p>
+<p><span class="math display">\[
+\begin{aligned}
+\|A Q - Q R\|_2^2
+&amp;= \lambda_{\max}\!\left((A Q - Q T)^T (A Q - Q T) + Z^T Z\right) \\
+&amp;\ge \lambda_{\max}\!\left((A Q - Q T)^T (A Q - Q T)\right) \\
+&amp;= \|A Q - Q T\|_2^2,
+\end{aligned}
+\]</span></p>
+<p>where the inequality follows from Courant–Fischer and positive semidefiniteness of <span class="math inline">\(Z^T Z\)</span> (for every unit <span class="math inline">\(x \in \mathbb{R}^k\)</span>, <span class="math inline">\(\|(A Q - Q T) x\|_2^2 + \|Z x\|_2^2 \ge \|(A Q - Q T) x\|_2^2\)</span>). Therefore <span class="math inline">\(Z = 0\)</span>, i.e.&nbsp;<span class="math inline">\(R = T_k\)</span>, is optimal.</p>
+<p>To evaluate the optimal residual norm, decompose <span class="math inline">\(A Q_k = (Q_k Q_k^T + Q_u Q_u^T) A Q_k = Q_k T_k + Q_u T_{ku}\)</span>. Because <span class="math inline">\(Q_u\)</span> has orthonormal columns,</p>
+<p><span class="math display">\[
+\|A Q_k - Q_k T_k\|_2
+= \|(Q_k T_k + Q_u T_{ku}) - Q_k T_k\|_2
+= \|Q_u T_{ku}\|_2
+= \|T_{ku}\|_2.
+\]</span></p>
+<p><em>Part 2:</em> Any <span class="math inline">\(P_k \in \mathbb{R}^{m \times k}\)</span> with orthonormal columns and <span class="math inline">\(\operatorname{span}(P_k) = \operatorname{span}(Q_k)\)</span> has the form <span class="math inline">\(P_k = Q_k U\)</span> for an orthogonal matrix <span class="math inline">\(U \in \mathbb{R}^{k \times k}\)</span>. By orthogonal invariance of the 2-norm, for any symmetric <span class="math inline">\(R \in \mathbb{R}^{k \times k}\)</span>,</p>
+<p><span class="math display">\[
+\|A Q_k - Q_k R\|_2
+= \|A Q_k U - Q_k R U\|_2
+= \|A (Q_k U) - (Q_k U)(U^T R U)\|_2.
+\]</span></p>
+<p>Setting <span class="math inline">\(D = U^T R U\)</span> (equivalently <span class="math inline">\(R = U D U^T\)</span>), any pair <span class="math inline">\((P_k, D) = (Q_k U, D)\)</span> with orthogonal <span class="math inline">\(U\)</span> and diagonal <span class="math inline">\(D\)</span> corresponds to a symmetric <span class="math inline">\(R = U D U^T\)</span>, so Part 1 yields <span class="math inline">\(\|A P_k - P_k D\|_2 = \|A Q_k - Q_k R\|_2 \ge \|A Q_k - Q_k T_k\|_2 = \|T_{ku}\|_2\)</span>. Equality holds when <span class="math inline">\(R = T_k\)</span>, i.e.&nbsp;<span class="math inline">\(U^T T_k U = D\)</span> is diagonal, which is achieved by choosing <span class="math inline">\(U = V\)</span> and <span class="math inline">\(D = \Lambda\)</span> from <span class="math inline">\(T_k = V \Lambda V^T\)</span>. <span class="math inline">\(\square\)</span></p>
+<p><strong>Specialization to Lanczos:</strong> After <span class="math inline">\(k\)</span> steps of Lanczos, <span class="math inline">\(A Q_k = Q_k T_k + \beta_k q_{k+1} e_k^T\)</span>, so <span class="math inline">\(T_{ku} = Q_u^T A Q_k = \beta_k\, e_1^{(m-k)} (e_k^{(k)})^T \in \mathbb{R}^{(m-k) \times k}\)</span> has only a single nonzero entry <span class="math inline">\(\beta_k\)</span> in its <span class="math inline">\((1, k)\)</span> corner. Therefore</p>
+<p><span class="math display">\[
+\|T_{ku}\|_2 = \beta_k.
+\]</span></p>
+<h2 data-original-heading="20.3 Error Bounds for Rayleigh–Ritz and Consequences for Lanczos" id="error-bounds-for-rayleighritz-and-consequences-for-lanczos">20.3 Error Bounds for Rayleigh–Ritz and Consequences for Lanczos</h2>
+<!-- Source: Lecture 20.pdf, pp. 4–5. -->
+<p>The optimality theorem above tells us that <span class="math inline">\(\|T_{ku}\|_2\)</span> measures the best possible block residual achievable on <span class="math inline">\(\operatorname{span}(Q_k)\)</span>. What does a small <span class="math inline">\(\|T_{ku}\|_2\)</span> (or a small individual residual <span class="math inline">\(\|T_{ku} v_i\|_2\)</span>) imply about the accuracy of the <strong>Ritz values</strong> and <strong>Ritz vectors</strong> relative to the true eigenvalues and eigenvectors of <span class="math inline">\(A\)</span>?</p>
+<h3 data-original-heading="20.3.1 A Posteriori Bounds (Demmel, Theorem 7.2)" id="a-posteriori-bounds-demmel-theorem-7.2">20.3.1 A Posteriori Bounds (Demmel, Theorem 7.2)</h3>
+<!-- Source: Lecture 20.pdf, p. 4. -->
+<p>To avoid confusion between Ritz values and true eigenvalues of <span class="math inline">\(A\)</span>, we follow Demmel (Section 7.2, Theorem 7.2) and denote the spectral decomposition of <span class="math inline">\(T_k\)</span> by</p>
+<p><span class="math display">\[
+T_k = V \Theta V^T, \qquad \Theta = \operatorname{diag}(\theta_1, \dots, \theta_k), \qquad V = [v_1, \dots, v_k] \in \mathbb{R}^{k \times k} \text{ orthogonal}.
+\]</span></p>
+<p>Thus <span class="math inline">\((\theta_i, Q_k v_i)\)</span> is the <span class="math inline">\(i\)</span>-th Ritz pair (<span class="math inline">\(i = 1, \dots, k\)</span>). Let <span class="math inline">\(\sigma(M)\)</span> denote the spectrum (multiset of eigenvalues) of a symmetric matrix <span class="math inline">\(M\)</span>.</p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Rayleigh–Ritz Error Bounds (Demmel, Theorem 7.2)</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> be real symmetric, and let <span class="math inline">\(Q = [Q_k, Q_u]\)</span>, <span class="math inline">\(T = Q^T A Q = \begin{pmatrix} T_k &amp; T_{ku}^T \\ T_{ku} &amp; T_u \end{pmatrix}\)</span>, and <span class="math inline">\(T_k = V \Theta V^T\)</span> with <span class="math inline">\(\Theta = \operatorname{diag}(\theta_1, \dots, \theta_k)\)</span> be as above. Then:</p>
+<ol type="1">
+<li><strong>Ritz value accuracy:</strong> There exist <span class="math inline">\(k\)</span> (distinctly indexed, counting multiplicity) eigenvalues <span class="math inline">\(\alpha_1, \dots, \alpha_k\)</span> of <span class="math inline">\(A\)</span> such that <span class="math display">\[
+|\theta_i - \alpha_i| \le \|T_{ku}\|_2 \qquad \forall\, 1 \le i \le k.
+\]</span></li>
+<li><strong>Exact Ritz pair residual:</strong> For every <span class="math inline">\(1 \le i \le k\)</span>, <span class="math display">\[
+\|A (Q_k v_i) - (Q_k v_i)\, \theta_i\|_2 = \|T_{ku} v_i\|_2.
+\]</span></li>
+<li><strong>Ritz vector accuracy and spectral gap:</strong> The error in the Ritz vector <span class="math inline">\(Q_k v_i\)</span> can be <strong>arbitrarily large</strong> (even when <span class="math inline">\(\|T_{ku}\|_2\)</span> is tiny) if eigenvalues cluster near <span class="math inline">\(\theta_i\)</span>. However, if <span class="math inline">\(\theta_i\)</span> is separated from all other <span class="math inline">\(m - 1\)</span> eigenvalues of <span class="math inline">\(\widehat{T} := \operatorname{diag}(T_k, T_u)\)</span> by a positive gap <span class="math inline">\(g &gt; 0\)</span>, i.e., <span class="math display">\[
+\min\Bigl\{|\theta_i - \mu| : \mu \in \bigl(\sigma(T_k) \setminus \{\theta_i\}\bigr) \cup \sigma(T_u)\Bigr\} \ge g,
+\]</span> then there exists a unit eigenvector <span class="math inline">\(v\)</span> of <span class="math inline">\(A\)</span> such that <span class="math display">\[
+\frac{1}{2}\sin\bigl(2\,\angle(Q_k v_i, v)\bigr) \le \frac{\|T_{ku}\|_2}{g}.
+\]</span></li>
+</ol>
+</div>
+</div>
+<p><em>(Notation note: In Part 1, following Demmel’s Theorem 7.2, <span class="math inline">\(\alpha_1, \dots, \alpha_k\)</span> denote <span class="math inline">\(k\)</span> eigenvalues of <span class="math inline">\(A\)</span>, not the diagonal entries <span class="math inline">\(\alpha_j = q_j^T A q_j\)</span> of the Lanczos tridiagonal matrix. In Part 3, the acute angle <span class="math inline">\(\phi = \angle(Q_k v_i, v) \in [0, \pi/2]\)</span> satisfies <span class="math inline">\(\cos \phi = |(Q_k v_i)^T v|\)</span>; when <span class="math inline">\(\|T_{ku}\|_2 &lt; g/2\)</span>, the proof below shows <span class="math inline">\(\phi &lt; \pi/4\)</span>, in which case <span class="math inline">\(\frac{\phi}{2} \le \frac{1}{2}\sin(2\phi) \le \frac{\|T_{ku}\|_2}{g}\)</span> also holds—see Corrections and Clarifications for p.&nbsp;4.)</em></p>
+<h3 data-original-heading="20.3.2 Proofs and the 2 \times 2 Gap Sensitivity Example" id="proofs-and-the-2-times-2-gap-sensitivity-example">20.3.2 Proofs and the <span class="math inline">\(2 \times 2\)</span> Gap Sensitivity Example</h3>
+<!-- Source: Lecture 20.pdf, pp. 4–5. -->
+<p><strong>Proof of Part 1 (via Weyl’s Theorem):</strong></p>
+<p>Define the block-diagonal <span class="math inline">\(m \times m\)</span> symmetric matrix</p>
+<p><span class="math display">\[
+\widehat{T} = \begin{pmatrix} T_k &amp; 0 \\ 0 &amp; T_u \end{pmatrix}.
+\]</span></p>
+<p>Its <span class="math inline">\(m\)</span> eigenvalues are the disjoint union of the <span class="math inline">\(k\)</span> Ritz values <span class="math inline">\(\theta_1, \dots, \theta_k\)</span> (from <span class="math inline">\(T_k\)</span>) and the <span class="math inline">\(m - k\)</span> eigenvalues of <span class="math inline">\(T_u\)</span>. The perturbation separating <span class="math inline">\(T\)</span> and <span class="math inline">\(\widehat{T}\)</span> is</p>
+<p><span class="math display">\[
+T - \widehat{T} = \begin{pmatrix} 0 &amp; T_{ku}^T \\ T_{ku} &amp; 0 \end{pmatrix}.
+\]</span></p>
+<p>To compute its spectral norm, observe that <span class="math inline">\((T - \widehat{T})^T (T - \widehat{T}) = \begin{pmatrix} T_{ku}^T T_{ku} &amp; 0 \\ 0 &amp; T_{ku} T_{ku}^T \end{pmatrix}\)</span>. Since <span class="math inline">\(T_{ku}^T T_{ku}\)</span> and <span class="math inline">\(T_{ku} T_{ku}^T\)</span> share the same nonzero eigenvalues (the squared singular values of <span class="math inline">\(T_{ku}\)</span>),</p>
+<p><span class="math display">\[
+\|\widehat{T} - T\|_2
+= \left\|\begin{pmatrix} 0 &amp; T_{ku}^T \\ T_{ku} &amp; 0 \end{pmatrix}\right\|_2
+= \sqrt{\max\bigl(\lambda_{\max}(T_{ku}^T T_{ku}),\, \lambda_{\max}(T_{ku} T_{ku}^T)\bigr)}
+= \|T_{ku}\|_2.
+\]</span></p>
+<p>By <strong>Weyl’s perturbation theorem</strong>, the sorted eigenvalues <span class="math inline">\(\lambda_1(T) \ge \dots \ge \lambda_m(T)\)</span> and <span class="math inline">\(\lambda_1(\widehat{T}) \ge \dots \ge \lambda_m(\widehat{T})\)</span> satisfy</p>
+<p><span class="math display">\[
+|\lambda_j(\widehat{T}) - \lambda_j(T)| \le \|\widehat{T} - T\|_2 = \|T_{ku}\|_2 \qquad \forall\, 1 \le j \le m.
+\]</span></p>
+<p>Because <span class="math inline">\(T = Q^T A Q\)</span> is orthogonally similar to <span class="math inline">\(A\)</span>, its eigenvalues <span class="math inline">\(\lambda_1(T), \dots, \lambda_m(T)\)</span> are exactly the eigenvalues of <span class="math inline">\(A\)</span>. Matching each Ritz value <span class="math inline">\(\theta_i = \lambda_{j(i)}(\widehat{T})\)</span> to <span class="math inline">\(\alpha_i := \lambda_{j(i)}(T)\)</span> gives <span class="math inline">\(k\)</span> distinctly indexed eigenvalues of <span class="math inline">\(A\)</span> satisfying <span class="math inline">\(|\theta_i - \alpha_i| \le \|T_{ku}\|_2\)</span> for all <span class="math inline">\(1 \le i \le k\)</span>. <span class="math inline">\(\square\)</span></p>
+<p><strong>Proof of Part 2 (Orthogonal Invariance):</strong></p>
+<p>Since <span class="math inline">\(Q = [Q_k, Q_u]\)</span> is orthogonal, multiplying inside the 2-norm on the left by <span class="math inline">\(Q^T\)</span> preserves the norm:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\|A (Q_k v_i) - (Q_k v_i)\,\theta_i\|_2
+&amp;= \|Q^T A (Q_k v_i) - Q^T (Q_k v_i)\,\theta_i\|_2 \\
+&amp;= \left\|\begin{pmatrix} Q_k^T A Q_k v_i \\ Q_u^T A Q_k v_i \end{pmatrix} - \begin{pmatrix} \theta_i v_i \\ 0 \end{pmatrix}\right\|_2 \\
+&amp;= \left\|\begin{pmatrix} T_k v_i \\ T_{ku} v_i \end{pmatrix} - \begin{pmatrix} \theta_i v_i \\ 0 \end{pmatrix}\right\|_2 \\
+&amp;= \left\|\begin{pmatrix} 0 \\ T_{ku} v_i \end{pmatrix}\right\|_2
+= \|T_{ku} v_i\|_2,
+\end{aligned}
+\]</span></p>
+<p>where we used <span class="math inline">\(Q_k^T Q_k = I_k\)</span>, <span class="math inline">\(Q_u^T Q_k = 0\)</span>, and <span class="math inline">\(T_k v_i = \theta_i v_i\)</span>. <span class="math inline">\(\square\)</span></p>
+<p><em>(Immediate eigenvalue refinement from Part 2: For any unit vector <span class="math inline">\(u\)</span> and scalar <span class="math inline">\(\theta\)</span>, if <span class="math inline">\(A\)</span> is symmetric and <span class="math inline">\(\theta \notin \sigma(A)\)</span>, then <span class="math inline">\(1 = \|u\|_2 = \|(A - \theta I)^{-1}(A u - \theta u)\|_2 \le \|(A - \theta I)^{-1}\|_2 \|A u - \theta u\|_2 = \frac{\|A u - \theta u\|_2}{\min_{\lambda \in \sigma(A)} |\lambda - \theta|}\)</span>. Applying this to the unit Ritz vector <span class="math inline">\(u = Q_k v_i\)</span> gives <span class="math inline">\(\min_{\lambda \in \sigma(A)} |\lambda - \theta_i| \le \|T_{ku} v_i\|_2\)</span>—often vastly sharper than the uniform bound <span class="math inline">\(\|T_{ku}\|_2\)</span> of Part 1!)</em></p>
+<p><strong>Illustration of Part 3 (Why the Gap <span class="math inline">\(g\)</span> Is Essential):</strong></p>
+<p>Consider the <span class="math inline">\(2 \times 2\)</span> symmetric matrix</p>
+<p><span class="math display">\[
+T = \begin{pmatrix} 1 + g &amp; \varepsilon \\ \varepsilon &amp; 1 \end{pmatrix}
+\]</span></p>
+<p>with <span class="math inline">\(g &gt; 0\)</span>, <span class="math inline">\(|\varepsilon| &gt; 0\)</span>, <span class="math inline">\(k = 1\)</span>, and <span class="math inline">\(Q_1 = e_1\)</span> (taking <span class="math inline">\(A = T\)</span> and <span class="math inline">\(Q = I_2\)</span>). Then</p>
+<p><span class="math display">\[
+T_1 = (1 + g), \qquad T_u = (1), \qquad T_{ku} = (\varepsilon),
+\]</span></p>
+<p>so the sole Ritz value is <span class="math inline">\(\theta_1 = 1 + g\)</span> with Ritz vector <span class="math inline">\(Q_1 v_1 = e_1 = \binom{1}{0}\)</span>, the residual norm is <span class="math inline">\(\|T_{ku}\|_2 = |\varepsilon|\)</span>, and the gap between <span class="math inline">\(\theta_1 = 1 + g\)</span> and <span class="math inline">\(\sigma(T_u) = \{1\}\)</span> is <span class="math inline">\(g\)</span>.</p>
+<p>Check how <span class="math inline">\(T\)</span> acts on the two perturbed candidate eigenvectors <span class="math inline">\(\binom{1}{\varepsilon/g}\)</span> and <span class="math inline">\(\binom{-\varepsilon/g}{1}\)</span> in the regime <span class="math inline">\(|\varepsilon| \ll g\)</span> (so <span class="math inline">\(\varepsilon^2 / g \ll g\)</span> and <span class="math inline">\(\varepsilon^2 / g \ll 1\)</span>):</p>
+<p><span class="math display">\[
+\begin{pmatrix} 1 + g &amp; \varepsilon \\ \varepsilon &amp; 1 \end{pmatrix}
+\begin{pmatrix} 1 \\ \varepsilon / g \end{pmatrix}
+= \begin{pmatrix} 1 + g + \dfrac{\varepsilon^2}{g} \\[6pt] \varepsilon + \dfrac{\varepsilon}{g} \end{pmatrix}
+= \begin{pmatrix} 1 + g + \dfrac{\varepsilon^2}{g} \\[6pt] (1 + g)\dfrac{\varepsilon}{g} \end{pmatrix}
+\;\approx\;
+(1 + g) \begin{pmatrix} 1 \\ \varepsilon / g \end{pmatrix},
+\]</span></p>
+<p>and</p>
+<p><span class="math display">\[
+\begin{pmatrix} 1 + g &amp; \varepsilon \\ \varepsilon &amp; 1 \end{pmatrix}
+\begin{pmatrix} -\varepsilon / g \\ 1 \end{pmatrix}
+= \begin{pmatrix} -\dfrac{\varepsilon}{g} - \varepsilon + \varepsilon \\[6pt] -\dfrac{\varepsilon^2}{g} + 1 \end{pmatrix}
+= \begin{pmatrix} -\dfrac{\varepsilon}{g} \\[6pt] 1 - \dfrac{\varepsilon^2}{g} \end{pmatrix}
+\;\approx\;
+1 \cdot \begin{pmatrix} -\varepsilon / g \\ 1 \end{pmatrix}.
+\]</span></p>
+<p>Both regimes of this <span class="math inline">\(2 \times 2\)</span> example are revealing:</p>
+<ul>
+<li><strong>Moderate/large gap (<span class="math inline">\(|\varepsilon| \ll g\)</span>):</strong> The true eigenvector near <span class="math inline">\(e_1\)</span> tilts away from <span class="math inline">\(e_1\)</span> by an angle <span class="math inline">\(\phi \approx \arctan(|\varepsilon|/g) \approx |\varepsilon|/g = \|T_{ku}\|_2 / g\)</span>, showing that the <span class="math inline">\(O(\|T_{ku}\|_2 / g)\)</span> dependence in Part 3 is tight.</li>
+<li><strong>Vanishing gap (<span class="math inline">\(g \to 0\)</span>):</strong> As <span class="math inline">\(g\)</span> shrinks below <span class="math inline">\(|\varepsilon|\)</span>, the <span class="math inline">\(O(\varepsilon/g)\)</span> perturbation blows up. At <span class="math inline">\(g = 0\)</span>, <span class="math inline">\(T = \begin{pmatrix} 1 &amp; \varepsilon \\ \varepsilon &amp; 1 \end{pmatrix}\)</span> has exact eigenvectors <span class="math inline">\(\frac{1}{\sqrt{2}}\binom{1}{1}\)</span> and <span class="math inline">\(\frac{1}{\sqrt{2}}\binom{1}{-1}\)</span>, both at angle <span class="math inline">\(\pi/4\)</span> (<span class="math inline">\(45^\circ\)</span>) from the Ritz vector <span class="math inline">\(e_1\)</span> <strong>no matter how tiny <span class="math inline">\(\varepsilon &gt; 0\)</span> is</strong>. (In fact, for all <span class="math inline">\(g, \varepsilon\)</span>, the exact eigenvector rotation angle <span class="math inline">\(\phi\)</span> satisfies <span class="math inline">\(\tan(2\phi) = \frac{2|\varepsilon|}{g}\)</span>, so <span class="math inline">\(\frac{1}{2}\sin(2\phi) = \frac{|\varepsilon|}{\sqrt{g^2 + 4\varepsilon^2}} \le \frac{|\varepsilon|}{g}\)</span>.)</li>
+</ul>
+<p><strong>Intuition:</strong> The spectral gap <span class="math inline">\(g\)</span> determines how differently the target eigenvector reacts under multiplication by <span class="math inline">\(A\)</span> compared with other eigenvectors. If another eigenvector <span class="math inline">\(v_j\)</span> has eigenvalue <span class="math inline">\(\lambda_j \approx \lambda_i\)</span>, then <span class="math inline">\(A\)</span> scales <span class="math inline">\(v_i\)</span> and <span class="math inline">\(v_j\)</span> by nearly the same factor, so any mixture <span class="math inline">\(c_i v_i + c_j v_j\)</span> still produces a tiny residual <span class="math inline">\(\|A u - \theta_i u\|_2\)</span>; conversely, a large gap <span class="math inline">\(g\)</span> amplifies any unwanted component along <span class="math inline">\(v_j\)</span> in the residual by at least <span class="math inline">\(g\)</span>.</p>
+<p><strong>Proof of Part 3 (Positive Result: Demmel, Theorem 5.4 / Davis–Kahan <span class="math inline">\(\sin 2\theta\)</span> Bound):</strong></p>
+<p><em>(The source cites Theorem 5.4 of Demmel; we include its short self-contained proof for completeness.)</em></p>
+<p>Set <span class="math inline">\(E = T - \widehat{T}\)</span> and <span class="math inline">\(r := \|E\|_2 = \|T_{ku}\|_2\)</span>. The vector <span class="math inline">\(\widehat{u} = \binom{v_i}{0}\)</span> is a unit eigenvector of <span class="math inline">\(\widehat{T}\)</span> for the simple eigenvalue <span class="math inline">\(\theta_i\)</span>, say the <span class="math inline">\(p\)</span>-th largest eigenvalue <span class="math inline">\(\lambda_p(\widehat{T})\)</span>, with <span class="math inline">\(Q \widehat{u} = Q_k v_i\)</span>. Let <span class="math inline">\(u\)</span> be a unit eigenvector of <span class="math inline">\(T = \widehat{T} + E\)</span> for <span class="math inline">\(\lambda_p(T)\)</span> (oriented so <span class="math inline">\(\widehat{u}^T u \ge 0\)</span>), so <span class="math inline">\(v := Q u\)</span> is a unit eigenvector of <span class="math inline">\(A = Q T Q^T\)</span> with acute angle <span class="math inline">\(\phi := \angle(Q_k v_i, v) = \angle(\widehat{u}, u) \in [0, \pi/2]\)</span>.</p>
+<ul>
+<li><strong>Case 1 (<span class="math inline">\(r \ge g/2\)</span>):</strong> Since <span class="math inline">\(\frac{1}{2}\sin(2\phi) \le \frac{1}{2}\)</span> for all <span class="math inline">\(\phi\)</span>, we immediately have <span class="math inline">\(\frac{1}{2}\sin(2\phi) \le \frac{1}{2} \le \frac{r}{g}\)</span>.</li>
+<li><strong>Case 2 (<span class="math inline">\(r &lt; g/2\)</span>):</strong> Write <span class="math inline">\(\delta := |\lambda_p(T) - \theta_i|\)</span>; by Weyl’s theorem, <span class="math inline">\(0 \le \delta \le r &lt; g/2\)</span>, so <span class="math inline">\(g - 2\delta &gt; 0\)</span>. Decompose <span class="math inline">\(u = \cos\phi\,\widehat{u} + \sin\phi\, w\)</span> with <span class="math inline">\(w \perp \widehat{u}\)</span>, <span class="math inline">\(\|w\|_2 = 1\)</span>, and set <span class="math inline">\(s := \sin^2\phi\)</span>. Since <span class="math inline">\((\widehat{T} - \lambda_p(T) I) u = -E u\)</span>, expanding in an orthonormal eigenbasis <span class="math inline">\(\{\widehat{u}_j\}_{j=1}^m\)</span> of <span class="math inline">\(\widehat{T}\)</span> (with <span class="math inline">\(\widehat{u}_p = \widehat{u}\)</span>) gives <span class="math display">\[
+r^2 \ge \|E u\|_2^2
+= \|(\widehat{T} - \lambda_p(T) I) u\|_2^2
+= \delta^2 \cos^2\phi + \sin^2\phi \sum_{j \neq p} \bigl(\lambda_j(\widehat{T}) - \lambda_p(T)\bigr)^2 (w^T \widehat{u}_j)^2.
+\]</span> For every <span class="math inline">\(j \neq p\)</span>, the reverse triangle inequality gives <span class="math inline">\(|\lambda_j(\widehat{T}) - \lambda_p(T)| \ge |\lambda_j(\widehat{T}) - \theta_i| - |\lambda_p(T) - \theta_i| \ge g - \delta &gt; 0\)</span>. Since <span class="math inline">\(\sum_{j \neq p} (w^T \widehat{u}_j)^2 = \|w\|_2^2 = 1\)</span>, <span class="math display">\[
+r^2 \ge \delta^2 (1 - s) + (g - \delta)^2 s = \delta^2 + g(g - 2\delta) s
+\implies
+s \le s_{\max} := \frac{r^2 - \delta^2}{g(g - 2\delta)}.
+\]</span> Because <span class="math inline">\(r &lt; g/2\)</span>, we have <span class="math inline">\(g(g - 2\delta) - 2(r^2 - \delta^2) &gt; g^2 - 2 g \delta - \frac{1}{2} g^2 + 2\delta^2 = \frac{1}{2}(g - 2\delta)^2 &gt; 0\)</span>, so <span class="math inline">\(0 \le s \le s_{\max} &lt; \frac{1}{2}\)</span> (hence <span class="math inline">\(\phi &lt; \frac{\pi}{4}\)</span>). Since <span class="math inline">\(t \mapsto t(1 - t)\)</span> is increasing on <span class="math inline">\([0, \frac{1}{2}]\)</span>, <span class="math display">\[
+\left(\frac{1}{2}\sin 2\phi\right)^2
+= s(1 - s)
+\le s_{\max}(1 - s_{\max})
+= \frac{(r^2 - \delta^2)\bigl((g - \delta)^2 - r^2\bigr)}{g^2(g - 2\delta)^2}.
+\]</span> Finally, the elementary identity <span class="math display">\[
+r^2(g - 2\delta)^2 - (r^2 - \delta^2)\bigl((g - \delta)^2 - r^2\bigr)
+= \bigl(r^2 - \delta(g - \delta)\bigr)^2 \ge 0
+\]</span> implies <span class="math inline">\(\left(\frac{1}{2}\sin 2\phi\right)^2 \le \frac{r^2}{g^2}\)</span>, i.e.&nbsp;<span class="math inline">\(\frac{1}{2}\sin(2\phi) \le \frac{r}{g} = \frac{\|T_{ku}\|_2}{g}\)</span>. <span class="math inline">\(\square\)</span></li>
+</ul>
+<h3 data-original-heading="20.3.3 Consequences for Lanczos" id="consequences-for-lanczos">20.3.3 Consequences for Lanczos</h3>
+<p>Specializing Theorem 7.2 to <span class="math inline">\(k\)</span> steps of the Lanczos iteration, where <span class="math inline">\(T_{ku} = \beta_k\, e_1^{(m-k)} (e_k^{(k)})^T\)</span>:</p>
+<ul>
+<li><span class="math inline">\(\|T_{ku}\|_2 = \beta_k\)</span>, controlling the worst-case Ritz value error across all <span class="math inline">\(k\)</span> Ritz values simultaneously.</li>
+<li>Even better, for each individual Ritz pair <span class="math inline">\((\theta_i, Q_k v_i)\)</span> (<span class="math inline">\(i = 1, \dots, k\)</span>), <span class="math display">\[
+\|A (Q_k v_i) - \theta_i (Q_k v_i)\|_2 = \|T_{ku} v_i\|_2 = \beta_k\, |v_i[k]|,
+\]</span> where <span class="math inline">\(v_i[k]\)</span> is the <span class="math inline">\(k\)</span>-th (bottom) entry of the <span class="math inline">\(i\)</span>-th eigenvector of <span class="math inline">\(T_k\)</span>. Crucially, this exact residual norm is <strong>computable cheaply from <span class="math inline">\(T_k\)</span> and <span class="math inline">\(\beta_k\)</span> alone</strong>—without performing any additional matvec with <span class="math inline">\(A\)</span> or even forming <span class="math inline">\(Q_k v_i\)</span>—and guarantees an eigenvalue of <span class="math inline">\(A\)</span> within <span class="math inline">\(\beta_k |v_i[k]|\)</span> of <span class="math inline">\(\theta_i\)</span>. Even when <span class="math inline">\(\beta_k\)</span> itself is not small, individual extreme Ritz pairs converge as soon as <span class="math inline">\(|v_i[k]|\)</span> becomes tiny.</li>
+</ul>
+<h2 data-original-heading="20.4 Lanczos in Finite Precision and Ghost Eigenvalues" id="lanczos-in-finite-precision-and-ghost-eigenvalues">20.4 Lanczos in Finite Precision and Ghost Eigenvalues</h2>
+<!-- Source: Lecture 20.pdf, pp. 6–7. -->
+<p><em>(Carried over from Lecture 19, Section 19.7, to motivate selective reorthogonalization in Section 20.5.)</em></p>
+<h3 data-original-heading="20.4.1 Loss of Orthogonality" id="loss-of-orthogonality">20.4.1 Loss of Orthogonality</h3>
+<!-- Source: Lecture 20.pdf, p. 6. -->
+<p>In exact arithmetic, the computational savings of Lanczos relative to Arnoldi stem from the tridiagonal structure of <span class="math inline">\(Q^T A Q\)</span>: because <span class="math inline">\(A q_k \perp \{q_1, \dots, q_{k-2}\}\)</span>, Lanczos skips explicitly orthogonalizing <span class="math inline">\(A q_k\)</span> against <span class="math inline">\(q_1, \dots, q_{k-2}\)</span> and only removes components along <span class="math inline">\(q_{k-1}\)</span> (via the previously computed <span class="math inline">\(\beta_{k-1}\)</span>) and <span class="math inline">\(q_k\)</span> (via <span class="math inline">\(\alpha_k = q_k^T A q_k\)</span>).</p>
+<p>Running this recurrence in floating-point arithmetic relies on an <strong>implicit assumption</strong>:</p>
+<p><span class="math display">\[
+\text{exact } A q_k \perp \{q_1, \dots, q_{k-2}\}
+\quad \stackrel{?}{\Longrightarrow} \quad
+\text{computed } A \widetilde{q}_k \perp \{\widetilde{q}_1, \dots, \widetilde{q}_{k-2}\}.
+\]</span></p>
+<p>Just as in <strong>Classical Gram–Schmidt (CGS)</strong> (Lectures 5 and 7), relying on exact-arithmetic orthogonality identities without re-enforcing orthogonality against earlier basis vectors allows rounding errors to destroy global orthogonality. The most common failure mode is the appearance of <strong>ghost (duplicate) eigenvalues</strong>: already-converged eigenvalues of <span class="math inline">\(A\)</span> reappear repeatedly as spurious copies in the spectrum of <span class="math inline">\(T_k\)</span>.</p>
+<h3 data-original-heading="20.4.2 Mechanism of Ghost Eigenvalues" id="mechanism-of-ghost-eigenvalues">20.4.2 Mechanism of Ghost Eigenvalues</h3>
+<!-- Source: Lecture 20.pdf, p. 7. -->
+<p>Suppose <span class="math inline">\(A\)</span> has a well-separated dominant eigenvalue <span class="math inline">\(\lambda_1 \gg \lambda_2\)</span> with eigenvector <span class="math inline">\(x_1\)</span>, and suppose that by step <span class="math inline">\(k\)</span> the largest Ritz value <span class="math inline">\(\mu_1^{(k)}\)</span> has essentially converged to <span class="math inline">\(\lambda_1\)</span>:</p>
+<p><span class="math display">\[
+\mu_1^{(k)}
+= \max_{y \in \mathcal{K}_k \setminus \{0\}} \frac{y^T A y}{\|y\|_2^2}
+\;\approx\;
+\max_{x \in \mathbb{R}^m \setminus \{0\}} \frac{x^T A x}{\|x\|_2^2}
+= \lambda_1.
+\]</span></p>
+<p>Then <span class="math inline">\(x_1\)</span> is already well represented in <span class="math inline">\(\mathcal{K}_k\)</span>—in fact, once convergence occurred several iterations earlier (say by step <span class="math inline">\(k - \ell\)</span> with <span class="math inline">\(\ell \ge 2\)</span>),</p>
+<p><span class="math display">\[
+x_1 \mathrel{\underset{\sim}{\in}} \mathcal{K}_{k-\ell} = \operatorname{span}\{q_1, \dots, q_{k-\ell}\}.
+\]</span></p>
+<p>In exact arithmetic, since <span class="math inline">\(k - \ell \le k - 2\)</span>, we have <span class="math inline">\(A q_k \perp \operatorname{span}\{q_1, \dots, q_{k-\ell}\} = \mathcal{K}_{k-\ell}\)</span>, so <span class="math inline">\(A q_k\)</span> stays orthogonal to <span class="math inline">\(x_1\)</span> automatically. In finite precision, however:</p>
+<ol type="1">
+<li>Because Lanczos takes the three-term shortcut, it <strong>does not actively project out the <span class="math inline">\(x_1\)</span>-direction</strong> stored in <span class="math inline">\(\mathcal{K}_{k-\ell}\)</span>.</li>
+<li>Floating-point rounding introduces a tiny <span class="math inline">\(O(\varepsilon_{\text{mach}})\)</span> component along <span class="math inline">\(x_1\)</span>.</li>
+<li>With every subsequent multiplication by <span class="math inline">\(A\)</span>, <strong>the <span class="math inline">\(x_1\)</span>-component grows</strong> (being amplified by <span class="math inline">\(\lambda_1\)</span> relative to smaller eigenvalues).</li>
+<li>Once this regrown component reaches <span class="math inline">\(O(1)\)</span>, <strong><span class="math inline">\(\lambda_1\)</span> is rediscovered</strong> as a duplicate (ghost) eigenvalue of <span class="math inline">\(T_k\)</span> and projected out again locally—only for the cycle to repeat.</li>
+</ol>
+<h2 data-original-heading="20.5 Selective Reorthogonalization" id="selective-reorthogonalization">20.5 Selective Reorthogonalization</h2>
+<!-- Source: Lecture 20.pdf, p. 8. -->
+<p>How can we remedy the finite-precision loss of orthogonality and eliminate ghost eigenvalues?</p>
+<ul>
+<li><strong>Full reorthogonalization (“just use Arnoldi!”):</strong> Explicitly reorthogonalize each new vector <span class="math inline">\(z\)</span> against <em>all</em> previous Lanczos vectors <span class="math inline">\(q_1, \dots, q_j\)</span> (often twice for stability). While this completely restores machine-precision orthogonality, it costs <span class="math inline">\(O(j m)\)</span> flops at step <span class="math inline">\(j\)</span>—<span class="math inline">\(O(k^2 m)\)</span> flops over <span class="math inline">\(k\)</span> steps—forfeiting Lanczos’s computational advantage over Arnoldi.</li>
+<li><strong>Selective reorthogonalization (Parlett–Scott):</strong> Do we really need to do <em>all</em> that work? Paige’s analysis (and the ghost-eigenvalue mechanism in Section 20.4.2) reveals that orthogonality is lost <strong>only in the directions of converging Ritz vectors</strong>. Specifically, for any Ritz pair <span class="math inline">\((\theta_i, y_i)\)</span> with <span class="math inline">\(y_i = Q_j v_i\)</span>, the loss of orthogonality <span class="math inline">\(|y_i^T q_{j+1}|\)</span> behaves like <span class="math display">\[
+|y_i^T q_{j+1}| \;\approx\; \frac{\varepsilon_{\text{mach}}\, \|A\|_2}{\|A y_i - \theta_i y_i\|_2}
+\;=\; \frac{\varepsilon_{\text{mach}}\, \|A\|_2}{\beta_j |v_i[j]|}.
+\]</span> Thus orthogonality against <span class="math inline">\(y_i\)</span> remains negligible until its computable Ritz residual norm <span class="math inline">\(\beta_j |v_i[j]|\)</span> (Section 20.3.3) drops to <span class="math inline">\(O\bigl(\sqrt{\varepsilon_{\text{mach}}}\, \|T_j\|_2\bigr)\)</span>, at which point <span class="math inline">\(|y_i^T q_{j+1}|\)</span> reaches <span class="math inline">\(O(\sqrt{\varepsilon_{\text{mach}}})\)</span>.</li>
+</ul>
+<p>The idea is therefore to <strong>reorthogonalize <span class="math inline">\(z\)</span> only against Ritz vectors <span class="math inline">\(y_i = Q_{j-1} v_i\)</span> whose Ritz residuals have fallen below the <span class="math inline">\(\sqrt{\varepsilon_{\text{mach}}}\, \|T_{j-1}\|_2\)</span> threshold</strong>:</p>
+<p><strong>Algorithm: Lanczos with Selective Reorthogonalization</strong></p>
+<pre class="text"><code>q_1 = b / ||b||_2,   beta_0 = 0,   q_0 = 0
+for j = 1 : k_max
+    z = A q_j
+    alpha_j = q_j^T z
+    z = z - alpha_j * q_j - beta_{j-1} * q_{j-1}
+    # Selectively reorthogonalize against converged Ritz vectors of T_{j-1}
+    for i = 1 : j - 1  such that  beta_{j-1} * |v_i[j-1]| &lt;= sqrt(eps) * ||T_{j-1}||_2
+        y_i = Q_{j-1} v_i
+        z = z - y_i * (y_i^T z)
+    end
+    beta_j = ||z||_2
+    if beta_j == 0: exit
+    q_{j+1} = z / beta_j
+    Compute eigendecomposition T_j = V_j Theta_j V_j^T   # columns of V_j are v_1, ..., v_j
+end</code></pre>
+<p><em>(Implementation remarks: (1) At <span class="math inline">\(j = 1\)</span>, the inner loop over <span class="math inline">\(1 \le i \le j - 1\)</span> is empty; for <span class="math inline">\(j \ge 2\)</span>, the eigenpairs <span class="math inline">\((\theta_i, v_i)\)</span> of <span class="math inline">\(T_{j-1}\)</span> and the residual scalar <span class="math inline">\(\beta_{j-1}\)</span> are already available from the end of step <span class="math inline">\(j - 1\)</span>. Equivalently, one may form <span class="math inline">\(T_j\)</span> and compute its eigendecomposition before testing <span class="math inline">\(\beta_j |v_i[j]| \le \sqrt{\varepsilon}\, \|T_j\|_2\)</span> against <span class="math inline">\(Q_j v_i\)</span> and re-normalizing <span class="math inline">\(z\)</span>. (2) Because <span class="math inline">\(y_i (y_i^T z) = (y_i^T z) y_i\)</span>, the projection is evaluated as a dot product followed by a scalar-vector update, never by forming the <span class="math inline">\(m \times m\)</span> outer product <span class="math inline">\(y_i y_i^T\)</span>. (3) If only <span class="math inline">\(r \ll k_{\max}\)</span> Ritz values have converged, selective reorthogonalization reduces orthogonalization work from <span class="math inline">\(O(j m)\)</span> to <span class="math inline">\(O(r m)\)</span> per step, and converged Ritz vectors <span class="math inline">\(y_i\)</span> can be cached rather than recomputed at every step.)</em></p>
+<h2 data-original-heading="20.6 Orthogonal Polynomials, Spectral Densities, and Lanczos" id="orthogonal-polynomials-spectral-densities-and-lanczos">20.6 Orthogonal Polynomials, Spectral Densities, and Lanczos</h2>
+<!-- Source: Lecture 20.pdf, pp. 9–11. -->
+<p>We now step back and view the Lanczos iteration from an entirely different—and remarkably fruitful—perspective: <strong>orthogonal polynomials</strong>.</p>
+<h3 data-original-heading="20.6.1 Polynomial Inner Products and Discrete Weights" id="polynomial-inner-products-and-discrete-weights">20.6.1 Polynomial Inner Products and Discrete Weights</h3>
+<!-- Source: Lecture 20.pdf, p. 9. -->
+<p>Consider the <span class="math inline">\((n + 1)\)</span>-dimensional vector space <span class="math inline">\(\mathcal{P}_n\)</span> of real polynomials of degree <span class="math inline">\(\le n\)</span>, together with a nonnegative weight (density) function <span class="math inline">\(\mu : \mathbb{R} \to \mathbb{R}_{\ge 0}\)</span> (having finite polynomial moments <span class="math inline">\(\int_{-\infty}^{\infty} |x|^k \mu(x)\, dx &lt; \infty\)</span> for <span class="math inline">\(k \le 2n\)</span>). This weight defines a symmetric bilinear form—an <strong>inner product</strong> on <span class="math inline">\(\mathcal{P}_n\)</span> whenever <span class="math inline">\(\mu\)</span> is supported on at least <span class="math inline">\(n + 1\)</span> distinct points:</p>
+<p><span class="math display">\[
+\langle f, g \rangle_\mu = \int_{-\infty}^{\infty} f(x) g(x)\, \mu(x)\, dx.
+\]</span></p>
+<p><strong>Discrete special case:</strong> Let <span class="math inline">\(\mu\)</span> be a sum of Dirac delta distributions placed at real nodes <span class="math inline">\(\lambda_1, \dots, \lambda_\ell \in \mathbb{R}\)</span>,</p>
+<p><span class="math display">\[
+\mu(x) = \sum_{i=1}^{\ell} \delta(x - \lambda_i).
+\]</span></p>
+<p>Then the integral collapses to a finite sum of point evaluations:</p>
+<p><span class="math display">\[
+\langle f, g \rangle_\mu = \sum_{i=1}^{\ell} f(\lambda_i)\, g(\lambda_i).
+\]</span></p>
+<p><em>(Positive-definiteness check: Because a nonzero polynomial of degree <span class="math inline">\(\le n\)</span> can vanish at most <span class="math inline">\(n\)</span> times, <span class="math inline">\(\langle f, f \rangle_\mu = \sum_{i=1}^\ell f(\lambda_i)^2 = 0 \implies f \equiv 0\)</span> on <span class="math inline">\(\mathcal{P}_n\)</span> if and only if <span class="math inline">\(\mu\)</span> has at least <span class="math inline">\(n + 1\)</span> distinct support points <span class="math inline">\(\lambda_i\)</span>. If there are only <span class="math inline">\(r \le n\)</span> distinct nodes, <span class="math inline">\(\langle \cdot, \cdot \rangle_\mu\)</span> is a genuine inner product on <span class="math inline">\(\mathcal{P}_{r-1}\)</span>, while the degree-<span class="math inline">\(r\)</span> nodal polynomial <span class="math inline">\(\prod_{i=1}^r (x - \lambda_i)\)</span> has norm <span class="math inline">\(0\)</span>.)</em></p>
+<h3 data-original-heading="20.6.2 Gram–Schmidt Orthonormalization and the Three-Term Recurrence" id="gramschmidt-orthonormalization-and-the-three-term-recurrence">20.6.2 Gram–Schmidt Orthonormalization and the Three-Term Recurrence</h3>
+<!-- Source: Lecture 20.pdf, p. 10. -->
+<p>What is a good basis for <span class="math inline">\(\mathcal{P}_n\)</span> equipped with <span class="math inline">\(\langle \cdot, \cdot \rangle_\mu\)</span>?</p>
+<ul>
+<li><strong>Naive choice (monomials):</strong> <span class="math inline">\(1, x, x^2, \dots, x^n\)</span>.
+<ul>
+<li><em>Problem:</em> Severely <strong>ill-conditioned</strong> (for example, on <span class="math inline">\([0, 1]\)</span> with <span class="math inline">\(\mu \equiv 1\)</span>, the Gram matrix of the monomials is the notoriously ill-conditioned Hilbert matrix; similarly, <span class="math inline">\(\{b, A b, A^2 b, \dots\}\)</span> rapidly aligns with the dominant eigenvector of <span class="math inline">\(A\)</span>).</li>
+</ul></li>
+<li><strong>Solution:</strong> Apply <strong>Gram–Schmidt orthonormalization</strong> to <span class="math inline">\(\{1, x, x^2, \dots\}\)</span> with respect to <span class="math inline">\(\langle \cdot, \cdot \rangle_\mu\)</span>!</li>
+</ul>
+<p>Assume <span class="math inline">\(\mu\)</span> is normalized so that <span class="math inline">\(\int_{-\infty}^{\infty} \mu(x)\, dx = 1\)</span> (otherwise divide <span class="math inline">\(p_0\)</span> by <span class="math inline">\(\sqrt{\int \mu(x)\, dx}\)</span>). Remarkably, Gram–Schmidt on the monomials does <strong>not</strong> require orthogonalizing against all earlier polynomials—it yields an efficient <strong>three-term recurrence</strong>:</p>
+<p><span class="math display">\[
+x p_n(x) = \beta_{n-1} p_{n-1}(x) + \alpha_n p_n(x) + \beta_n p_{n+1}(x),
+\qquad p_0 \equiv 1,\quad p_{-1} \equiv 0,
+\]</span></p>
+<p>with <span class="math inline">\(\beta_{-1} = 0\)</span>, <span class="math inline">\(\alpha_n = \langle x p_n, p_n \rangle_\mu\)</span>, and <span class="math inline">\(\beta_n = \|x p_n - \alpha_n p_n - \beta_{n-1} p_{n-1}\|_\mu &gt; 0\)</span> (for <span class="math inline">\(n = 0, 1, 2, \dots\)</span>, as long as the inner product remains nondegenerate on <span class="math inline">\(\mathcal{P}_{n+1}\)</span>).</p>
+<p><strong>Why only three terms? (Proof):</strong> Let <span class="math inline">\(\{p_0, p_1, \dots, p_{n+1}\}\)</span> be the orthonormal polynomials produced by Gram–Schmidt on <span class="math inline">\(\{1, x, \dots, x^{n+1}\}\)</span>, so <span class="math inline">\(\deg(p_j) = j\)</span> and <span class="math inline">\(\langle p_i, p_j \rangle_\mu = \delta_{ij}\)</span>. Since <span class="math inline">\(\deg(x p_n) = n + 1\)</span>, we can expand <span class="math inline">\(x p_n\)</span> in this orthonormal basis:</p>
+<p><span class="math display">\[
+x p_n(x) = \sum_{j=0}^{n+1} c_{j,n}\, p_j(x), \qquad c_{j,n} = \langle x p_n, p_j \rangle_\mu.
+\]</span></p>
+<p>Multiplication by <span class="math inline">\(x\)</span> is <strong>self-adjoint</strong> with respect to <span class="math inline">\(\langle \cdot, \cdot \rangle_\mu\)</span>:</p>
+<p><span class="math display">\[
+\langle x f, g \rangle_\mu = \int_{-\infty}^{\infty} x f(x) g(x)\, \mu(x)\, dx = \langle f, x g \rangle_\mu.
+\]</span></p>
+<p>Therefore:</p>
+<ul>
+<li>For <span class="math inline">\(0 \le j \le n - 2\)</span>: <span class="math inline">\(\deg(x p_j) = j + 1 \le n - 1\)</span>, so <span class="math inline">\(x p_j \in \operatorname{span}\{p_0, \dots, p_{n-1}\}\)</span>. Since <span class="math inline">\(p_n \perp \operatorname{span}\{p_0, \dots, p_{n-1}\}\)</span>, <span class="math display">\[
+c_{j,n} = \langle x p_n, p_j \rangle_\mu = \langle p_n, x p_j \rangle_\mu = 0.
+\]</span></li>
+<li>For <span class="math inline">\(j = n - 1\)</span> (when <span class="math inline">\(n \ge 1\)</span>): by self-adjointness, <span class="math display">\[
+c_{n-1, n} = \langle x p_n, p_{n-1} \rangle_\mu = \langle p_n, x p_{n-1} \rangle_\mu = c_{n, n-1}.
+\]</span></li>
+<li>Setting <span class="math inline">\(\alpha_n := c_{n,n} = \langle x p_n, p_n \rangle_\mu\)</span> and <span class="math inline">\(\beta_n := c_{n+1, n} = \langle x p_n, p_{n+1} \rangle_\mu = \|x p_n - \alpha_n p_n - \beta_{n-1} p_{n-1}\|_\mu\)</span> (taking the positive sign convention in Gram–Schmidt so <span class="math inline">\(p_{n+1}\)</span> has positive leading coefficient), we get <span class="math inline">\(c_{n-1, n} = c_{n, n-1} = \beta_{n-1}\)</span>, yielding the three-term recurrence above. <span class="math inline">\(\square\)</span></li>
+</ul>
+<h3 data-original-heading="20.6.3 Spectral Densities of a Symmetric Matrix" id="spectral-densities-of-a-symmetric-matrix">20.6.3 Spectral Densities of a Symmetric Matrix</h3>
+<!-- Source: Lecture 20.pdf, p. 10. -->
+<p>The three-term recurrence for orthogonal polynomials looks strikingly familiar: it has the <strong>exact same form</strong> as the Lanczos recurrence <span class="math inline">\(A q_k = \beta_{k-1} q_{k-1} + \alpha_k q_k + \beta_k q_{k+1}\)</span>!</p>
+<p>To make the correspondence exact, let <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> be a real symmetric matrix with orthonormal eigenpairs <span class="math inline">\(\bigl(\lambda_i(A), u_i(A)\bigr)_{i=1}^m\)</span>, i.e., <span class="math inline">\(A = U \Lambda U^T = \sum_{i=1}^m \lambda_i(A)\, u_i(A) u_i(A)^T\)</span>, and let <span class="math inline">\(b \in \mathbb{R}^m\)</span> be a vector. Define two discrete spectral densities (measures):</p>
+<ol type="1">
+<li><p><strong>Spectral density (empirical spectral distribution) of <span class="math inline">\(A\)</span>:</strong> <span class="math display">\[
+\varphi(x) = \varphi(x; A) := \sum_{i=1}^{m} m^{-1}\, \delta\bigl(x - \lambda_i(A)\bigr).
+\]</span> Notice that <span class="math inline">\(\int_{-\infty}^{\infty} f(x)\, \varphi(x; A)\, dx = \frac{1}{m} \sum_{i=1}^m f(\lambda_i(A)) = \frac{1}{m}\operatorname{tr}\bigl(f(A)\bigr)\)</span> for any function <span class="math inline">\(f\)</span>.</p></li>
+<li><p><strong>Weighted spectral density (spectral distribution) of <span class="math inline">\((A, b)\)</span>:</strong> <span class="math display">\[
+\Psi(x) = \Psi(x; A, b) := \sum_{i=1}^{m} \bigl|u_i(A)^T b\bigr|^2\, \delta\bigl(x - \lambda_i(A)\bigr).
+\]</span></p></li>
+</ol>
+<p>Observe three key properties of <span class="math inline">\(\Psi(x; A, b)\)</span>:</p>
+<ul>
+<li><strong>Total mass:</strong> <span class="math inline">\(\int_{-\infty}^{\infty} \Psi(x; A, b)\, dx = \sum_{i=1}^m |u_i(A)^T b|^2 = \|U^T b\|_2^2 = \|b\|_2^2\)</span>. In particular, when <span class="math inline">\(\|b\|_2 = 1\)</span>, <span class="math inline">\(\Psi(\cdot; A, b)\)</span> is a probability measure (total mass <span class="math inline">\(1\)</span>), so <span class="math inline">\(p_0 \equiv 1\)</span> has unit <span class="math inline">\(\Psi\)</span>-norm.</li>
+<li><strong>Basis independence:</strong> If an eigenvalue <span class="math inline">\(\lambda\)</span> has multiplicity <span class="math inline">\(&gt; 1\)</span> with eigenspace orthogonal projector <span class="math inline">\(P_\lambda = \sum_{\lambda_i = \lambda} u_i u_i^T\)</span>, the coinciding Dirac deltas sum to weight <span class="math inline">\(\sum_{\lambda_i = \lambda} |u_i^T b|^2 = \|P_\lambda b\|_2^2\)</span>, which does not depend on the choice of orthonormal eigenbasis.</li>
+<li><strong>Isometry with Krylov inner products:</strong> For any two polynomials <span class="math inline">\(f, g\)</span>, since <span class="math inline">\(f(A) = U f(\Lambda) U^T\)</span> and <span class="math inline">\(g(A) = U g(\Lambda) U^T\)</span>, <span class="math display">\[
+\begin{aligned}
+\langle f, g \rangle_{\Psi}
+&amp;= \int_{-\infty}^{\infty} f(x) g(x)\, \Psi(x; A, b)\, dx \\
+&amp;= \sum_{i=1}^{m} f\bigl(\lambda_i(A)\bigr)\, g\bigl(\lambda_i(A)\bigr)\, \bigl|u_i(A)^T b\bigr|^2 \\
+&amp;= (U^T b)^T f(\Lambda) g(\Lambda) (U^T b) \\
+&amp;= \bigl(f(A) b\bigr)^T \bigl(g(A) b\bigr).
+\end{aligned}
+\]</span></li>
+</ul>
+<p><em>(Connection between <span class="math inline">\(\varphi\)</span> and <span class="math inline">\(\Psi\)</span>: If <span class="math inline">\(b\)</span> is drawn randomly on the unit sphere so that <span class="math inline">\(\mathbb{E}[b b^T] = \frac{1}{m} I_m\)</span>, then <span class="math inline">\(\mathbb{E}[|u_i^T b|^2] = u_i^T \mathbb{E}[b b^T] u_i = \frac{1}{m}\)</span>, hence <span class="math inline">\(\mathbb{E}[\Psi(x; A, b)] = \varphi(x; A)\)</span>.)</em></p>
+<h3 data-original-heading="20.6.4 Equivalence of Lanczos and Orthogonal Polynomials" id="equivalence-of-lanczos-and-orthogonal-polynomials">20.6.4 Equivalence of Lanczos and Orthogonal Polynomials</h3>
+<!-- Source: Lecture 20.pdf, p. 11. -->
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Equivalence of Lanczos and Orthogonal Polynomials</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> be real symmetric and <span class="math inline">\(b \in \mathbb{R}^m\)</span> satisfy <span class="math inline">\(\|b\|_2 = 1\)</span>. Let <span class="math inline">\(r = \dim \mathcal{K}_m(A, b)\)</span> be the number of distinct eigenvalues of <span class="math inline">\(A\)</span> at which <span class="math inline">\(\Psi(x; A, b)\)</span> has nonzero weight (the exact termination step of Lanczos).</p>
+<p>Index the Lanczos vectors starting at <span class="math inline">\(0\)</span>—i.e., <span class="math inline">\(q_{-1} = 0\)</span>, <span class="math inline">\(\beta_{-1} = 0\)</span>, <span class="math inline">\(q_0 = b\)</span>, and <span class="math display">\[
+A q_n = \beta_{n-1} q_{n-1} + \alpha_n q_n + \beta_n q_{n+1} \qquad (n = 0, 1, \dots, r - 1),
+\]</span> with <span class="math inline">\(\alpha_n = q_n^T A q_n\)</span> and <span class="math inline">\(\beta_n = \|A q_n - \alpha_n q_n - \beta_{n-1} q_{n-1}\|_2\)</span>. Then the three-term recurrence coefficients <span class="math inline">\((\alpha_n, \beta_n)\)</span> of the orthonormal polynomials <span class="math inline">\(\{p_n\}_{n=0}^{r-1}\)</span> for <span class="math inline">\(\mu(x) = \Psi(x; A, b)\)</span> are <strong>identical</strong> to the Lanczos coefficients for <span class="math inline">\((A, b)\)</span>, and <span class="math display">\[
+q_n = p_n(A) b \qquad \text{for all } n = 0, 1, \dots, r - 1.
+\]</span></p>
+</div>
+</div>
+<p><em>(Indexing note: Under the <span class="math inline">\(1\)</span>-indexed Lanczos convention used in Sections 20.1–20.5, where <span class="math inline">\(q_1 = b\)</span> and <span class="math inline">\(q_0 = 0\)</span>, the exact same identity shifts by one index: <span class="math inline">\(q_k = p_{k-1}(A) b\)</span>, <span class="math inline">\(\alpha_k^{\text{Lanczos}} = \alpha_{k-1}^{\text{OP}}\)</span>, and <span class="math inline">\(\beta_k^{\text{Lanczos}} = \beta_{k-1}^{\text{OP}}\)</span> for <span class="math inline">\(k = 1, \dots, r\)</span>. Adopting <span class="math inline">\(0\)</span>-indexed Lanczos vectors aligns <span class="math inline">\(q_n\)</span> directly with the degree-<span class="math inline">\(n\)</span> polynomial <span class="math inline">\(p_n\)</span>, matching Lectures 21–22.)</em></p>
+<p><strong>Proof (expanded from p.&nbsp;11):</strong></p>
+<p>Consider the linear map <span class="math inline">\(\Phi : \mathcal{P}_{r-1} \to \mathcal{K}_r(A, b)\)</span> given by <span class="math inline">\(\Phi(f) := f(A) b\)</span>. By the inner-product identity in Section 20.6.3, <span class="math inline">\(\Phi\)</span> is an <strong>isometry</strong>:</p>
+<p><span class="math display">\[
+\langle \Phi(f), \Phi(g) \rangle_2 = \bigl(f(A) b\bigr)^T \bigl(g(A) b\bigr) = \langle f, g \rangle_\Psi
+\qquad \forall\, f, g \in \mathcal{P}_{r-1},
+\]</span></p>
+<p>and <span class="math inline">\(\Phi\)</span> intertwines multiplication by <span class="math inline">\(x\)</span> with multiplication by <span class="math inline">\(A\)</span>:</p>
+<p><span class="math display">\[
+\Phi(x f) = A f(A) b = A\,\Phi(f).
+\]</span></p>
+<p>Denote the orthogonal-polynomial recurrence coefficients temporarily by <span class="math inline">\(\alpha_n^{\text{OP}}, \beta_n^{\text{OP}}\)</span> and the <span class="math inline">\(0\)</span>-indexed Lanczos quantities by <span class="math inline">\(q_n, \alpha_n, \beta_n\)</span>. We prove <span class="math inline">\(q_n = p_n(A) b\)</span>, <span class="math inline">\(\alpha_n = \alpha_n^{\text{OP}}\)</span>, and <span class="math inline">\(\beta_n = \beta_n^{\text{OP}}\)</span> by induction on <span class="math inline">\(n = 0, 1, \dots, r - 1\)</span>:</p>
+<ul>
+<li><strong>Base case (<span class="math inline">\(n = 0\)</span>):</strong> Since <span class="math inline">\(\|b\|_2 = 1\)</span>, <span class="math inline">\(\int \Psi(x)\, dx = 1\)</span>, so <span class="math inline">\(p_0 \equiv 1\)</span> has <span class="math inline">\(\|p_0\|_\Psi = 1\)</span> and <span class="math inline">\(\Phi(p_0) = p_0(A) b = I b = b = q_0\)</span>. Also <span class="math inline">\(\Phi(p_{-1}) = 0 = q_{-1}\)</span>.</li>
+<li><strong>Inductive step:</strong> Suppose <span class="math inline">\(q_{n-1} = \Phi(p_{n-1})\)</span>, <span class="math inline">\(q_n = \Phi(p_n)\)</span>, and <span class="math inline">\(\beta_{n-1} = \beta_{n-1}^{\text{OP}}\)</span> (for <span class="math inline">\(n = 0\)</span>, both <span class="math inline">\(\beta_{-1} q_{-1} = 0\)</span> and <span class="math inline">\(\beta_{-1}^{\text{OP}} p_{-1} = 0\)</span>).
+<ol type="1">
+<li><em>Diagonal coefficient:</em> <span class="math display">\[
+\alpha_n = q_n^T A q_n = \langle \Phi(p_n), A\,\Phi(p_n) \rangle_2 = \langle \Phi(p_n), \Phi(x p_n) \rangle_2 = \langle p_n, x p_n \rangle_\Psi = \alpha_n^{\text{OP}}.
+\]</span></li>
+<li><em>Residual and off-diagonal coefficient:</em> <span class="math display">\[
+r_n := A q_n - \alpha_n q_n - \beta_{n-1} q_{n-1}
+= \Phi\bigl(x p_n - \alpha_n^{\text{OP}} p_n - \beta_{n-1}^{\text{OP}} p_{n-1}\bigr).
+\]</span> Because <span class="math inline">\(\Phi\)</span> preserves norms, <span class="math display">\[
+\beta_n = \|r_n\|_2 = \|x p_n - \alpha_n^{\text{OP}} p_n - \beta_{n-1}^{\text{OP}} p_{n-1}\|_\Psi = \beta_n^{\text{OP}}.
+\]</span></li>
+<li><em>Next vector:</em> For <span class="math inline">\(n &lt; r - 1\)</span>, <span class="math inline">\(\beta_n = \beta_n^{\text{OP}} &gt; 0\)</span> (since <span class="math inline">\(x p_n - \alpha_n^{\text{OP}} p_n - \beta_{n-1}^{\text{OP}} p_{n-1}\)</span> is a nonzero polynomial of degree <span class="math inline">\(n + 1 \le r - 1\)</span>, which cannot vanish on all <span class="math inline">\(r\)</span> support points of <span class="math inline">\(\Psi\)</span>), so dividing by <span class="math inline">\(\beta_n = \beta_n^{\text{OP}}\)</span> gives <span class="math display">\[
+q_{n+1} = \frac{r_n}{\beta_n}
+= \Phi\!\left(\frac{x p_n - \alpha_n^{\text{OP}} p_n - \beta_{n-1}^{\text{OP}} p_{n-1}}{\beta_n^{\text{OP}}}\right)
+= \Phi(p_{n+1})
+= p_{n+1}(A) b.
+\]</span></li>
+<li><em>Termination (<span class="math inline">\(n = r - 1\)</span>):</em> At <span class="math inline">\(n = r - 1\)</span>, the residual polynomial has degree <span class="math inline">\(r\)</span> and is orthogonal to <span class="math inline">\(\mathcal{P}_{r-1}\)</span>, so it is a scalar multiple of the minimal polynomial of <span class="math inline">\(b\)</span> and vanishes on all <span class="math inline">\(r\)</span> active eigenvalues of <span class="math inline">\(A\)</span>; hence <span class="math inline">\(\beta_{r-1} = \beta_{r-1}^{\text{OP}} = 0\)</span> and both iterations terminate together. <span class="math inline">\(\square\)</span></li>
+</ol></li>
+</ul>
+<p><em>(Connection back to Lecture 19: Collecting the first <span class="math inline">\(k\)</span> polynomials into <span class="math inline">\(\mathbf{p}_k(x) = [p_0(x), \dots, p_{k-1}(x)]^T\)</span>, the three-term recurrence reads <span class="math inline">\(x\,\mathbf{p}_k(x) = T_k\,\mathbf{p}_k(x) + \beta_{k-1} p_k(x) e_k\)</span>. At every root <span class="math inline">\(\theta\)</span> of <span class="math inline">\(p_k\)</span>, we get <span class="math inline">\(T_k\,\mathbf{p}_k(\theta) = \theta\,\mathbf{p}_k(\theta)\)</span> with <span class="math inline">\(\mathbf{p}_k(\theta) \neq 0\)</span> (since <span class="math inline">\(p_0(\theta) = 1\)</span>). Thus the <strong>Ritz values <span class="math inline">\(\theta_1, \dots, \theta_k\)</span> are precisely the roots of the <span class="math inline">\(k\)</span>-th orthogonal polynomial <span class="math inline">\(p_k(x)\)</span></strong>, and <span class="math inline">\(\det(x I - T_k) = (\beta_0 \cdots \beta_{k-1})\, p_k(x)\)</span> recovers the optimal Arnoldi/Lanczos monic polynomial from Lecture 19.)</em></p>
+<h2 data-original-heading="Corrections and Clarifications to the Source" id="corrections-and-clarifications-to-the-source">20.7 Corrections and Clarifications to the Source</h2>
+<ul>
+<li><strong>Page 1:</strong>
+<ol type="1">
+<li>Minor spelling slips (“Arnoldo” for Arnoldi, “Rayleig” for Rayleigh, “divergs” for diverges), and the block matrix equality <span class="math inline">\(Q^T A Q = \dots =\)</span> leaves the final block form <span class="math inline">\(\begin{pmatrix} T_k &amp; T_{ku}^T \\ T_{ku} &amp; T_u \end{pmatrix}\)</span> unwritten (with the <span class="math inline">\((2,2)\)</span> entry slightly resembling <span class="math inline">\(Q_u^T A Q_v\)</span> instead of <span class="math inline">\(Q_u^T A Q_u\)</span>).</li>
+<li>In the polynomial characterization of <span class="math inline">\(\mu_1\)</span>, the condition <span class="math inline">\(f(A) q_1 \neq 0\)</span> is implicit.</li>
+<li><strong>Inconsistent eigenvalue labels in the Chebyshev sketch:</strong> While the right half of the axis places <span class="math inline">\(\lambda_2\)</span> and <span class="math inline">\(\lambda_1\)</span> in descending-from-right order (<span class="math inline">\(\lambda_1 &gt; \lambda_2\)</span>), the left endpoint is labeled <span class="math inline">\(\lambda_{m-1}\)</span> (should be <span class="math inline">\(\lambda_m\)</span>), and the caption above the brace writes “oscillates <span class="math inline">\(\{-1, 1\}\)</span> on <span class="math inline">\([\lambda_1, \lambda_{m-1}]\)</span>” (carried over from the reversed sketch in Lecture 19, p.&nbsp;9). Under the descending ordering <span class="math inline">\(\lambda_1 &gt; \lambda_2 \ge \dots \ge \lambda_m\)</span>, the polynomial oscillates in the interval <span class="math inline">\([-1, 1]\)</span> on <span class="math inline">\([\lambda_m, \lambda_2]\)</span> and diverges outside, notably at <span class="math inline">\(\lambda_1\)</span>.</li>
+<li>Throughout the lecture (Pages 1, 2, 3, 7, 9, and 10), handwritten <span class="math inline">\(\lambda\)</span> (eigenvalues and <span class="math inline">\(\lambda_{\max}\)</span>) visually resembles <span class="math inline">\(\delta\)</span>; it is consistently transcribed as <span class="math inline">\(\lambda\)</span> (distinct from the Dirac delta <span class="math inline">\(\delta(x - \lambda_i)\)</span> on Pages 9–10).</li>
+</ol></li>
+<li><strong>Pages 2–3:</strong> (Same slides as Lecture 19, pp.&nbsp;11–12.)
+<ol type="1">
+<li>On Page 2, the Theorem statement has three minor typos: <span class="math inline">\(\|A Q_k - Q R\|_2 \to \|A Q_k - Q_k T_k\|_2\)</span>, “orthogonal mat. <span class="math inline">\(P\)</span>” <span class="math inline">\(\to\)</span> “<span class="math inline">\(P_k \in \mathbb{R}^{m \times k}\)</span> with orthonormal columns”, and the optimal value of <span class="math inline">\(\|A P_k - P_k D\|_2\)</span> is <span class="math inline">\(\|T_{ku}\|_2\)</span> rather than <span class="math inline">\(\|T_{ku}\|_2^2\)</span>. The last line of Page 2 also omits a closing parenthesis, and Part 1 holds over all <span class="math inline">\(R \in \mathbb{R}^{k \times k}\)</span> (not only symmetric <span class="math inline">\(R\)</span>).</li>
+<li>On Page 3, <span class="math inline">\(\|A Q_k - Q_k T_k\|_2^2 = \|Q_k T_k + Q_u T_{ku}) - (Q_k T_k)\|_2 = \dots = \|T_{ku}\|_2\)</span> has a stray exponent <code>^2</code> on the LHS and a missing opening parenthesis.</li>
+<li>The final remark “For Lanczos: <span class="math inline">\(T_{ku} = \beta_k\)</span>” is shorthand for <span class="math inline">\(\|T_{ku}\|_2 = \beta_k\)</span>, since <span class="math inline">\(T_{ku} = \beta_k e_1^{(m-k)} (e_k^{(k)})^T \in \mathbb{R}^{(m-k) \times k}\)</span>.</li>
+</ol></li>
+<li><strong>Page 4:</strong>
+<ol type="1">
+<li>Subscripts on the 2-norm are omitted in Parts 1 and 2 (<span class="math inline">\(\|T_{ku}\|\)</span>, <span class="math inline">\(\|T_{ku} v_i\|\)</span>) and restored as <span class="math inline">\(\|\cdot\|_2\)</span>.</li>
+<li>In Part 1, “<span class="math inline">\(\exists\ k\)</span> eigvals <span class="math inline">\(\alpha_1, \dots, \alpha_k\)</span> of <span class="math inline">\(A\)</span>” means <span class="math inline">\(k\)</span> <strong>distinctly indexed</strong> eigenvalues of <span class="math inline">\(A\)</span> (counting multiplicity), and <span class="math inline">\(\alpha_i\)</span> here denotes an eigenvalue of <span class="math inline">\(A\)</span> (following Demmel’s Theorem 7.2) rather than a diagonal entry of <span class="math inline">\(T_k\)</span>. In the proof of Part 1, “<span class="math inline">\(\widehat{T}\)</span> includes <span class="math inline">\(\theta_1 - \theta_n\)</span>” means <span class="math inline">\(\theta_1, \dots, \theta_k\)</span> (and strictly <span class="math inline">\(\widehat{T} - T = -\begin{pmatrix} 0 &amp; T_{ku}^T \\ T_{ku} &amp; 0 \end{pmatrix}\)</span>, though the minus sign does not change the 2-norm).</li>
+<li><strong>Three corrections in Part 3:</strong>
+<ul>
+<li>The gap condition writes “gap of <span class="math inline">\(\theta_i\)</span> to <span class="math inline">\(\rho(T_k) \cup \rho(T_u) \ge g\)</span>” (using <span class="math inline">\(\rho\)</span> for spectrum); critically, <span class="math inline">\(\theta_i\)</span> itself must be <strong>excluded</strong> from <span class="math inline">\(\sigma(T_k)\)</span> (otherwise the gap to <span class="math inline">\(\sigma(T_k)\)</span> is identically <span class="math inline">\(0\)</span>), so the gap is measured to <span class="math inline">\((\sigma(T_k) \setminus \{\theta_i\}) \cup \sigma(T_u)\)</span> (counting multiplicity, requiring <span class="math inline">\(\theta_i\)</span> to be simple in <span class="math inline">\(\widehat{T}\)</span>).</li>
+<li>The source writes “<span class="math inline">\(\exists\)</span> eigval <span class="math inline">\(v\)</span> of <span class="math inline">\(A\)</span>” — a slip for <strong>eigenvector</strong> <span class="math inline">\(v\)</span> of <span class="math inline">\(A\)</span>.</li>
+<li><strong>Omitted <span class="math inline">\(\sin(2\,\cdot\,)\)</span> in the angle bound:</strong> The source writes <span class="math inline">\(\frac{\angle(Q_k v_i, v)}{2} \le \frac{\|T_{ku}\|_2}{g}\)</span>. The exact statement in Demmel (Theorem 7.2 / Theorem 5.4, Davis–Kahan <span class="math inline">\(\sin 2\theta\)</span> theorem) is <span class="math inline">\(\frac{1}{2}\sin\bigl(2\,\angle(Q_k v_i, v)\bigr) \le \frac{\|T_{ku}\|_2}{g}\)</span>. (For general perturbations with <span class="math inline">\(\|E\|_2 \ge g/2\)</span>, <span class="math inline">\(\frac{\phi}{2} \le \frac{\|E\|_2}{g}\)</span> can fail, whereas <span class="math inline">\(\frac{1}{2}\sin(2\phi) \le \frac{\|E\|_2}{g}\)</span> holds unconditionally and is tighter by a factor of <span class="math inline">\(2\)</span> for small <span class="math inline">\(\phi\)</span>; when <span class="math inline">\(\|T_{ku}\|_2 &lt; g/2\)</span>, <span class="math inline">\(\phi &lt; \pi/4\)</span> so <span class="math inline">\(\frac{\phi}{2} \le \frac{1}{2}\sin(2\phi) \le \frac{\|T_{ku}\|_2}{g}\)</span> also holds.) A self-contained proof of Demmel’s Theorem 5.4 is added in Section 20.3.2.</li>
+</ul></li>
+</ol></li>
+<li><strong>Page 5:</strong>
+<ol type="1">
+<li><strong>Missing division slash in the second <span class="math inline">\(2 \times 2\)</span> calculation:</strong> On the far right of <span class="math inline">\(\begin{pmatrix} 1+g &amp; \varepsilon \\ \varepsilon &amp; 1 \end{pmatrix}\begin{pmatrix} -\varepsilon/g \\ 1 \end{pmatrix} = \begin{pmatrix} -\varepsilon/g - \varepsilon + \varepsilon \\ -\varepsilon^2/g + 1 \end{pmatrix} \approx \begin{pmatrix} -\varepsilon g \\ 1 \end{pmatrix}\)</span>, the top entry <span class="math inline">\(-\varepsilon g\)</span> drops the slash and should be <span class="math inline">\(-\varepsilon / g\)</span> (i.e., <span class="math inline">\(1 \cdot \binom{-\varepsilon/g}{1}\)</span>).</li>
+<li>The small-perturbation regime <span class="math inline">\(|\varepsilon| \ll g\)</span> for these approximations—and the contrasting <span class="math inline">\(g = 0\)</span> breakdown where both true eigenvectors sit at angle <span class="math inline">\(\pi/4\)</span> from <span class="math inline">\(e_1\)</span> for arbitrarily small <span class="math inline">\(\varepsilon\)</span>—are made explicit.</li>
+</ol></li>
+<li><strong>Pages 6–7:</strong> (Same slides as Lecture 19, pp.&nbsp;13–14.)
+<ol type="1">
+<li><strong>Off-by-one orthogonality index (Page 6):</strong> The source writes three times that <span class="math inline">\(A q_k \perp \{q_1, \dots, q_{k-1}\}\)</span> (and “only to <span class="math inline">\(q_k\)</span>”). Since <span class="math inline">\(q_{k-1}^T A q_k = \beta_{k-1} \neq 0\)</span> in general, exact orthogonality holds for <span class="math inline">\(A q_k \perp \{q_1, \dots, q_{k-2}\}\)</span>, so Lanczos skips orthogonalizing against <span class="math inline">\(\{q_1, \dots, q_{k-2}\}\)</span> and removes components along <span class="math inline">\(q_{k-1}\)</span> and <span class="math inline">\(q_k\)</span>.</li>
+<li>On Page 7, the dominant eigenvector is written both as <span class="math inline">\(x\)</span> and <span class="math inline">\(x_1\)</span> (unified as <span class="math inline">\(x_1\)</span>), and the implicit condition <span class="math inline">\(\ell \ge 2\)</span> (so <span class="math inline">\(k - \ell \le k - 2\)</span>) is stated explicitly.</li>
+</ol></li>
+<li><strong>Page 8:</strong> Several index inconsistencies in the handwritten pseudocode (<code>Alg: Lanczos w/ reorth</code>) are fixed:
+<ol type="1">
+<li>The outer loop runs over <code>j = 1 : k</code> (so <code>j</code> is the current step and <code>k</code> is the maximum step count), yet the inner selective-reorthogonalization loop switches to <code>k</code> (<code>For i &lt;= k : beta_k |v_i[k]| &lt;= sqrt(eps) ||T_k||</code>, <code>Q_k v_i</code>) and the normalization line writes <code>q_{k+1} = z / beta_j</code> (should be <code>q_{j+1} = z / beta_j</code>).</li>
+<li>Because <code>Compute eigendecomp of T</code> is placed at the <em>end</em> of each iteration (after <code>beta_j</code> and <code>q_{j+1}</code>), during iteration <code>j</code> the available eigendecomposition and residual norm are those of <span class="math inline">\(T_{j-1}\)</span> and <span class="math inline">\(\beta_{j-1}\)</span> from step <span class="math inline">\(j - 1\)</span> (for <span class="math inline">\(j \ge 2\)</span>). The corrected pseudocode indexes the inner loop over <code>i = 1 : j - 1</code> using <span class="math inline">\(\beta_{j-1} |v_i[j-1]| \le \sqrt{\varepsilon}\, \|T_{j-1}\|_2\)</span> and <span class="math inline">\(y_i = Q_{j-1} v_i\)</span> (and notes the equivalent ordering that diagonalizes <span class="math inline">\(T_j\)</span> before reorthogonalizing <span class="math inline">\(z\)</span> against <span class="math inline">\(Q_j v_i\)</span>).</li>
+<li>On line 3 (<code>z = A q_j</code>), the subscript slightly resembles <span class="math inline">\(i\)</span>; norm subscripts on <span class="math inline">\(\|b\|_2\)</span> and <span class="math inline">\(\|T_{j-1}\|_2\)</span> are made explicit; and Paige’s loss-of-orthogonality relation is added to explain the <span class="math inline">\(\sqrt{\varepsilon}\)</span> threshold.</li>
+</ol></li>
+<li><strong>Page 9:</strong> The positive-definiteness requirement for <span class="math inline">\(\langle f, g \rangle_\mu\)</span> on <span class="math inline">\(\mathcal{P}_n\)</span>—namely, finite moments and at least <span class="math inline">\(n + 1\)</span> distinct support points <span class="math inline">\(\lambda_i\)</span> in the discrete case <span class="math inline">\(\mu(x) = \sum_{i=1}^\ell \delta(x - \lambda_i)\)</span>—is stated explicitly.</li>
+<li><strong>Page 10:</strong>
+<ol type="1">
+<li><strong>Variable typo in the three-term recurrence:</strong> The source writes <span class="math inline">\(x p_n(y) = \beta_{n-1} p_{n-1}(x) + \alpha_n p_n(x) + \beta_n p_{n+1}(y)\)</span> with <code>y</code> instead of <code>x</code> in the first and last terms; both are corrected to <span class="math inline">\(x\)</span>.</li>
+<li><strong>Normalization for <span class="math inline">\(p_0 \equiv 1\)</span>:</strong> Having unit-norm <span class="math inline">\(p_0 \equiv 1\)</span> requires <span class="math inline">\(\int_{-\infty}^{\infty} \mu(x)\, dx = 1\)</span> (fulfilled by <span class="math inline">\(\Psi(\cdot; A, b)\)</span> when <span class="math inline">\(\|b\|_2 = 1\)</span>). A full proof of the three-term recurrence from self-adjointness <span class="math inline">\(\langle x f, g \rangle_\mu = \langle f, x g \rangle_\mu\)</span> is added.</li>
+<li><strong>Dimension mismatch (<span class="math inline">\(d\)</span> vs.&nbsp;<span class="math inline">\(m\)</span>):</strong> The spectral density <span class="math inline">\(\varphi(x; A)\)</span> sums <span class="math inline">\(i = 1, \dots, m\)</span>, whereas <span class="math inline">\(\Psi(x; A, b)\)</span> switches to <span class="math inline">\(\sum_{i=1}^d\)</span> (reflecting a <span class="math inline">\(d \times d\)</span> matrix convention in reference notes). Both are unified to <span class="math inline">\(m\)</span> for <span class="math inline">\(A \in \mathbb{R}^{m \times m}\)</span> throughout Lecture 20.</li>
+</ol></li>
+<li><strong>Page 11:</strong>
+<ol type="1">
+<li><strong>Index-shift clarification (<span class="math inline">\(q_i = p_i(A) b\)</span>):</strong> Because Page 10 indexes orthogonal polynomials starting at <span class="math inline">\(0\)</span> (<span class="math inline">\(p_0 \equiv 1\)</span>, <span class="math inline">\(\deg p_n = n\)</span>) while Pages 1 and 8 index Lanczos vectors starting at <span class="math inline">\(1\)</span> (<span class="math inline">\(q_1 = b\)</span>), <span class="math inline">\(q_n = p_n(A) b\)</span> holds verbatim under the <strong><span class="math inline">\(0\)</span>-indexed Lanczos convention</strong> (<span class="math inline">\(q_0 = b\)</span>, <span class="math inline">\(q_{-1} = 0\)</span>, used in Lectures 21–22), whereas under <span class="math inline">\(1\)</span>-indexed Lanczos it shifts to <span class="math inline">\(q_k = p_{k-1}(A) b\)</span> with <span class="math inline">\(\alpha_k^{\text{Lanczos}} = \alpha_{k-1}^{\text{OP}}\)</span> and <span class="math inline">\(\beta_k^{\text{Lanczos}} = \beta_{k-1}^{\text{OP}}\)</span>. Both conventions are stated explicitly.</li>
+<li>A complete induction proof of the Theorem (omitted at the end of Page 11) is provided via the isometry <span class="math inline">\(\Phi(f) = f(A) b\)</span>, together with the connection showing that the Ritz values are the roots of <span class="math inline">\(p_k(x)\)</span>.</li>
+</ol></li>
+</ul></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span>← Previous page</span><span>19. Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span>Next page →</span><span>21. Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">20. Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#recap-arnoldi-eigenvectors-lanczos-iteration-and-the-rayleighritz-setup" class="is-active" aria-current="location">20.1 Recap: Arnoldi Eigenvectors, Lanczos Iteration, and the Rayleigh–Ritz Setup</a></li><li style="--depth:0"><a href="#optimality-of-the-rayleighritz-method">20.2 Optimality of the Rayleigh–Ritz Method</a></li><li style="--depth:0"><a href="#error-bounds-for-rayleighritz-and-consequences-for-lanczos">20.3 Error Bounds for Rayleigh–Ritz and Consequences for Lanczos</a></li><li style="--depth:1"><a href="#a-posteriori-bounds-demmel-theorem-7.2">20.3.1 A Posteriori Bounds (Demmel, Theorem 7.2)</a></li><li style="--depth:1"><a href="#proofs-and-the-2-times-2-gap-sensitivity-example">20.3.2 Proofs and the 2 \times 2 Gap Sensitivity Example</a></li><li style="--depth:1"><a href="#consequences-for-lanczos">20.3.3 Consequences for Lanczos</a></li><li style="--depth:0"><a href="#lanczos-in-finite-precision-and-ghost-eigenvalues">20.4 Lanczos in Finite Precision and Ghost Eigenvalues</a></li><li style="--depth:1"><a href="#loss-of-orthogonality">20.4.1 Loss of Orthogonality</a></li><li style="--depth:1"><a href="#mechanism-of-ghost-eigenvalues">20.4.2 Mechanism of Ghost Eigenvalues</a></li><li style="--depth:0"><a href="#selective-reorthogonalization">20.5 Selective Reorthogonalization</a></li><li style="--depth:0"><a href="#orthogonal-polynomials-spectral-densities-and-lanczos">20.6 Orthogonal Polynomials, Spectral Densities, and Lanczos</a></li><li style="--depth:1"><a href="#polynomial-inner-products-and-discrete-weights">20.6.1 Polynomial Inner Products and Discrete Weights</a></li><li style="--depth:1"><a href="#gramschmidt-orthonormalization-and-the-three-term-recurrence">20.6.2 Gram–Schmidt Orthonormalization and the Three-Term Recurrence</a></li><li style="--depth:1"><a href="#spectral-densities-of-a-symmetric-matrix">20.6.3 Spectral Densities of a Symmetric Matrix</a></li><li style="--depth:1"><a href="#equivalence-of-lanczos-and-orthogonal-polynomials">20.6.4 Equivalence of Lanczos and Orthogonal Polynomials</a></li><li style="--depth:0"><a href="#corrections-and-clarifications-to-the-source">20.7 Corrections and Clarifications to the Source</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

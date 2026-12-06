@@ -63,7 +63,7 @@
 &amp;\qquad \mathtt{(plusC\ (idC\ 'x)\ (idC\ 'x)))}
 \end{aligned}
 \]</span></p>
-<p><strong>Substitution</strong> replaces free occurrences of a name in an expression. Write <code>subst(erep, x, e)</code> for replacing free occurrences of x in e with erep. This is a transformation of syntax, not evaluation.</p>
+<p><strong>Substitution</strong> replaces free occurrences of a name in an expression. Write <span class="math inline">\(\operatorname{subst}(e_{\mathrm{rep}},x,e)\)</span> for replacing free occurrences of <span class="math inline">\(x\)</span> in <span class="math inline">\(e\)</span> with <span class="math inline">\(e_{\mathrm{rep}}\)</span>. This is a transformation of syntax, not evaluation.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <colgroup>
 <col style="width: 50%">
@@ -82,7 +82,7 @@
 </tr>
 <tr>
 <td>idC</td>
-<td>Replace only if the name equals x</td>
+<td>Replace only if the name equals <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td>plusC / timesC</td>
@@ -105,7 +105,7 @@
 \longrightarrow\;&amp;20
 \end{aligned}
 \]</span></p>
-<p>The inner x is not in scope in its own defining expression. Substitution must stop at a shadowing binder’s body, but not at its defining expression.</p>
+<p>The inner <span class="math inline">\(x\)</span> is not in scope in its own defining expression. Substitution must stop at a shadowing binder’s body, but not at its defining expression.</p>
 <h2 data-original-heading="4.2 Eager versus lazy let" id="eager-versus-lazy-let">4.2 Eager versus lazy let</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -116,8 +116,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Evaluate e1 first</td>
-<td>Substitute e1 directly</td>
+<td>Evaluate <span class="math inline">\(e_1\)</span> first</td>
+<td>Substitute <span class="math inline">\(e_1\)</span> directly</td>
 </tr>
 <tr>
 <td>Substitute a number</td>
@@ -151,13 +151,13 @@
 <tbody>
 <tr>
 <td><code>(let x (+ 2 3) (+ x x))</code></td>
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">10</td>
+<td style="text-align: right;"><span class="math inline">\(10\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(10\)</span></td>
 </tr>
 <tr>
 <td><code>(let x y 5)</code></td>
 <td style="text-align: right;">Unbound variable</td>
-<td style="text-align: right;">5</td>
+<td style="text-align: right;"><span class="math inline">\(5\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -174,26 +174,26 @@
 <tbody>
 <tr>
 <td><code>x</code></td>
-<td>x</td>
+<td><span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td><code>(+ x y)</code></td>
-<td>x, y</td>
+<td><span class="math inline">\(x,y\)</span></td>
 </tr>
 <tr>
 <td><code>(lambda x (+ x y))</code></td>
-<td>y</td>
+<td><span class="math inline">\(y\)</span></td>
 </tr>
 <tr>
 <td><code>(let x y (+ x x))</code></td>
-<td>y</td>
+<td><span class="math inline">\(y\)</span></td>
 </tr>
 </tbody>
 </table></div>
 <p>The professor compares these two programs:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> y <span class="dv">2</span> <span class="op">(+</span> x y<span class="op">)))</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> x y <span class="op">(</span><span class="kw">let</span> z <span class="dv">2</span> <span class="op">(+</span> x z<span class="op">)))</span></span></code></pre></div>
-<p>The inner binder has merely been renamed. Both should fail with an unbound y.</p>
+<p>The inner binder has merely been renamed. Both should fail with an unbound <span class="math inline">\(y\)</span>.</p>
 <p><strong>Incorrect substitution:</strong></p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -239,25 +239,25 @@
 </thead>
 <tbody>
 <tr>
-<td>x equals y</td>
-<td>y</td>
-<td>Leave e2 alone</td>
+<td><span class="math inline">\(x=y\)</span></td>
+<td><span class="math inline">\(y\)</span></td>
+<td>Leave <span class="math inline">\(e_2\)</span> alone</td>
 </tr>
 <tr>
-<td>y may be free in replacement</td>
-<td>fresh z</td>
-<td>Rename bound y, then substitute x</td>
+<td><span class="math inline">\(y\)</span> may be free in replacement</td>
+<td>fresh <span class="math inline">\(z\)</span></td>
+<td>Rename bound <span class="math inline">\(y\)</span>, then substitute <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td>Otherwise</td>
-<td>y</td>
-<td>Substitute x normally</td>
+<td><span class="math inline">\(y\)</span></td>
+<td>Substitute <span class="math inline">\(x\)</span> normally</td>
 </tr>
 </tbody>
 </table></div>
-<p>In every case, substitute into e1. The professor’s conservative <code>possibly-free?</code> always returns true: extra renaming is harmless, but costs work. Computing free variables precisely is an optional optimization.</p>
+<p>In every case, substitute into <span class="math inline">\(e_1\)</span>. The professor’s conservative <code>possibly-free?</code> always returns true: extra renaming is harmless, but costs work. Computing free variables precisely is an optional optimization.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4a">Full implementation: lecture4a.rkt</a></p>
-<p>Run the original four arithmetic examples (37, 11, 12, 20) and the two <code>test/exn</code> cases. Both capture examples must report the expected error.</p>
+<p>Run the original four arithmetic examples (<span class="math inline">\(37\)</span>, <span class="math inline">\(11\)</span>, <span class="math inline">\(12\)</span>, <span class="math inline">\(20\)</span>) and the two <code>test/exn</code> cases. Both capture examples must report the expected error.</p>
 <h2 data-original-heading="4.4 First-class functions" id="first-class-functions">4.4 First-class functions</h2>
 <p>A function can now be a value. Consequently, <code>eval</code> cannot return only a number.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>lambdaC <span class="op">(</span>x : symbol<span class="op">)</span> <span class="op">(</span>e : Expr<span class="op">)]</span></span>
@@ -326,7 +326,7 @@
 <tbody>
 <tr>
 <td>lecture4b</td>
-<td>7 (incorrect capture)</td>
+<td><span class="math inline">\(7\)</span> (incorrect capture)</td>
 </tr>
 <tr>
 <td>lecture4c</td>
@@ -334,7 +334,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Why? The naive substitution inserts a lambda containing free y inside a let that binds y.</p>
+<p>Why? The naive substitution inserts a lambda containing free <span class="math inline">\(y\)</span> inside a let that binds <span class="math inline">\(y\)</span>.</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp;\mathtt{(let\ {\color{#60A5FA}f}\ {\color{#60A5FA}(lambda\ x\ (+\ x}\ {\color{#F87171}y}{\color{#60A5FA}))}}\\
@@ -354,9 +354,9 @@
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>     <span class="op">(</span><span class="kw">let</span> <span class="op">[(</span>z <span class="op">(</span>gensym<span class="op">))]</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>       <span class="op">(</span>lambdaC z</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>         <span class="op">(</span>subst erep x <span class="op">(</span>subst <span class="op">(</span>idC z<span class="op">)</span> y e<span class="op">))))])]</span></span></code></pre></div>
-<p>Do not substitute into the body when its parameter shadows x. Otherwise, rename the bound parameter before substitution.</p>
+<p>Do not substitute into the body when its parameter shadows <span class="math inline">\(x\)</span>. Otherwise, rename the bound parameter before substitution.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/4.%20Lecture%204%20Implementations.html#lecture4c">Full implementation: lecture4c.rkt</a></p>
-<p>The final lambda example prints a fresh parameter name, but the free y must remain free.</p>
+<p>The final lambda example prints a fresh parameter name, but the free <span class="math inline">\(y\)</span> must remain free.</p>
 <h2 data-original-heading="4.6 Lazy application (provided extension)" id="lazy-application-provided-extension">4.6 Lazy application (provided extension)</h2>
 <p>The instructor also provides a version that does not evaluate the argument first. This is a supplied extension, not an additional claim about the in-class discussion.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>

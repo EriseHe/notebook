@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>18. Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality — E.H. Notebook</title>
+<meta name="description" content="Numerical Methods I — Florian Schaefer. Source: Lecture 18.pdf, pp. 1–11.18.1 Recap: Golub–Kahan, Matvecs, Arnoldi, and Krylov SubspacesLecture 17 introduced matrix-free ">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="false"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="false"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6" hidden><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a></nav><h1 id="reader-title">18. Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</h1></header><div id="article-body" class="prose"><p><em>Numerical Methods I — Florian Schaefer. Source: <a href="https://brightspace.nyu.edu/content/enforced/609409-FA26_MATH-GA_2010_1_001_crse/Lecture%2018.pdf">Lecture 18.pdf</a>, pp.&nbsp;1–11.</em></p>
+<h2 data-original-heading="18.1 Recap: Golub–Kahan, Matvecs, Arnoldi, and Krylov Subspaces" id="recap-golubkahan-matvecs-arnoldi-and-krylov-subspaces">18.1 Recap: Golub–Kahan, Matvecs, Arnoldi, and Krylov Subspaces</h2>
+<!-- Source: Lecture 18.pdf, p. 1. -->
+<p>Lecture 17 introduced matrix-free spectral computation and connected it to Krylov subspaces:</p>
+<ol type="1">
+<li><strong>Golub–Kahan algorithm (SVD):</strong> Reduces <span class="math inline">\(A \in \mathbb{C}^{m\times n}\)</span> to upper bidiagonal form <span class="math inline">\(B = U^* A V\)</span> by alternating left Householder reflections (<span class="math inline">\(U_1^* A = A^{(1)}\)</span> zeroing column <span class="math inline">\(1\)</span> below the diagonal) and right Householder reflections (<span class="math inline">\(A^{(1)} V_1\)</span> with <span class="math inline">\(V_1 = \operatorname{diag}(1, \widetilde V_1)\)</span> zeroing row <span class="math inline">\(1\)</span> right of the superdiagonal without disturbing column <span class="math inline">\(1\)</span>), followed by implicit shifted QR bulge chasing on <span class="math inline">\(B^* B\)</span> directly on <span class="math inline">\(B\)</span>.</li>
+<li><strong>Algorithms based on matvecs:</strong> For large structured matrices (sparse, hierarchical low-rank, FFT/FMM operators, Hessian–vector products), <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> is accessed only via matrix–vector products <span class="math inline">\(x \mapsto A x\)</span>, without forming or overwriting <span class="math inline">\(A\)</span>.</li>
+<li><strong>The Arnoldi process:</strong> Truncates dense upper Hessenberg reduction <span class="math inline">\(Q^T A Q = H\)</span> to its first <span class="math inline">\(k \ll m\)</span> columns:
+<ul>
+<li><em>(1)</em> Compute <span class="math inline">\(H_k := H[1{:}k, 1{:}k] = Q[:, 1{:}k]^T A Q[:, 1{:}k]\)</span> using <span class="math inline">\(k\)</span> matvecs and <span class="math inline">\(O(k^2 m)\)</span> flops.</li>
+<li><em>(2)</em> Apply dense QR iteration to the small <span class="math inline">\(k\times k\)</span> upper Hessenberg matrix <span class="math inline">\(H_k\)</span> (cost <span class="math inline">\(O(k^3)\)</span>) to obtain approximate eigenvalues (<strong>Ritz values</strong>).</li>
+</ul>
+Matching column <span class="math inline">\(k\)</span> of <span class="math inline">\(A Q = Q H\)</span> gives the Arnoldi relation <span class="math display">\[
+A q_k = H_{1k} q_1 + \cdots + H_{kk} q_k + H_{k+1, k} q_{k+1}
+= [q_1, \dots, q_k]\, H[1{:}k, k] + q_{k+1}\, H[k+1, k],
+\]</span> implemented in practice with Modified Gram–Schmidt (and a breakdown guard whenever <span class="math inline">\(H[k+1, k] = 0\)</span>; see Lecture 17, Section 17.4.3 for the corrected pseudocode).</li>
+<li><strong>Krylov subspaces:</strong> Given <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> and unit starting vector <span class="math inline">\(q_1\)</span>, the <span class="math inline">\(k\)</span>-th Krylov subspace is <span class="math display">\[
+\mathcal{K}(A, q_1, k) = \operatorname{span}\!\left(q_1,\, A q_1,\, A^2 q_1,\, \dots,\, A^{k-1} q_1\right).
+\]</span></li>
+</ol>
+<h2 data-original-heading="18.2 Krylov Subspaces and Arnoldi as QR Factorization" id="krylov-subspaces-and-arnoldi-as-qr-factorization">18.2 Krylov Subspaces and Arnoldi as QR Factorization</h2>
+<!-- Source: Lecture 18.pdf, pp. 2–3. -->
+<h3 data-original-heading="18.2.1 Krylov Subspaces and the Krylov Matrix" id="krylov-subspaces-and-the-krylov-matrix">18.2.1 Krylov Subspaces and the Krylov Matrix</h3>
+<!-- Source: Lecture 18.pdf, p. 2. -->
+<div class="math-theorem definition" data-callout="definition">
+<div class="theorem-header">
+<p><span class="theorem-badge">Definition</span><span class="theorem-title">Krylov Subspace and Krylov Matrix</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span>, <span class="math inline">\(q_1 \in \mathbb{R}^m\)</span> with <span class="math inline">\(\|q_1\|_2 = 1\)</span>, and <span class="math inline">\(1 \le k \le m\)</span>. The space spanned by all vectors <span class="math inline">\(A^i q_1\)</span> for <span class="math inline">\(0 \le i &lt; k\)</span> is the <strong><span class="math inline">\(k\)</span>-th Krylov subspace</strong>: <span class="math display">\[
+\mathcal{K}(A, q_1, k) := \operatorname{span}\!\left(q_1,\, A q_1,\, A^2 q_1,\, \dots,\, A^{k-1} q_1\right).
+\]</span> The <span class="math inline">\(m\times k\)</span> matrix whose columns are these vectors, <span class="math display">\[
+K_k := \begin{bmatrix} q_1 &amp; A q_1 &amp; A^2 q_1 &amp; \cdots &amp; A^{k-1} q_1 \end{bmatrix} \in \mathbb{R}^{m\times k},
+\]</span> is called the <strong><span class="math inline">\(k\)</span>-th Krylov matrix</strong>.</p>
+</div>
+</div>
+<p>Conceptually,</p>
+<p><span class="math display">\[
+\text{Arnoldi process} \;\approx\; \text{Gram–Schmidt on } K_k = \begin{bmatrix} q_1 &amp; A q_1 &amp; A^2 q_1 &amp; \cdots &amp; A^{k-1} q_1 \end{bmatrix}.
+\]</span></p>
+<p>We write <span class="math inline">\(\approx\)</span> rather than <span class="math inline">\(=\)</span> to stress the numerical distinction: in exact arithmetic the two produce the same orthonormal basis <span class="math inline">\(Q_k\)</span>, but explicitly forming <span class="math inline">\(K_k\)</span> and then running Gram–Schmidt is catastrophically unstable (the columns <span class="math inline">\(A^i q_1\)</span> rapidly align with the dominant eigenvector, so <span class="math inline">\(\kappa_2(K_k)\)</span> grows exponentially in <span class="math inline">\(k\)</span>), whereas Arnoldi orthogonalizes at every step <em>before</em> applying <span class="math inline">\(A\)</span>.</p>
+<h3 data-original-heading="18.2.2 Proof that Arnoldi Computes the Reduced QR Factorization of K_k" id="proof-that-arnoldi-computes-the-reduced-qr-factorization-of-k_k">18.2.2 Proof that Arnoldi Computes the Reduced QR Factorization of <span class="math inline">\(K_k\)</span></h3>
+<!-- Source: Lecture 18.pdf, p. 3. -->
+<p>We now give a direct, purely algebraic proof (using <span class="math inline">\(A = Q H Q^T\)</span>) that the Arnoldi basis <span class="math inline">\(Q_k\)</span> is the orthogonal factor in the reduced QR factorization of <span class="math inline">\(K_k\)</span>. <em>(Everything in Sections 18.2 and 18.5 extends verbatim to <span class="math inline">\(A \in \mathbb{C}^{m\times m}\)</span> upon replacing <span class="math inline">\((\cdot)^T\)</span> by <span class="math inline">\((\cdot)^*\)</span> and <span class="math inline">\(\mathbb{R}\)</span> by <span class="math inline">\(\mathbb{C}\)</span>.)</em></p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Arnoldi and QR Factorization of <span class="math inline">\(K_k\)</span></span></p>
+</div>
+<div class="theorem-content">
+<p>Suppose <span class="math inline">\(A = Q H Q^T\)</span>, where <span class="math inline">\(Q = [q_1, \dots, q_m] = [Q_k,\; \widetilde Q_k] \in \mathbb{R}^{m\times m}\)</span> is orthogonal (<span class="math inline">\(\|q_1\|_2 = 1\)</span>) and <span class="math inline">\(H \in \mathbb{R}^{m\times m}\)</span> is upper Hessenberg with leading <span class="math inline">\(k\times k\)</span> block <span class="math inline">\(H_k = H[1{:}k, 1{:}k]\)</span>. Then <span class="math inline">\(K_k\)</span> admits the reduced QR factorization <span class="math display">\[
+K_k = Q_k R_k,
+\]</span> where <span class="math inline">\(R_k \in \mathbb{R}^{k\times k}\)</span> is upper triangular with columns <span class="math display">\[
+(R_k)_{:, j} = \left(H^{j-1} e_1\right)_{1:k} = H_k^{j-1} e_1^{(k)} \qquad (j = 1, \dots, k)
+\]</span> and diagonal entries <span class="math inline">\((R_k)_{11} = 1\)</span>, <span class="math inline">\((R_k)_{jj} = \prod_{i=1}^{j-1} h_{i+1, i}\)</span> for <span class="math inline">\(j = 2, \dots, k\)</span>. In particular, if Arnoldi runs <span class="math inline">\(k\)</span> steps without premature breakdown (<span class="math inline">\(h_{i+1, i} &gt; 0\)</span> for <span class="math inline">\(1 \le i &lt; k\)</span>), then <span class="math inline">\((R_k)_{jj} &gt; 0\)</span> for all <span class="math inline">\(j\)</span>, so <span class="math inline">\(Q_k\)</span> is the <strong>unique</strong> Gram–Schmidt <span class="math inline">\(Q\)</span>-factor of <span class="math inline">\(K_k\)</span>.</p>
+</div>
+</div>
+<p><strong>Proof.</strong> Consider the <span class="math inline">\(m\times k\)</span> matrix <span class="math inline">\(\widehat R := Q^T K_k\)</span>. Since <span class="math inline">\(A = Q H Q^T\)</span> and <span class="math inline">\(Q\)</span> is orthogonal, we have <span class="math inline">\(A^{j-1} = Q H^{j-1} Q^T\)</span> for every <span class="math inline">\(j \ge 1\)</span>. Moreover, because <span class="math inline">\(q_1\)</span> is the first column of <span class="math inline">\(Q\)</span> and <span class="math inline">\(\|q_1\|_2 = 1\)</span>, we have <span class="math inline">\(Q^T q_1 = e_1 \in \mathbb{R}^m\)</span>. Therefore, the <span class="math inline">\(j\)</span>-th column of <span class="math inline">\(Q^T K_k\)</span> (<span class="math inline">\(1 \le j \le k\)</span>) is</p>
+<p><span class="math display">\[
+\widehat R_{:, j}
+= (Q^T K_k)_{:, j}
+= Q^T \bigl(A^{j-1} q_1\bigr)
+= Q^T \bigl(Q H^{j-1} Q^T\bigr) q_1
+= H^{j-1} e_1 \in \mathbb{R}^m.
+\]</span></p>
+<p>We verify by induction on <span class="math inline">\(r = j - 1 \ge 0\)</span> that <span class="math inline">\(H^r e_1\)</span> has nonzero entries <strong>only in rows <span class="math inline">\(1, \dots, r + 1\)</span></strong> (and that its <span class="math inline">\((r + 1)\)</span>-st entry is <span class="math inline">\(\prod_{i=1}^r h_{i+1, i}\)</span>):</p>
+<ul>
+<li><em>Base case (<span class="math inline">\(r = 0\)</span>):</em> <span class="math inline">\(H^0 e_1 = e_1\)</span> is supported on row <span class="math inline">\(1\)</span>, with first entry <span class="math inline">\(1\)</span>.</li>
+<li><em>Inductive step (<span class="math inline">\(r \to r + 1\)</span>):</em> Assume <span class="math inline">\(v := H^r e_1\)</span> satisfies <span class="math inline">\(v_l = 0\)</span> for all <span class="math inline">\(l &gt; r + 1\)</span>. Because <span class="math inline">\(H\)</span> is upper Hessenberg (<span class="math inline">\(H_{il} = 0\)</span> whenever <span class="math inline">\(i &gt; l + 1\)</span>), for every row <span class="math inline">\(i &gt; r + 2\)</span> we have <span class="math display">\[
+(H v)_i = \sum_{l=1}^{r+1} H_{il} v_l = 0,
+\]</span> since <span class="math inline">\(l \le r + 1\)</span> implies <span class="math inline">\(i &gt; l + 1\)</span> and hence <span class="math inline">\(H_{il} = 0\)</span>. Furthermore, at row <span class="math inline">\(i = r + 2\)</span>, the only nonzero term in the sum is <span class="math inline">\(l = r + 1\)</span>: <span class="math display">\[
+(H^{r+1} e_1)_{r+2} = (H v)_{r+2} = h_{r+2, r+1}\, v_{r+1} = \prod_{i=1}^{r+1} h_{i+1, i}.
+\]</span></li>
+</ul>
+<p>Consequently, for every <span class="math inline">\(j = 1, \dots, k\)</span>, the column <span class="math inline">\(\widehat R_{:, j} = H^{j-1} e_1\)</span> vanishes in all rows <span class="math inline">\(i &gt; j\)</span>—and in particular in all rows <span class="math inline">\(k + 1, \dots, m\)</span>. Thus <span class="math inline">\(\widehat R\)</span> has the block form</p>
+<p><span class="math display">\[
+Q^T K_k = \widehat R = \begin{pmatrix} R_k \\ 0_{(m-k)\times k} \end{pmatrix},
+\]</span></p>
+<p>where <span class="math inline">\(R_k \in \mathbb{R}^{k\times k}\)</span> is <strong>upper triangular</strong> with <span class="math inline">\(j\)</span>-th column <span class="math inline">\((R_k)_{:, j} = (H^{j-1} e_1)_{1:k}\)</span> (which also equals <span class="math inline">\(H_k^{j-1} e_1^{(k)}\)</span> for <span class="math inline">\(1 \le j \le k\)</span>, as proved explicitly in the Hessenberg Polynomial Truncation Lemma in Section 18.5.3). Multiplying on the left by <span class="math inline">\(Q = [Q_k,\; \widetilde Q_k]\)</span> yields</p>
+<p><span class="math display">\[
+K_k
+= Q \widehat R
+= \begin{bmatrix} Q_k &amp; \widetilde Q_k \end{bmatrix} \begin{pmatrix} R_k \\ 0 \end{pmatrix}
+= Q_k R_k.
+\]</span></p>
+<p>Schematically:</p>
+<p><span class="math display">\[
+\underbrace{\begin{bmatrix}
+\mid &amp; &amp; \mid &amp; &amp; \mid \\
+q_1 &amp; \cdots &amp; A^{j-1} q_1 &amp; \cdots &amp; A^{k-1} q_1 \\
+\mid &amp; &amp; \mid &amp; &amp; \mid
+\end{bmatrix}}_{K_k \in \mathbb{R}^{m\times k}}
+\;=\;
+\underbrace{\begin{bmatrix}
+\mid &amp; &amp; \mid \\
+q_1 &amp; \cdots &amp; q_k \\
+\mid &amp; &amp; \mid
+\end{bmatrix}}_{Q_k \in \mathbb{R}^{m\times k}}
+\underbrace{\begin{pmatrix}
+\ast &amp; \cdots &amp; \ast &amp; \cdots &amp; \ast \\
+0 &amp; \ddots &amp; \vdots &amp; &amp; \vdots \\
+\vdots &amp; \ddots &amp; \ast &amp; &amp; \vdots \\
+\vdots &amp; &amp; 0 &amp; \ddots &amp; \vdots \\
+0 &amp; \cdots &amp; 0 &amp; 0 &amp; \ast
+\end{pmatrix}}_{R_k \in \mathbb{R}^{k\times k},\ (R_k)_{:, j} = (H^{j-1} e_1)_{1:k}}.
+\]</span></p>
+<p>Finally, in Arnoldi without premature breakdown, every subdiagonal entry <span class="math inline">\(h_{i+1, i} = \|r_i\|_2 &gt; 0\)</span> (<span class="math inline">\(1 \le i &lt; k\)</span>), so <span class="math inline">\((R_k)_{jj} = \prod_{i=1}^{j-1} h_{i+1, i} &gt; 0\)</span> for all <span class="math inline">\(j = 1, \dots, k\)</span>. By uniqueness of the reduced QR factorization with positive diagonal entries on <span class="math inline">\(R_k\)</span>, the Arnoldi matrix <span class="math inline">\(Q_k\)</span> coincides exactly with the Gram–Schmidt orthonormalization of <span class="math inline">\(K_k\)</span>. <span class="math inline">\(\square\)</span></p>
+<h2 data-original-heading="18.3 Matrix Polynomials and the Cayley–Hamilton Theorem" id="matrix-polynomials-and-the-cayleyhamilton-theorem">18.3 Matrix Polynomials and the Cayley–Hamilton Theorem</h2>
+<!-- Source: Lecture 18.pdf, p. 4. -->
+<p>To analyze how well the eigenvalues of <span class="math inline">\(H_k\)</span> approximate the eigenvalues of <span class="math inline">\(A\)</span>, we turn to <strong>matrix polynomials</strong>. Let <span class="math inline">\(\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}\)</span>.</p>
+<div class="math-theorem definition" data-callout="definition">
+<div class="theorem-header">
+<p><span class="theorem-badge">Definition</span><span class="theorem-title">Matrix Polynomial</span></p>
+</div>
+<div class="theorem-content">
+<p>Any scalar polynomial of degree at most <span class="math inline">\(k\)</span>, <span class="math display">\[
+f(z) = f_0 + f_1 z + \dots + f_k z^k \qquad (f_0, \dots, f_k \in \mathbb{K}),
+\]</span> defines a <strong>matrix polynomial</strong> on <span class="math inline">\(\mathbb{K}^{m\times m}\)</span> by evaluating powers of <span class="math inline">\(A \in \mathbb{K}^{m\times m}\)</span> (with <span class="math inline">\(A^0 := I\)</span>): <span class="math display">\[
+f(A) := f_0 I + f_1 A + \dots + f_k A^k \in \mathbb{K}^{m\times m}.
+\]</span></p>
+</div>
+</div>
+<p>Two algebraic facts about matrix polynomials are fundamental:</p>
+<ol type="1">
+<li><strong>Similarity invariance:</strong> For any invertible matrix <span class="math inline">\(X \in \mathbb{K}^{m\times m}\)</span>, <span class="math display">\[
+f\!\left(X^{-1} A X\right) = X^{-1} f(A) X
+\qquad \text{(equivalently, } f\!\left(X B X^{-1}\right) = X f(B) X^{-1}\text{)}.
+\]</span> <em>Proof:</em> For every integer <span class="math inline">\(r \ge 0\)</span>, telescoping interior <span class="math inline">\(X X^{-1}\)</span> pairs gives <span class="math inline">\((X^{-1} A X)^r = X^{-1} A^r X\)</span> (with <span class="math inline">\(I = X^{-1} I X\)</span> for <span class="math inline">\(r = 0\)</span>). Taking the linear combination weighted by <span class="math inline">\(f_r\)</span> yields <span class="math display">\[
+f\!\left(X^{-1} A X\right)
+= \sum_{r=0}^k f_r \left(X^{-1} A X\right)^r
+= \sum_{r=0}^k f_r\, X^{-1} A^r X
+= X^{-1} \!\left(\sum_{r=0}^k f_r A^r\right) X
+= X^{-1} f(A) X. \qquad \square
+\]</span></li>
+<li><strong>Characteristic polynomial and Cayley–Hamilton:</strong> The <strong>characteristic polynomial</strong> of <span class="math inline">\(A \in \mathbb{K}^{m\times m}\)</span> is the monic degree-<span class="math inline">\(m\)</span> polynomial <span class="math display">\[
+p_A(z) := \det(z I - A) = \prod_{i=1}^m \bigl(z - \lambda_i(A)\bigr),
+\]</span> where <span class="math inline">\(\lambda_1(A), \dots, \lambda_m(A) \in \mathbb{C}\)</span> are the eigenvalues of <span class="math inline">\(A\)</span> counted with algebraic multiplicity.</li>
+</ol>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Cayley–Hamilton Theorem and Spectral Annihilation</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{K}^{m\times m}\)</span> have eigenvalues <span class="math inline">\(\lambda_1(A), \dots, \lambda_m(A)\)</span> and characteristic polynomial <span class="math inline">\(p_A(z) = \det(zI - A)\)</span>. Then:</p>
+<ol type="1">
+<li><strong>(Cayley–Hamilton)</strong> Every square matrix satisfies its own characteristic equation: <span class="math display">\[
+p_A(A) = 0.
+\]</span></li>
+<li><strong>(Converse / spectral mapping of zeros)</strong> For any polynomial <span class="math inline">\(f\)</span>, <span class="math display">\[
+f(A) = 0 \implies f\bigl(\lambda_i(A)\bigr) = 0 \qquad \forall\, 1 \le i \le m.
+\]</span></li>
+</ol>
+</div>
+</div>
+<p><strong>Proof.</strong></p>
+<ol type="1">
+<li>By the Schur decomposition (Lecture 11), there exist a unitary <span class="math inline">\(U \in \mathbb{C}^{m\times m}\)</span> and an upper triangular <span class="math inline">\(T \in \mathbb{C}^{m\times m}\)</span> with diagonal entries <span class="math inline">\(T_{ii} = \lambda_i(A)\)</span> such that <span class="math inline">\(A = U T U^*\)</span>. By similarity invariance, <span class="math inline">\(p_A(A) = U p_A(T) U^*\)</span>, so it suffices to show <span class="math inline">\(p_A(T) = 0\)</span>. Define the partial products <span class="math display">\[
+M_j := (T - \lambda_j I)\cdots(T - \lambda_1 I) \qquad (j = 1, \dots, m).
+\]</span> We prove by induction on <span class="math inline">\(j\)</span> that the first <span class="math inline">\(j\)</span> columns of <span class="math inline">\(M_j\)</span> vanish (<span class="math inline">\(M_j e_l = 0\)</span> for all <span class="math inline">\(1 \le l \le j\)</span>):
+<ul>
+<li><em>Base case (<span class="math inline">\(j = 1\)</span>):</em> Because <span class="math inline">\(T\)</span> is upper triangular with <span class="math inline">\(T_{11} = \lambda_1\)</span>, <span class="math inline">\((T - \lambda_1 I) e_1 = (\lambda_1 - \lambda_1) e_1 = 0\)</span>.</li>
+<li><em>Inductive step (<span class="math inline">\(j - 1 \to j\)</span>):</em> For <span class="math inline">\(l &lt; j\)</span>, <span class="math inline">\(M_j e_l = (T - \lambda_j I) M_{j-1} e_l = 0\)</span> by the inductive hypothesis. For <span class="math inline">\(l = j\)</span>, upper triangularity of <span class="math inline">\(T\)</span> implies <span class="math inline">\((T - \lambda_j I) e_j \in \operatorname{span}(e_1, \dots, e_{j-1})\)</span>. Since matrix polynomials in <span class="math inline">\(T\)</span> commute, <span class="math display">\[
+M_j e_j = M_{j-1} (T - \lambda_j I) e_j \in M_{j-1}\bigl(\operatorname{span}(e_1, \dots, e_{j-1})\bigr) = \{0\}.
+\]</span> Setting <span class="math inline">\(j = m\)</span> gives <span class="math inline">\(p_A(T) e_l = M_m e_l = 0\)</span> for all <span class="math inline">\(l = 1, \dots, m\)</span>, so <span class="math inline">\(p_A(T) = 0\)</span> and thus <span class="math inline">\(p_A(A) = 0\)</span>.</li>
+</ul></li>
+<li>Suppose <span class="math inline">\(f(A) = 0\)</span>, and let <span class="math inline">\(v \ne 0\)</span> be an eigenvector of <span class="math inline">\(A\)</span> with eigenvalue <span class="math inline">\(\lambda_i = \lambda_i(A)\)</span>, so <span class="math inline">\(A v = \lambda_i v\)</span>. By induction, <span class="math inline">\(A^r v = \lambda_i^r v\)</span> for all <span class="math inline">\(r \ge 0\)</span>, whence <span class="math display">\[
+0 = f(A) v = \sum_{r=0}^k f_r A^r v = \left(\sum_{r=0}^k f_r \lambda_i^r\right) v = f(\lambda_i)\, v.
+\]</span> Since <span class="math inline">\(v \ne 0\)</span>, we conclude <span class="math inline">\(f(\lambda_i) = 0\)</span>. <span class="math inline">\(\square\)</span></li>
+</ol>
+<div class="math-theorem remark" data-callout="remark">
+<div class="theorem-header">
+<p><span class="theorem-badge">Remark</span><span class="theorem-title">Exact Annihilation Beyond <span class="math inline">\(p_A\)</span></span></p>
+</div>
+<div class="theorem-content">
+<p>Part 2 states that every eigenvalue of <span class="math inline">\(A\)</span> must be a root of any annihilating polynomial <span class="math inline">\(f\)</span> (<span class="math inline">\(f(A) = 0\)</span>). Note that <span class="math inline">\(f\)</span> need not have degree <span class="math inline">\(m\)</span> when <span class="math inline">\(A\)</span> has repeated eigenvalues (the smallest-degree monic annihilating polynomial is the <strong>minimal polynomial</strong> <span class="math inline">\(m_A\)</span>, which divides <span class="math inline">\(p_A\)</span> and shares the same distinct roots). Conversely, <span class="math inline">\(f(\lambda_i) = 0\)</span> for all <span class="math inline">\(i\)</span> guarantees <span class="math inline">\(f(A) = 0\)</span> whenever <span class="math inline">\(A\)</span> is diagonalizable, whereas for defective matrices each root <span class="math inline">\(\lambda_i\)</span> must also have multiplicity in <span class="math inline">\(f\)</span> at least equal to the size of its largest Jordan block.</p>
+</div>
+</div>
+<h2 data-original-heading="18.4 Polynomial Motivation for Arnoldi and Convergence Analysis" id="polynomial-motivation-for-arnoldi-and-convergence-analysis">18.4 Polynomial Motivation for Arnoldi and Convergence Analysis</h2>
+<!-- Source: Lecture 18.pdf, pp. 5–8. -->
+<h3 data-original-heading="18.4.1 Low-Degree Approximate Annihilation and the Arnoldi Optimality Principle" id="low-degree-approximate-annihilation-and-the-arnoldi-optimality-principle">18.4.1 Low-Degree Approximate Annihilation and the Arnoldi Optimality Principle</h3>
+<!-- Source: Lecture 18.pdf, p. 5. -->
+<p>The Cayley–Hamilton theorem and its converse link <strong>eigenvalues</strong> to <strong>roots of annihilating polynomials</strong>:</p>
+<ul>
+<li><strong>In general:</strong> Finding a nonzero polynomial <span class="math inline">\(f\)</span> such that <span class="math inline">\(f(A) = 0\)</span> exactly is as hard as finding all eigenvalues of <span class="math inline">\(A\)</span> (requiring degree up to <span class="math inline">\(m\)</span>).</li>
+<li><strong>Instead (approximation paradigm):</strong> Look for a <strong>low-degree</strong> monic polynomial <span class="math inline">\(f\)</span> (of degree <span class="math inline">\(k \ll m\)</span>) such that <span class="math display">\[
+f(A) \approx 0 \quad \overset{\approx}{\Longrightarrow} \quad \text{zeros of } f \;\approx\; \text{eigenvalues of } A.
+\]</span></li>
+</ul>
+<p>Let <span class="math inline">\(p_k(z) := \det(z I - H_k)\)</span> be the <strong>characteristic polynomial of the <span class="math inline">\(k\times k\)</span> Arnoldi Hessenberg matrix <span class="math inline">\(H_k\)</span></strong>. Note that <span class="math inline">\(p_k\)</span> is a <strong>monic</strong> polynomial of degree <span class="math inline">\(k\)</span> (leading coefficient <span class="math inline">\(1\)</span>) whose roots are precisely the <span class="math inline">\(k\)</span> Ritz values <span class="math inline">\(\mu_1, \dots, \mu_k\)</span>.</p>
+<p>Our hope is that <span class="math inline">\(p_k(A) \approx 0\)</span>. One might ideally conjecture that <span class="math inline">\(p_k\)</span> solves the matrix operator-norm minimization problem</p>
+<p><span class="math display">\[
+p_k \stackrel{?}{=} \operatorname*{arg\,min}_{\substack{\deg(p) = k \\ p \text{ monic}}} \|p(A)\|_2.
+\]</span></p>
+<p><em>(This “ideal Arnoldi” property is <strong>not true</strong> in general: Arnoldi only probes <span class="math inline">\(A\)</span> through the single starting vector <span class="math inline">\(q_1\)</span> and never accesses directions outside <span class="math inline">\(\mathcal{K}(A, q_1, k+1)\)</span>.)</em></p>
+<p>What <strong>is</strong> true—and proved in Section 18.5—is that <span class="math inline">\(p_k\)</span> solves the corresponding <strong>vector-norm minimization problem</strong> along <span class="math inline">\(q_1\)</span>:</p>
+<p><span class="math display">\[
+p_k \in \operatorname*{arg\,min}_{\substack{\deg(p) = k \\ p \text{ monic}}} \|p(A) q_1\|_2,
+\]</span></p>
+<p>with a <strong>unique</strong> minimizer whenever <span class="math inline">\(K_k\)</span> has full column rank <span class="math inline">\(k\)</span>.</p>
+<div class="math-theorem note" data-callout="note">
+<div class="theorem-header">
+<p><span class="theorem-badge">Note</span><span class="theorem-title">Why the Monic Constraint Is Essential</span></p>
+</div>
+<div class="theorem-content">
+<p>Restricting to <strong>monic</strong> polynomials of degree <span class="math inline">\(k\)</span> (i.e., <span class="math inline">\(p(z) = z^k + c_{k-1} z^{k-1} + \dots + c_0\)</span>, with leading coefficient <span class="math inline">\(1\)</span>) is essential. Without a normalization constraint, minimizing <span class="math inline">\(\|p(A)\|_2\)</span> or <span class="math inline">\(\|p(A) q_1\|_2\)</span> over all polynomials of degree <span class="math inline">\(\le k\)</span> would trivially return the zero polynomial <span class="math inline">\(p \equiv 0\)</span>.</p>
+</div>
+</div>
+<h3 data-original-heading="18.4.2 Diagonalization View: Why \|p_k(A) q_1\|_2 Matters" id="diagonalization-view-why-p_ka-q_1_2-matters">18.4.2 Diagonalization View: Why <span class="math inline">\(\|p_k(A) q_1\|_2\)</span> Matters</h3>
+<!-- Source: Lecture 18.pdf, pp. 6–7. -->
+<p>Why does making <span class="math inline">\(\|p_k(A) q_1\|_2\)</span> small force the roots <span class="math inline">\(\mu_1, \dots, \mu_k\)</span> of <span class="math inline">\(p_k\)</span> (the eigenvalues of <span class="math inline">\(H_k\)</span>) to lie close to eigenvalues of <span class="math inline">\(A\)</span>?</p>
+<p>Factor <span class="math inline">\(p_k\)</span> in terms of the eigenvalues <span class="math inline">\(\mu_1, \dots, \mu_k\)</span> of <span class="math inline">\(H_k\)</span>:</p>
+<p><span class="math display">\[
+p_k(z) = \prod_{i=1}^k (z - \mu_i).
+\]</span></p>
+<p>Assume <span class="math inline">\(A\)</span> is <strong>diagonalizable</strong>: <span class="math inline">\(A = X \Lambda X^{-1}\)</span>, where <span class="math inline">\(\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_m)\)</span> and <span class="math inline">\(X \in \mathbb{C}^{m\times m}\)</span> is invertible. By similarity invariance of matrix polynomials (Section 18.3),</p>
+<p><span class="math display">\[
+p_k(A) q_1
+= X\, p_k(\Lambda)\, X^{-1} q_1
+= X \left(\prod_{i=1}^k (\Lambda - \mu_i I)\right) X^{-1} q_1
+= X D X^{-1} q_1,
+\]</span></p>
+<p>where <span class="math inline">\(D := p_k(\Lambda) = \prod_{i=1}^k (\Lambda - \mu_i I)\)</span> is the diagonal matrix</p>
+<p><span class="math display">\[
+D = \begin{pmatrix}
+\prod_{i=1}^k (\lambda_1 - \mu_i) &amp; &amp; &amp; \\
+&amp; \prod_{i=1}^k (\lambda_2 - \mu_i) &amp; &amp; \\
+&amp; &amp; \ddots &amp; \\
+&amp; &amp; &amp; \prod_{i=1}^k (\lambda_m - \mu_i)
+\end{pmatrix}.
+\]</span></p>
+<p>Thus <span class="math inline">\(D_{jj} = p_k(\lambda_j) = \prod_{i=1}^k (\lambda_j - \mu_i)\)</span> is the product of distances from the <span class="math inline">\(j\)</span>-th true eigenvalue <span class="math inline">\(\lambda_j\)</span> to all <span class="math inline">\(k\)</span> Ritz values <span class="math inline">\(\mu_1, \dots, \mu_k\)</span>.</p>
+<p>Now let <span class="math inline">\(w := D X^{-1} q_1\)</span>, so <span class="math inline">\(\|w\|_2^2 = \sum_{i=1}^m |D_{ii}|^2\, |(X^{-1} q_1)_i|^2\)</span>. Because <span class="math inline">\(\sigma_{\min}(X)\|w\|_2 \le \|X w\|_2 \le \sigma_{\max}(X)\|w\|_2\)</span> with <span class="math inline">\(\sigma_{\min}(X) = \|X^{-1}\|_2^{-1}\)</span> and <span class="math inline">\(\sigma_{\max}(X) = \|X\|_2\)</span>, we obtain</p>
+<p><span class="math display">\[
+\frac{1}{\|X^{-1}\|_2^2} \sum_{i=1}^m |D_{ii}|^2\, |(X^{-1} q_1)_i|^2
+\;\le\;
+\|X D X^{-1} q_1\|_2^2
+\;\le\;
+\|X\|_2^2 \sum_{i=1}^m |D_{ii}|^2\, |(X^{-1} q_1)_i|^2.
+\]</span></p>
+<p>The upper and lower proportionality constants differ by a factor of <span class="math inline">\(\kappa_2(X)^2 = \|X\|_2^2 \|X^{-1}\|_2^2\)</span>. Equivalently, normalizing the eigenvector coordinates as <span class="math inline">\(\tilde c_i := (X^{-1} q_1)_i / \|X^{-1} q_1\|_2\)</span> (so <span class="math inline">\(\sum_{i=1}^m |\tilde c_i|^2 = 1\)</span>) and using <span class="math inline">\(\|X\|_2^{-1} \le \|X^{-1} q_1\|_2 \le \|X^{-1}\|_2\)</span> (since <span class="math inline">\(\|q_1\|_2 = 1\)</span>) gives the scale-invariant sandwich</p>
+<p><span class="math display">\[
+\kappa_2(X)^{-2} \sum_{i=1}^m |D_{ii}|^2\, |\tilde c_i|^2
+\;\le\;
+\|X D X^{-1} q_1\|_2^2
+\;\le\;
+\kappa_2(X)^2 \sum_{i=1}^m |D_{ii}|^2\, |\tilde c_i|^2,
+\]</span></p>
+<p>which collapses to <strong>exact equality</strong> <span class="math inline">\(\|X D X^{-1} q_1\|_2^2 = \sum_{i=1}^m |D_{ii}|^2 |(X^* q_1)_i|^2\)</span> whenever <span class="math inline">\(A\)</span> is <strong>normal</strong> (<span class="math inline">\(X\)</span> unitary, <span class="math inline">\(\kappa_2(X) = 1\)</span>).</p>
+<p><strong>Two immediate consequences:</strong></p>
+<ol type="1">
+<li><strong>Smallness of <span class="math inline">\(\|X D X^{-1} q_1\|_2\)</span> forces smallness of <span class="math inline">\(D\)</span></strong> (assuming <span class="math inline">\(X\)</span> is well-conditioned): for <span class="math inline">\(|D_{ii}| = \prod_{j=1}^k |\lambda_i - \mu_j|\)</span> to be small, at least one Ritz value <span class="math inline">\(\mu_j\)</span> must be close to <span class="math inline">\(\lambda_i\)</span>, or many Ritz values must lie within distance <span class="math inline">\(&lt; 1\)</span> of <span class="math inline">\(\lambda_i\)</span>.</li>
+<li><strong><span class="math inline">\(q_1\)</span> assigns weight / importance to eigenvalues:</strong> Each eigenvalue <span class="math inline">\(\lambda_i\)</span> enters the objective with weight <span class="math inline">\(|(X^{-1} q_1)_i|^2\)</span>. If <span class="math inline">\(q_1\)</span> has a large component along eigenvector <span class="math inline">\(i\)</span>, Arnoldi prioritizes approximating <span class="math inline">\(\lambda_i\)</span>; if <span class="math inline">\((X^{-1} q_1)_i = 0\)</span>, <span class="math inline">\(\lambda_i\)</span> receives zero weight and is invisible to exact Arnoldi.</li>
+</ol>
+<h3 data-original-heading="18.4.3 Worked Example: Exponential Convergence to an Isolated Outlier" id="worked-example-exponential-convergence-to-an-isolated-outlier">18.4.3 Worked Example: Exponential Convergence to an Isolated Outlier</h3>
+<!-- Source: Lecture 18.pdf, pp. 7–8. -->
+<p>Suppose <span class="math inline">\(A = X \Lambda X^{-1}\)</span> has one isolated outlier eigenvalue at <span class="math inline">\(\lambda_1 = 1\)</span>, while all remaining eigenvalues lie inside the open disk of radius <span class="math inline">\(\frac{1}{8}\)</span> around the origin:</p>
+<p><span class="math display">\[
+\lambda_1 = 1, \qquad |\lambda_i| &lt; \frac{1}{8} \quad (i = 2, \dots, m).
+\]</span></p>
+<pre class="text"><code>                Im(z)
+                  ^
+                  |
+              .---^---.
+            .'  x   x  '.
+  ----------+--x--0--x--+----------------*----&gt; Re(z)
+            '.   x  x  .'  1/8          λ₁ = 1
+              '---+---'
+                  |</code></pre>
+<p>How fast does a Ritz value <span class="math inline">\(\mu_1\)</span> converge to the outlier <span class="math inline">\(\lambda_1 = 1\)</span> as <span class="math inline">\(k\)</span> increases?</p>
+<p><strong>Step 1: Construct a competitor (trial) polynomial.</strong> Try placing one root directly on the outlier and the remaining <span class="math inline">\(k - 1\)</span> roots inside the disk:</p>
+<p><span class="math display">\[
+\mu_1 = 1, \qquad |\mu_j| &lt; \frac{1}{8} \quad (j = 2, \dots, k).
+\]</span></p>
+<p>Evaluate the resulting diagonal entries <span class="math inline">\(\widetilde D_{ii} = \prod_{j=1}^k (\lambda_i - \mu_j)\)</span>:</p>
+<ul>
+<li>For <span class="math inline">\(i = 1\)</span>: <span class="math inline">\(\widetilde D_{11} = (1 - 1)\prod_{j=2}^k (1 - \mu_j) = 0\)</span>.</li>
+<li>For <span class="math inline">\(i &gt; 1\)</span>: by the triangle inequality, <span class="math inline">\(|\lambda_i - 1| \le |\lambda_i| + 1 &lt; 1 + \frac{1}{8} = \frac{9}{8}\)</span>, and for each <span class="math inline">\(j = 2, \dots, k\)</span>, <span class="math display">\[
+|\lambda_i - \mu_j| \le |\lambda_i| + |\mu_j| &lt; \frac{1}{8} + \frac{1}{8} = \frac{1}{4}.
+\]</span> Multiplying all <span class="math inline">\(k\)</span> factors gives <span class="math display">\[
+|\widetilde D_{ii}|
+= |\lambda_i - 1| \prod_{j=2}^k |\lambda_i - \mu_j|
+&lt; \frac{9}{8} \cdot \frac{1}{4^{k-1}}
+\in O(4^{-k}).
+\]</span> <em>(If we specifically choose <span class="math inline">\(\mu_2 = \dots = \mu_k = 0\)</span>, which satisfies <span class="math inline">\(|\mu_j| &lt; \frac{1}{8}\)</span>, then <span class="math inline">\(|\lambda_i - \mu_j| = |\lambda_i| &lt; \frac{1}{8}\)</span> and <span class="math inline">\(|\widetilde D_{ii}| &lt; \frac{9}{8} \cdot 8^{-(k-1)} &lt; 4^{-(k-1)}\)</span> for every <span class="math inline">\(k \ge 2\)</span>.)</em></li>
+</ul>
+<p>Hence, for this trial polynomial,</p>
+<p><span class="math display">\[
+\|X \widetilde D X^{-1}\|_2
+\le \kappa_2(X)\, \|\widetilde D\|_2
+= \kappa_2(X) \max_{1 \le i \le m} |\widetilde D_{ii}|
+&lt; \frac{9}{8}\, \kappa_2(X) \cdot \frac{1}{4^{k-1}}
+\in O(4^{-k}).
+\]</span></p>
+<p><strong>Step 2: Deduce a bound on the optimal polynomial.</strong> Now let <span class="math inline">\(p_k(z) = \prod_{j=1}^k (z - \mu_j)\)</span> be the monic degree-<span class="math inline">\(k\)</span> polynomial minimizing <span class="math inline">\(\|X D X^{-1}\|_2\)</span> (for simplicity; see the remark below for Arnoldi’s vector-norm objective <span class="math inline">\(\|X D X^{-1} q_1\|_2\)</span>). By optimality, <span class="math inline">\(p_k\)</span> achieves a norm no larger than the trial polynomial:</p>
+<p><span class="math display">\[
+\|X D X^{-1}\|_2 \le \|X \widetilde D X^{-1}\|_2 \in O(4^{-k}).
+\]</span></p>
+<p>Moving <span class="math inline">\(\mu_1\)</span> slightly away from <span class="math inline">\(1\)</span> can balance errors across the disk and improve the overall norm, <strong>but</strong> because <span class="math inline">\(D_{11} = p_k(\lambda_1)\)</span> is an eigenvalue of <span class="math inline">\(p_k(A) = X D X^{-1}\)</span>, its magnitude cannot exceed the operator norm <span class="math inline">\(\|X D X^{-1}\|_2\)</span>:</p>
+<p><span class="math display">\[
+|D_{11}| = \prod_{j=1}^k |\lambda_1 - \mu_j| \le \|X D X^{-1}\|_2 \in O(4^{-k}).
+\]</span></p>
+<p>Assume that the optimal roots still retain the qualitative configuration <span class="math inline">\(\mu_1 \approx 1\)</span> and <span class="math inline">\(|\mu_j| &lt; \frac{1}{8}\)</span> for <span class="math inline">\(j = 2, \dots, k\)</span>. Then for every <span class="math inline">\(j \ge 2\)</span>, the reverse triangle inequality gives</p>
+<p><span class="math display">\[
+|1 - \mu_j| \ge 1 - |\mu_j| &gt; 1 - \frac{1}{8} = \frac{7}{8} &gt; \frac{3}{4}.
+\]</span></p>
+<p>Therefore,</p>
+<p><span class="math display">\[
+|D_{11}|
+= \prod_{j=1}^k |\lambda_1 - \mu_j|
+= |1 - \mu_1| \prod_{j=2}^k |1 - \mu_j|
+\ge |1 - \mu_1| \left(\frac{3}{4}\right)^{k-1}.
+\]</span></p>
+<p><strong>Step 3: Extract the convergence rate of <span class="math inline">\(\mu_1 \to 1\)</span>.</strong> Combining the upper and lower bounds on <span class="math inline">\(|D_{11}|\)</span> yields</p>
+<p><span class="math display">\[
+|1 - \mu_1| \left(\frac{3}{4}\right)^{k-1} \in O(4^{-k})
+\implies
+|1 - \mu_1| \in O\!\left(4^{-k} \cdot \frac{4^{k-1}}{3^{k-1}}\right) = O(3^{-k}).
+\]</span></p>
+<p>Thus the Ritz value <span class="math inline">\(\mu_1\)</span> converges <strong>exponentially fast</strong> in <span class="math inline">\(k\)</span> to the isolated outlier eigenvalue <span class="math inline">\(\lambda_1 = 1\)</span>.</p>
+<div class="math-theorem remark" data-callout="remark">
+<div class="theorem-header">
+<p><span class="theorem-badge">Remark</span><span class="theorem-title">Vector-Norm Objective and Sharper Rate</span></p>
+</div>
+<div class="theorem-content">
+<ol type="1">
+<li><strong>Direct transfer to Arnoldi’s objective <span class="math inline">\(\|X D X^{-1} q_1\|_2\)</span>:</strong> Since <span class="math inline">\(\|X \widetilde D X^{-1} q_1\|_2 \le \|X \widetilde D X^{-1}\|_2 = O(4^{-k})\)</span> for <span class="math inline">\(\|q_1\|_2 = 1\)</span>, the optimal Arnoldi polynomial <span class="math inline">\(p_k\)</span> also satisfies <span class="math inline">\(\|X D X^{-1} q_1\|_2 \in O(4^{-k})\)</span>. Provided <span class="math inline">\(q_1\)</span> has a nonzero component along the outlier eigenvector—i.e., <span class="math inline">\((X^{-1} q_1)_1 \ne 0\)</span>—the lower bound from Section 18.4.2 gives <span class="math display">\[
+|D_{11}| \le \frac{\|X^{-1}\|_2}{|(X^{-1} q_1)_1|}\, \|X D X^{-1} q_1\|_2 \in O(4^{-k}),
+\]</span> so the exact same <span class="math inline">\(O(3^{-k})\)</span> convergence rate holds for Arnoldi itself (with an implicit prefactor proportional to <span class="math inline">\(\kappa_2(X)\|X^{-1}\|_2 / |(X^{-1} q_1)_1|\)</span>).</li>
+<li><strong>Sharper rate:</strong> Using the specific trial polynomial <span class="math inline">\(\tilde p_k(z) = (z - 1) z^{k-1}\)</span> (<span class="math inline">\(\mu_2 = \dots = \mu_k = 0\)</span>, giving <span class="math inline">\(|D_{11}| \in O(8^{-k})\)</span>) together with <span class="math inline">\(|1 - \mu_j| &gt; \frac{7}{8}\)</span> yields the even sharper bound <span class="math inline">\(|1 - \mu_1| \in O\!\left(8^{-k} \cdot (8/7)^{k-1}\right) = O(7^{-k})\)</span>.</li>
+</ol>
+</div>
+</div>
+<h2 data-original-heading="18.5 Proof of the Arnoldi Polynomial Optimality Theorem" id="proof-of-the-arnoldi-polynomial-optimality-theorem">18.5 Proof of the Arnoldi Polynomial Optimality Theorem</h2>
+<!-- Source: Lecture 18.pdf, pp. 9–11. -->
+<p>We now prove the central theorem asserted in Section 18.4.1.</p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Polynomial Optimality of Arnoldi</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(Q_k \in \mathbb{R}^{m\times k}\)</span> and <span class="math inline">\(H_k = Q_k^T A Q_k \in \mathbb{R}^{k\times k}\)</span> be generated by <span class="math inline">\(k\)</span> steps of the Arnoldi process starting from unit vector <span class="math inline">\(q_1 \in \mathbb{R}^m\)</span>, and let <span class="math inline">\(p_k(x) = \det(x I - H_k)\)</span> be the characteristic polynomial of <span class="math inline">\(H_k\)</span>. Assume the Krylov matrix <span class="math inline">\(K_k = [q_1, A q_1, \dots, A^{k-1} q_1]\)</span> has full column rank <span class="math inline">\(k\)</span> (no premature breakdown before step <span class="math inline">\(k\)</span>). Then <span class="math inline">\(p_k\)</span> is the <strong>unique</strong> minimizer of <span class="math inline">\(\|f(A) q_1\|_2\)</span> over all monic polynomials of degree <span class="math inline">\(k\)</span>: <span class="math display">\[
+p_k = \operatorname*{arg\,min}_{\substack{\deg(f) \le k \\ f_k = 1}} \|f(A) q_1\|_2.
+\]</span></p>
+</div>
+</div>
+<h3 data-original-heading="18.5.1 Step 1: Reformulation as a Linear Least-Squares Problem" id="step-1-reformulation-as-a-linear-least-squares-problem">18.5.1 Step 1: Reformulation as a Linear Least-Squares Problem</h3>
+<!-- Source: Lecture 18.pdf, p. 9. -->
+<p>Write any monic polynomial of degree <span class="math inline">\(k\)</span> (i.e., degree <span class="math inline">\(\le k\)</span> with leading coefficient <span class="math inline">\(f_k = 1\)</span>) as</p>
+<p><span class="math display">\[
+f(x) = x^k + f_{k-1} x^{k-1} + \dots + f_1 x + f_0.
+\]</span></p>
+<p>Applying <span class="math inline">\(f(A)\)</span> to <span class="math inline">\(q_1\)</span> isolates the fixed leading term <span class="math inline">\(A^k q_1\)</span> from a linear combination of the columns of the Krylov matrix <span class="math inline">\(K_k = [q_1, A q_1, \dots, A^{k-1} q_1]\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+f(A) q_1
+&amp;= \left(A^k + f_{k-1} A^{k-1} + \dots + f_1 A + f_0 I\right) q_1 \\
+&amp;= A^k q_1 + K_k \begin{pmatrix} f_0 \\ f_1 \\ \vdots \\ f_{k-1} \end{pmatrix}.
+\end{aligned}
+\]</span></p>
+<p>Using the reduced QR factorization <span class="math inline">\(K_k = Q_k R_k\)</span> proved in Section 18.2.2, define the coordinate vector</p>
+<p><span class="math display">\[
+y := R_k \begin{pmatrix} f_0 \\ f_1 \\ \vdots \\ f_{k-1} \end{pmatrix} \in \mathbb{R}^k,
+\]</span></p>
+<p>so that</p>
+<p><span class="math display">\[
+f(A) q_1 = A^k q_1 + Q_k y.
+\]</span></p>
+<p>Because <span class="math inline">\(K_k\)</span> has full column rank <span class="math inline">\(k\)</span>, the upper-triangular matrix <span class="math inline">\(R_k \in \mathbb{R}^{k\times k}\)</span> is <strong>invertible</strong> (its diagonal entries are strictly positive). Hence there is a <strong>one-to-one correspondence</strong> (bijection) between monic degree-<span class="math inline">\(k\)</span> polynomials <span class="math inline">\(f\)</span> and vectors <span class="math inline">\(y \in \mathbb{R}^k\)</span>:</p>
+<p><span class="math display">\[
+f \;\longleftrightarrow\; \begin{pmatrix} f_0 \\ \vdots \\ f_{k-1} \end{pmatrix} \;\longleftrightarrow\; y = R_k \begin{pmatrix} f_0 \\ \vdots \\ f_{k-1} \end{pmatrix} \in \mathbb{R}^k.
+\]</span></p>
+<h3 data-original-heading="18.5.2 Step 2: Normal Equations and Reduction to H" id="step-2-normal-equations-and-reduction-to-h">18.5.2 Step 2: Normal Equations and Reduction to <span class="math inline">\(H\)</span></h3>
+<!-- Source: Lecture 18.pdf, p. 10. -->
+<p>Under this bijection, minimizing <span class="math inline">\(\|f(A) q_1\|_2\)</span> over monic degree-<span class="math inline">\(k\)</span> polynomials is equivalent to the unconstrained linear least-squares problem</p>
+<p><span class="math display">\[
+y^* = \operatorname*{arg\,min}_{y \in \mathbb{R}^k} \left\|A^k q_1 + Q_k y\right\|_2
+= \operatorname*{arg\,min}_{y \in \mathbb{R}^k} \left\|Q_k y - (-A^k q_1)\right\|_2.
+\]</span></p>
+<p>Geometrically, <span class="math inline">\(Q_k y^*\)</span> is the <strong>orthogonal projection</strong> of <span class="math inline">\(-A^k q_1\)</span> onto <span class="math inline">\(\operatorname{range}(Q_k) = \mathcal{K}(A, q_1, k)\)</span>: the optimal residual <span class="math inline">\(Q_k y^* - (-A^k q_1) = A^k q_1 + Q_k y^* = f(A) q_1\)</span> must be perpendicular to every column of <span class="math inline">\(Q_k\)</span>:</p>
+<pre class="text"><code>                      ^
+                      |      -A^k q₁
+                      |        /
+                      |       / |
+                      |      /  |  residual = Q_k y + A^k q₁ = f(A) q₁ ⊥ Range(Q_k)
+                      |     /   |
+                      |    /    |  (90°)
+                      +---/-----+---------&gt; Q_{:,1}
+                     /   /  ___.'
+                    /   '..'       Range(Q_k) = K(A, q₁, k)
+                   v
+                Q_{:,2}</code></pre>
+<p>Thus the <strong>necessary and sufficient optimality condition</strong> (the normal equations) is</p>
+<p><span class="math display">\[
+Q_k^T \bigl(Q_k y - (-A^k q_1)\bigr) = 0
+\iff
+Q_k^T \bigl(Q_k y + A^k q_1\bigr) = 0
+\iff
+Q_k^T f(A) q_1 = 0.
+\]</span></p>
+<p><em>(Because <span class="math inline">\(Q_k^T Q_k = I_k\)</span>, this also gives the unique optimal vector explicitly: <span class="math inline">\(y^* = -Q_k^T A^k q_1\)</span>.)</em></p>
+<p>Now complete <span class="math inline">\(Q_k\)</span> to a full <span class="math inline">\(m\times m\)</span> orthogonal Hessenberg basis <span class="math inline">\(Q = [Q_k,\; \widetilde Q_k]\)</span> with <span class="math inline">\(A = Q H Q^T\)</span>. By similarity invariance of matrix polynomials (Section 18.3), <span class="math inline">\(f(A) = Q f(H) Q^T\)</span>. Moreover, orthonormality of the columns of <span class="math inline">\(Q\)</span> gives</p>
+<p><span class="math display">\[
+Q_k^T Q = \begin{bmatrix} Q_k^T Q_k &amp; Q_k^T \widetilde Q_k \end{bmatrix} = \begin{bmatrix} I_k &amp; 0 \end{bmatrix} \in \mathbb{R}^{k\times m},
+\qquad
+Q^T q_1 = e_1^{(m)} \in \mathbb{R}^m.
+\]</span></p>
+<p>Substituting these into the optimality condition yields</p>
+<p><span class="math display">\[
+0 = Q_k^T f(A) q_1
+= Q_k^T Q f(H) Q^T q_1
+= \begin{bmatrix} I_k &amp; 0 \end{bmatrix} f(H)\, e_1^{(m)}.
+\]</span></p>
+<h3 data-original-heading="18.5.3 Step 3: Upper Hessenberg Truncation Lemma and Cayley–Hamilton" id="step-3-upper-hessenberg-truncation-lemma-and-cayleyhamilton">18.5.3 Step 3: Upper Hessenberg Truncation Lemma and Cayley–Hamilton</h3>
+<!-- Source: Lecture 18.pdf, p. 11. -->
+<p>The crucial simplification comes from combining the <strong>upper Hessenberg structure of <span class="math inline">\(H\)</span></strong> with the <strong>degree bound <span class="math inline">\(\deg(f) \le k\)</span></strong>.</p>
+<div class="math-theorem lemma" data-callout="lemma">
+<div class="theorem-header">
+<p><span class="theorem-badge">Lemma</span><span class="theorem-title">Hessenberg Polynomial Truncation</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(H \in \mathbb{R}^{m\times m}\)</span> be upper Hessenberg with leading <span class="math inline">\(k\times k\)</span> principal submatrix <span class="math inline">\(H_k = H[1{:}k, 1{:}k]\)</span>. Then for <strong>every polynomial <span class="math inline">\(f\)</span> of degree at most <span class="math inline">\(k\)</span></strong>, <span class="math display">\[
+\begin{bmatrix} I_k &amp; 0 \end{bmatrix} f(H)\, e_1^{(m)} = I_k\, f(H_k)\, e_1^{(k)} = f(H_k)\, e_1^{(k)}.
+\]</span></p>
+</div>
+</div>
+<p><strong>Proof.</strong> Partition <span class="math inline">\(H\)</span> as</p>
+<p><span class="math display">\[
+H = \begin{pmatrix} H_k &amp; H_{12} \\ H_{21} &amp; H_{22} \end{pmatrix},
+\]</span></p>
+<p>where <span class="math inline">\(H_k \in \mathbb{R}^{k\times k}\)</span>, <span class="math inline">\(H_{12} \in \mathbb{R}^{k\times (m-k)}\)</span>, <span class="math inline">\(H_{22} \in \mathbb{R}^{(m-k)\times (m-k)}\)</span>, and because <span class="math inline">\(H\)</span> is upper Hessenberg, <span class="math inline">\(H_{21} \in \mathbb{R}^{(m-k)\times k}\)</span> has at most <strong>one nonzero entry</strong>, located in its top-right corner <span class="math inline">\((1, k)\)</span>: <span class="math inline">\(H_{21} = h_{k+1, k}\, e_1^{(m-k)} (e_k^{(k)})^T\)</span>.</p>
+<ol type="1">
+<li><strong>Powers <span class="math inline">\(0 \le r \le k - 1\)</span>:</strong> We show by induction on <span class="math inline">\(r\)</span> that <span class="math display">\[
+H^r e_1^{(m)} = \begin{pmatrix} H_k^r e_1^{(k)} \\ 0 \end{pmatrix},
+\]</span> with <span class="math inline">\(H_k^r e_1^{(k)}\)</span> supported only in rows <span class="math inline">\(1, \dots, r + 1\)</span>.
+<ul>
+<li><em>Base case (<span class="math inline">\(r = 0\)</span>):</em> <span class="math inline">\(H^0 e_1^{(m)} = e_1^{(m)} = \begin{pmatrix} e_1^{(k)} \\ 0 \end{pmatrix}\)</span>, supported on row <span class="math inline">\(1\)</span>.</li>
+<li><em>Inductive step (<span class="math inline">\(r \to r + 1\)</span>, for <span class="math inline">\(r \le k - 2\)</span>):</em> Let <span class="math inline">\(v := H_k^r e_1^{(k)}\)</span>. Since <span class="math inline">\(v\)</span> is supported on rows <span class="math inline">\(1, \dots, r + 1\)</span> and <span class="math inline">\(r + 1 \le k - 1 &lt; k\)</span>, its <span class="math inline">\(k\)</span>-th entry vanishes (<span class="math inline">\(v_k = 0\)</span>), so <span class="math inline">\(H_{21} v = h_{k+1, k} v_k e_1^{(m-k)} = 0\)</span>. Therefore <span class="math display">\[
+H^{r+1} e_1^{(m)}
+= \begin{pmatrix} H_k &amp; H_{12} \\ H_{21} &amp; H_{22} \end{pmatrix} \begin{pmatrix} v \\ 0 \end{pmatrix}
+= \begin{pmatrix} H_k v \\ H_{21} v \end{pmatrix}
+= \begin{pmatrix} H_k^{r+1} e_1^{(k)} \\ 0 \end{pmatrix},
+\]</span> and upper Hessenberg structure of <span class="math inline">\(H_k\)</span> keeps <span class="math inline">\(H_k v\)</span> supported on rows <span class="math inline">\(1, \dots, r + 2\)</span>.</li>
+</ul></li>
+<li><strong>Power <span class="math inline">\(r = k\)</span>:</strong> Multiplying <span class="math inline">\(H^{k-1} e_1^{(m)} = \begin{pmatrix} H_k^{k-1} e_1^{(k)} \\ 0 \end{pmatrix}\)</span> by <span class="math inline">\(H\)</span> one more time gives <span class="math display">\[
+H^k e_1^{(m)}
+= \begin{pmatrix} H_k &amp; H_{12} \\ H_{21} &amp; H_{22} \end{pmatrix} \begin{pmatrix} H_k^{k-1} e_1^{(k)} \\ 0 \end{pmatrix}
+= \begin{pmatrix} H_k^k e_1^{(k)} \\ H_{21} H_k^{k-1} e_1^{(k)} \end{pmatrix}.
+\]</span> Although the bottom block now acquires a nonzero entry at row <span class="math inline">\(k + 1\)</span> (namely <span class="math inline">\(h_{k+1, k} (H_k^{k-1} e_1^{(k)})_k = \prod_{i=1}^k h_{i+1, i}\)</span>), the top <span class="math inline">\(k\)</span> entries are <strong>still untouched by <span class="math inline">\(H_{12}\)</span> and <span class="math inline">\(H_{22}\)</span></strong>, so <span class="math inline">\([I_k,\; 0]\, H^k e_1^{(m)} = H_k^k e_1^{(k)}\)</span>.</li>
+<li><strong>Linearity:</strong> For any polynomial <span class="math inline">\(f(x) = \sum_{r=0}^k f_r x^r\)</span> of degree <span class="math inline">\(\le k\)</span>, <span class="math display">\[
+\begin{bmatrix} I_k &amp; 0 \end{bmatrix} f(H)\, e_1^{(m)}
+= \sum_{r=0}^k f_r \begin{bmatrix} I_k &amp; 0 \end{bmatrix} H^r e_1^{(m)}
+= \sum_{r=0}^k f_r\, H_k^r e_1^{(k)}
+= f(H_k)\, e_1^{(k)}. \qquad \square
+\]</span></li>
+</ol>
+<p><em>(Note why <span class="math inline">\(\deg(f) \le k\)</span> is essential: at power <span class="math inline">\(r = k + 1\)</span>, multiplying <span class="math inline">\(\begin{pmatrix} H_k^k e_1^{(k)} \\ w \end{pmatrix}\)</span> by <span class="math inline">\(H\)</span> feeds <span class="math inline">\(H_{12} w\)</span> back into the top <span class="math inline">\(k\)</span> rows, so <span class="math inline">\([I_k, 0] H^{k+1} e_1^{(m)} \ne H_k^{k+1} e_1^{(k)}\)</span> in general—e.g., for the <span class="math inline">\(3\times 3\)</span> cyclic shift <span class="math inline">\(H\)</span> and <span class="math inline">\(k = 2\)</span>, <span class="math inline">\([I_2, 0] H^3 e_1^{(3)} = e_1^{(2)} \ne 0 = H_2^3 e_1^{(2)}\)</span>.)</em></p>
+<p>Schematically, extracting the top <span class="math inline">\(k\)</span> entries of <span class="math inline">\(f(H) e_1^{(m)}\)</span> decouples completely onto the leading <span class="math inline">\(k\times k\)</span> Hessenberg block <span class="math inline">\(H_k\)</span>:</p>
+<p><span class="math display">\[
+\begin{pmatrix}
+\begin{array}{c|c}
+I_k &amp; 0
+\end{array}
+\end{pmatrix}
+\, f\!\left(
+\begin{pmatrix}
+\begin{array}{c|c}
+H_k &amp; H_{12} \\ \hline
+h_{k+1,k}\, e_1 e_k^T &amp; H_{22}
+\end{array}
+\end{pmatrix}
+\right)
+\begin{pmatrix} 1 \\ 0 \\ \vdots \\ 0 \end{pmatrix}
+\;=\;
+I_k\, f(H_k) \begin{pmatrix} 1 \\ 0 \\ \vdots \\ 0 \end{pmatrix}.
+\]</span></p>
+<p><strong>Completing the proof of the theorem.</strong> Combining Steps 1–3 gives the chain of equivalences for any monic polynomial <span class="math inline">\(f\)</span> of degree <span class="math inline">\(k\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\|f(A) q_1\|_2 \text{ is minimal}
+&amp;\iff Q_k^T f(A) q_1 = 0 \\
+&amp;\iff f(H_k)\, e_1^{(k)} = 0 \\
+&amp;\iff \text{the first column of } f(H_k) \text{ is } 0.
+\end{aligned}
+\]</span></p>
+<p>Now take <span class="math inline">\(f = p_k\)</span>, the characteristic polynomial of <span class="math inline">\(H_k\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(p_k\)</span> is monic of degree <span class="math inline">\(k\)</span>.</li>
+<li>By the <strong>Cayley–Hamilton theorem</strong> (Section 18.3) applied to <span class="math inline">\(H_k\)</span>, <span class="math inline">\(p_k(H_k) = 0\)</span>, and in particular its first column vanishes: <span class="math inline">\(p_k(H_k) e_1^{(k)} = 0\)</span>.</li>
+<li>Therefore <span class="math inline">\(p_k\)</span> minimizes <span class="math inline">\(\|f(A) q_1\|_2^2\)</span> (and equivalently <span class="math inline">\(\|f(A) q_1\|_2\)</span>) over all monic polynomials of degree <span class="math inline">\(k\)</span>.</li>
+<li><strong>Uniqueness:</strong> Because <span class="math inline">\(K_k\)</span> has full column rank <span class="math inline">\(k\)</span>, <span class="math inline">\(R_k\)</span> is invertible and <span class="math inline">\(y^* = -Q_k^T A^k q_1\)</span> is the unique minimizer of the strictly convex quadratic <span class="math inline">\(\|A^k q_1 + Q_k y\|_2^2\)</span>. Hence the corresponding monic polynomial <span class="math inline">\(p_k\)</span> is the <strong>unique</strong> minimizer. <span class="math inline">\(\square\)</span></li>
+</ol>
+<div class="math-theorem note" data-callout="note">
+<div class="theorem-header">
+<p><span class="theorem-badge">Note</span><span class="theorem-title">Rank-Deficient Case (Happy Breakdown) and Exact Residual Norm</span></p>
+</div>
+<div class="theorem-content">
+<ol type="1">
+<li><strong>What if <span class="math inline">\(K_k\)</span> is rank-deficient (<span class="math inline">\(\operatorname{rank}(K_k) = l &lt; k\)</span>)?</strong> Then happy breakdown occurs at step <span class="math inline">\(l\)</span> (<span class="math inline">\(h_{l+1, l} = 0\)</span>), so <span class="math inline">\(A Q_l = Q_l H_l\)</span> holds exactly. For any orthogonal Hessenberg completion <span class="math inline">\(Q\)</span> of <span class="math inline">\(Q_l\)</span>, <span class="math inline">\(H_k\)</span> is block upper triangular with <span class="math inline">\(H_l\)</span> in its top-left <span class="math inline">\(l\times l\)</span> block, so <span class="math inline">\(p_k(x) = q(x)\, p_l(x)\)</span> for some monic polynomial <span class="math inline">\(q\)</span> of degree <span class="math inline">\(k - l\)</span>. Since <span class="math inline">\(p_l(A) q_1 = Q_l p_l(H_l) e_1^{(l)} = 0\)</span>, we get <span class="math inline">\(p_k(A) q_1 = q(A) p_l(A) q_1 = 0\)</span>. Thus <span class="math inline">\(p_k\)</span> <strong>still attains the global minimum <span class="math inline">\(0\)</span></strong>, though it is no longer unique (any monic degree-<span class="math inline">\(k\)</span> multiple of <span class="math inline">\(p_l\)</span> also annihilates <span class="math inline">\(q_1\)</span>).</li>
+<li><strong>Exact minimum residual norm (<span class="math inline">\(k &lt; m\)</span>):</strong> From the proof of the Hessenberg Truncation Lemma, for any monic <span class="math inline">\(p_k\)</span> with <span class="math inline">\(p_k(H_k) e_1^{(k)} = 0\)</span>, the full vector <span class="math inline">\(p_k(H) e_1^{(m)}\)</span> has zeros in entries <span class="math inline">\(1, \dots, k\)</span> and entry <span class="math inline">\(\prod_{i=1}^k h_{i+1, i}\)</span> in position <span class="math inline">\(k + 1\)</span> (and zeros below). Multiplying by <span class="math inline">\(Q\)</span> yields (using <span class="math inline">\(h_{i+1, i} \ge 0\)</span> in Arnoldi) <span class="math display">\[
+p_k(A) q_1 = \left(\prod_{i=1}^k h_{i+1, i}\right) q_{k+1},
+\qquad
+\|p_k(A) q_1\|_2 = \prod_{i=1}^k h_{i+1, i}
+\]</span> (while for <span class="math inline">\(k = m\)</span>, <span class="math inline">\(H_m = H\)</span> and <span class="math inline">\(p_m(A) q_1 = 0\)</span>).</li>
+</ol>
+</div>
+</div>
+<h2 data-original-heading="Corrections and Clarifications to the Source" id="corrections-and-clarifications-to-the-source">18.6 Corrections and Clarifications to the Source</h2>
+<ul>
+<li><strong>Page 1:</strong> The recap includes a pasted copy of the <code>Arnoldi(A, q, k_max)</code> pseudocode box from Lecture 17, p.&nbsp;8, which carries over the same missing assignment <code>Q[:, k] / H[k, k-1]</code> (should be <code>Q[:, k] = v / H[k, k-1]</code>) and omitted happy-breakdown check; Section 18.1 points back to the corrected version in Lecture 17, Section 17.4.3.</li>
+<li><strong>Page 3:</strong>
+<ol type="1">
+<li>The source writes <span class="math inline">\(Q^T K\)</span> (with full <span class="math inline">\(m\times m\)</span> orthogonal <span class="math inline">\(Q\)</span> and <span class="math inline">\(m\times k\)</span> matrix <span class="math inline">\(K = K_k\)</span>) and then labels the <span class="math inline">\(j\)</span>-th column of the <span class="math inline">\(k\times k\)</span> factor <span class="math inline">\(R_k\)</span> as <span class="math inline">\(R_{:, j} = H^{j-1} e_1\)</span>. Strictly, <span class="math inline">\((Q^T K_k)_{:, j} = H^{j-1} e_1 \in \mathbb{R}^m\)</span> has zeros in rows <span class="math inline">\(j+1, \dots, m\)</span>, so truncating to the top <span class="math inline">\(k\)</span> rows gives the <span class="math inline">\(k\times k\)</span> upper-triangular factor <span class="math inline">\((R_k)_{:, j} = (H^{j-1} e_1)_{1:k} = H_k^{j-1} e_1^{(k)}\)</span>.</li>
+<li>The derivation <span class="math inline">\(Q^T q_1 = e_1\)</span> requires the unit normalization <span class="math inline">\(\|q_1\|_2 = 1\)</span>, and exact uniqueness of <span class="math inline">\(Q_k\)</span> as the Gram–Schmidt factor of <span class="math inline">\(K_k\)</span> follows from <span class="math inline">\((R_k)_{jj} = \prod_{i=1}^{j-1} h_{i+1, i} &gt; 0\)</span> when no breakdown occurs before step <span class="math inline">\(k\)</span>. Both the inductive proof that <span class="math inline">\(H^{j-1} e_1\)</span> is upper-triangularly supported and the diagonal formula are expanded in Section 18.2.2.</li>
+<li>Minor handwritten typo: <code>j-t column</code> stands for “<span class="math inline">\(j\)</span>-th column”.</li>
+</ol></li>
+<li><strong>Page 4:</strong>
+<ol type="1">
+<li>In the matrix polynomial definition <span class="math inline">\(f(A) = f_0 + f_1 A + \dots + f_k A^k\)</span>, the identity matrix <span class="math inline">\(I\)</span> is omitted on the constant term; corrected to <span class="math inline">\(f_0 I + f_1 A + \dots + f_k A^k\)</span> (consistent with Page 9).</li>
+<li>Three different letters are used for the matrix dimension on the same page: <span class="math inline">\(A \in \mathbb{K}^{m\times m}\)</span> at the top, <span class="math inline">\(\prod_{i=1}^n (z - \lambda_i(A))\)</span> in the middle, and <span class="math inline">\(\forall\, 1 \le i \le N\)</span> at the bottom; standardized consistently to <span class="math inline">\(m\)</span>.</li>
+<li>Florian Schaefer’s cursive handwritten <span class="math inline">\(\lambda\)</span> resembles <span class="math inline">\(\delta\)</span> here (and on Pages 6–8); all eigenvalue symbols are <span class="math inline">\(\lambda_i\)</span>.</li>
+<li>Both the Cayley–Hamilton theorem (<span class="math inline">\(p_A(A) = 0\)</span>, via Schur triangularization) and the converse implication (<span class="math inline">\(f(A) = 0 \implies f(\lambda_i(A)) = 0\)</span>, via eigenvectors) are proved in full in Section 18.3.</li>
+</ol></li>
+<li><strong>Page 5:</strong>
+<ol type="1">
+<li>Both optimization statements (<code>argmin_{p of ord ≤ k} ||p_k(A)||_2</code> and <code>argmin_{p of ord ≤ k} ||p_k(A) q_1||</code>) omit the <strong>monic constraint</strong> (leading coefficient <span class="math inline">\(1\)</span>, degree <span class="math inline">\(k\)</span>; without it, <span class="math inline">\(p \equiv 0\)</span> is the trivial minimizer) and write the fixed polynomial <span class="math inline">\(p_k\)</span> instead of the optimization variable <span class="math inline">\(p\)</span> inside the norm. Corrected to <span class="math inline">\(\arg\min_{\deg(p) = k,\, p \text{ monic}} \|p(A) q_1\|_2\)</span>.</li>
+</ol></li>
+<li><strong>Page 6:</strong>
+<ol type="1">
+<li>Line 1 writes “Let <span class="math inline">\(\mu_1, \dots, \mu_k\)</span> be eigvals of <span class="math inline">\(H\)</span>”; corrected to <span class="math inline">\(H_k\)</span> (the <span class="math inline">\(k\times k\)</span> Hessenberg projection).</li>
+<li>The similarity expansion writes <code>X p_k(A) X^{-1} q_1</code> and <code>D = \prod_{i=1}^k (A - \mu_i I)</code> with <span class="math inline">\(A\)</span> in place of <span class="math inline">\(\Lambda\)</span> (caused by crossbars on <span class="math inline">\(\Lambda\)</span>); corrected to <span class="math inline">\(X p_k(\Lambda) X^{-1} q_1\)</span> and <span class="math inline">\(D = \prod_{i=1}^k (\Lambda - \mu_i I)\)</span>.</li>
+<li>In the bottom-right diagonal entry of <span class="math inline">\(D\)</span>, the minus sign is omitted (<code>\prod_{i=1}^k (\lambda_m \mu_i)</code>); corrected to <span class="math inline">\(\prod_{i=1}^k (\lambda_m - \mu_i)\)</span>.</li>
+</ol></li>
+<li><strong>Page 7:</strong>
+<ol type="1">
+<li>The informal proportionality <span class="math inline">\(\|X D X^{-1} q_1\|_2^2 \overset{\kappa(X)^2}{\propto} \sum_{i=1}^m |D_{ii}|^2 |(X^{-1} q_1)_i|^2\)</span> is made precise via <span class="math inline">\(\sigma_{\min}(X)^2\)</span> and <span class="math inline">\(\sigma_{\max}(X)^2\)</span> (whose ratio is <span class="math inline">\(\kappa_2(X)^2\)</span>), together with the scale-invariant version using normalized coordinates <span class="math inline">\(\tilde c_i = (X^{-1} q_1)_i / \|X^{-1} q_1\|_2\)</span>.</li>
+<li>In the outlier example (<span class="math inline">\(\lambda_1 = 1\)</span>, <span class="math inline">\(|\lambda_{&gt;1}| &lt; 1/8\)</span>) with trial choice <span class="math inline">\(\mu_1 = 1, |\mu_{&gt;1}| &lt; 1/8\)</span>, the source writes <span class="math inline">\(|D_{ii}| \le 4^{-(k-1)}\)</span>, dropping the factor <span class="math inline">\(|\lambda_i - 1| &lt; 1 + 1/8 = 9/8\)</span> (which can exceed <span class="math inline">\(1\)</span> when <span class="math inline">\(\operatorname{Re}(\lambda_i) &lt; 0\)</span>). The exact bound for arbitrary <span class="math inline">\(|\mu_{&gt;1}| &lt; 1/8\)</span> is <span class="math inline">\(|D_{ii}| &lt; \frac{9}{8} \cdot 4^{-(k-1)} \in O(4^{-k})\)</span>, while the specific trial choice <span class="math inline">\(\mu_2 = \dots = \mu_k = 0\)</span> achieves <span class="math inline">\(|D_{ii}| &lt; \frac{9}{8}\cdot 8^{-(k-1)} &lt; 4^{-(k-1)}\)</span> for all <span class="math inline">\(k \ge 2\)</span>.</li>
+<li>The source transitions from minimizing <span class="math inline">\(\|X D X^{-1} q_1\|_2\)</span> to minimizing <span class="math inline">\(\|X D X^{-1}\|_2\)</span> for simplicity; Section 18.4.3 shows that the same <span class="math inline">\(O(3^{-k})\)</span> rate carries directly to Arnoldi’s true objective <span class="math inline">\(\|X D X^{-1} q_1\|_2\)</span> whenever <span class="math inline">\((X^{-1} q_1)_1 \ne 0\)</span>.</li>
+</ol></li>
+<li><strong>Page 8:</strong>
+<ol type="1">
+<li>The upper bound switches from <span class="math inline">\(4^{-(k-1)}\)</span> (Page 7) to <span class="math inline">\(4^{-k}\)</span> (equivalent up to the constant factor <span class="math inline">\(4\)</span>, both <span class="math inline">\(O(4^{-k})\)</span>). The justification <span class="math inline">\(|D_{11}| \le \|X D X^{-1}\|_2\)</span> (since <span class="math inline">\(D_{11}\)</span> is an eigenvalue of <span class="math inline">\(X D X^{-1}\)</span>) is made explicit.</li>
+<li>In the lower-bound product <span class="math inline">\(\prod_{i=2}^k |1 - \mu_j|\)</span>, the index <span class="math inline">\(i\)</span> does not match the subscript <span class="math inline">\(j\)</span> on <span class="math inline">\(\mu_j\)</span>; corrected to <span class="math inline">\(\prod_{j=2}^k |1 - \mu_j|\)</span>. Note also that <span class="math inline">\(|\mu_j| &lt; 1/8\)</span> actually yields <span class="math inline">\(|1 - \mu_j| &gt; 7/8 &gt; 3/4\)</span>, validating the conservative <span class="math inline">\(3/4\)</span> factor used in the <span class="math inline">\(O(3^{-k})\)</span> derivation.</li>
+</ol></li>
+<li><strong>Page 9:</strong>
+<ol type="1">
+<li>Underneath <span class="math inline">\(\arg\min\)</span>, the monic condition is written with a superscript (<code>f^k = 1</code>) instead of a subscript (<code>f_k = 1</code>); corrected to <span class="math inline">\(f_k = 1\)</span>.</li>
+<li>The one-to-one correspondence <span class="math inline">\(f \leftrightarrow y = R_k (f_0, \dots, f_{k-1})^T\)</span> requires <span class="math inline">\(R_k\)</span> to be invertible, i.e., <span class="math inline">\(K_k\)</span> must have full column rank <span class="math inline">\(k\)</span>; this hypothesis (stated at the end of Page 11 for uniqueness) is noted upfront in Step 1, and the rank-deficient case is handled separately at the end of Section 18.5.3.</li>
+</ol></li>
+<li><strong>Page 10:</strong>
+<ol type="1">
+<li>Line 1 writes <code>y = min_{y \in \mathbb{R}^k} ||A^k q_1 + Q_k y||_2</code>; corrected to <span class="math inline">\(\arg\min\)</span> (and denoted <span class="math inline">\(y^*\)</span> to distinguish the minimizer from the optimization variable).</li>
+</ol></li>
+<li><strong>Page 11:</strong>
+<ol type="1">
+<li>In <span class="math inline">\([I_k, 0] f(H) e_1 = I_k f(H_k) e_1\)</span>, the left <span class="math inline">\(e_1\)</span> lies in <span class="math inline">\(\mathbb{R}^m\)</span> while the right <span class="math inline">\(e_1\)</span> lies in <span class="math inline">\(\mathbb{R}^k\)</span> (clarified as <span class="math inline">\(e_1^{(m)}\)</span> and <span class="math inline">\(e_1^{(k)}\)</span>).</li>
+<li>Importantly, this truncation identity relies not only on <span class="math inline">\(H\)</span> being upper Hessenberg, but also crucially on <strong><span class="math inline">\(\deg(f) \le k\)</span></strong> (for <span class="math inline">\(\deg(f) &gt; k\)</span>, the <span class="math inline">\((1, 2)\)</span> block <span class="math inline">\(H_{12}\)</span> feeds back into the top <span class="math inline">\(k\)</span> entries). The complete inductive proof—and the resulting exact optimal residual identity <span class="math inline">\(\|p_k(A) q_1\|_2 = \prod_{i=1}^k h_{i+1, i}\)</span>—is given in Section 18.5.3.</li>
+</ol></li>
+</ul></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span>← Previous page</span><span>17. Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span>Next page →</span><span>19. Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">18. Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#recap-golubkahan-matvecs-arnoldi-and-krylov-subspaces" class="is-active" aria-current="location">18.1 Recap: Golub–Kahan, Matvecs, Arnoldi, and Krylov Subspaces</a></li><li style="--depth:0"><a href="#krylov-subspaces-and-arnoldi-as-qr-factorization">18.2 Krylov Subspaces and Arnoldi as QR Factorization</a></li><li style="--depth:1"><a href="#krylov-subspaces-and-the-krylov-matrix">18.2.1 Krylov Subspaces and the Krylov Matrix</a></li><li style="--depth:1"><a href="#proof-that-arnoldi-computes-the-reduced-qr-factorization-of-k_k">18.2.2 Proof that Arnoldi Computes the Reduced QR Factorization of K_k</a></li><li style="--depth:0"><a href="#matrix-polynomials-and-the-cayleyhamilton-theorem">18.3 Matrix Polynomials and the Cayley–Hamilton Theorem</a></li><li style="--depth:0"><a href="#polynomial-motivation-for-arnoldi-and-convergence-analysis">18.4 Polynomial Motivation for Arnoldi and Convergence Analysis</a></li><li style="--depth:1"><a href="#low-degree-approximate-annihilation-and-the-arnoldi-optimality-principle">18.4.1 Low-Degree Approximate Annihilation and the Arnoldi Optimality Principle</a></li><li style="--depth:1"><a href="#diagonalization-view-why-p_ka-q_1_2-matters">18.4.2 Diagonalization View: Why \|p_k(A) q_1\|_2 Matters</a></li><li style="--depth:1"><a href="#worked-example-exponential-convergence-to-an-isolated-outlier">18.4.3 Worked Example: Exponential Convergence to an Isolated Outlier</a></li><li style="--depth:0"><a href="#proof-of-the-arnoldi-polynomial-optimality-theorem">18.5 Proof of the Arnoldi Polynomial Optimality Theorem</a></li><li style="--depth:1"><a href="#step-1-reformulation-as-a-linear-least-squares-problem">18.5.1 Step 1: Reformulation as a Linear Least-Squares Problem</a></li><li style="--depth:1"><a href="#step-2-normal-equations-and-reduction-to-h">18.5.2 Step 2: Normal Equations and Reduction to H</a></li><li style="--depth:1"><a href="#step-3-upper-hessenberg-truncation-lemma-and-cayleyhamilton">18.5.3 Step 3: Upper Hessenberg Truncation Lemma and Cayley–Hamilton</a></li><li style="--depth:0"><a href="#corrections-and-clarifications-to-the-source">18.6 Corrections and Clarifications to the Source</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

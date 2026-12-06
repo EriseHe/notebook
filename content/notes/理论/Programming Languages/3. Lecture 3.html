@@ -29,9 +29,9 @@
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">"hello"</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">; (+ 3 "hello")</span></span></code></pre></div>
-<p>The first two expressions produce numbers (3 and 7); the third produces a string. The commented expression attempts to add a number and a string. Remove its semicolon and run the cell again: the type checker rejects the module before evaluating the expressions. Reset restores the original example. In ordinary Racket, the analogous mismatch is detected when the operation executes.</p>
+<p>The first two expressions produce numbers (<span class="math inline">\(3\)</span> and <span class="math inline">\(7\)</span>); the third produces a string. The commented expression attempts to add a number and a string. Remove its semicolon and run the cell again: the type checker rejects the module before evaluating the expressions. Reset restores the original example. In ordinary Racket, the analogous mismatch is detected when the operation executes.</p>
 <h3 data-original-heading="Type inference and annotations" id="type-inference-and-annotations">3.1.2 Type inference and annotations</h3>
-<p>The instructor next defines the same function three ways. Each adds 3 to its argument, but they differ in how much type information we explicitly provide.</p>
+<p>The instructor next defines the same function three ways. Each adds <span class="math inline">\(3\)</span> to its argument, but they differ in how much type information we explicitly provide.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> </span><span class="op">(</span>add3 x<span class="op">)</span></span>
@@ -71,7 +71,7 @@
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>myadd <span class="dv">3</span> <span class="dv">4</span><span class="op">)</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>myadd-v2 <span class="dv">3</span> <span class="dv">4</span><span class="op">)</span></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="op">((</span>myadd-v3 <span class="dv">3</span><span class="op">)</span> <span class="dv">4</span><span class="op">)</span></span></code></pre></div>
-<p>The final three calls are added study examples; they each return 7. <code>myadd</code> and <code>myadd-v2</code> have type <code>(number number -&gt; number)</code>. <code>myadd-v3</code> instead has type <code>(number -&gt; (number -&gt; number))</code>: the first call returns a function, which is then called with the second argument. This is why the last expression needs two applications.</p>
+<p>The final three calls are added study examples; they each return <span class="math inline">\(7\)</span>. <code>myadd</code> and <code>myadd-v2</code> have type <code>(number number -&gt; number)</code>. <code>myadd-v3</code> instead has type <code>(number -&gt; (number -&gt; number))</code>: the first call returns a function, which is then called with the second argument. This is why the last expression needs two applications.</p>
 <h3 data-original-heading="Lists: constructing a sequence" id="lists-constructing-a-sequence">3.1.4 Lists: constructing a sequence</h3>
 <div class="sourceCode" id="cb5"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -80,7 +80,7 @@
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">cons</span> <span class="dv">3</span> <span class="op">(</span><span class="kw">cons</span> <span class="dv">4</span> empty<span class="op">))</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">; (cons 3 4)</span></span></code></pre></div>
-<p>A list of numbers has type <code>(listof number)</code>. <code>cons</code> takes an element and a list of the same element type. The expression <code>(cons 3 (cons 4 empty))</code> constructs the list containing 3 and 4. The commented <code>(cons 3 4)</code> is not legal in PLAI-Typed: its second argument is a number, not a list.</p>
+<p>A list of numbers has type <code>(listof number)</code>. <code>cons</code> takes an element and a list of the same element type. The expression <code>(cons 3 (cons 4 empty))</code> constructs the list containing <span class="math inline">\(3\)</span> and <span class="math inline">\(4\)</span>. The commented <code>(cons 3 4)</code> is not legal in PLAI-Typed: its second argument is a number, not a list.</p>
 <h3 data-original-heading="Pairs: two fields rather than a list" id="pairs-two-fields-rather-than-a-list">3.1.5 Pairs: two fields rather than a list</h3>
 <div class="sourceCode" id="cb6"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -107,7 +107,7 @@
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>snd</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">map</span></span></code></pre></div>
-<p>The first four expressions return 1, 2, 3, and the list containing 2, 3, 4, respectively. The remaining expressions refer to functions without calling them. These functions are polymorphic: they can operate at more than one element type.</p>
+<p>The first four expressions return <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span>, <span class="math inline">\(3\)</span>, and the list containing <span class="math inline">\(2\)</span>, <span class="math inline">\(3\)</span>, <span class="math inline">\(4\)</span>, respectively. The remaining expressions refer to functions without calling them. These functions are polymorphic: they can operate at more than one element type.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -166,7 +166,7 @@
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>node <span class="dv">8</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>node <span class="dv">3</span> <span class="op">(</span>emp<span class="op">)</span> <span class="op">(</span>emp<span class="op">))</span></span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>      <span class="op">(</span>node <span class="dv">9</span> <span class="op">(</span>emp<span class="op">)</span> <span class="op">(</span>emp<span class="op">)))</span></span></code></pre></div>
-<p><code>Tree</code> differs from <code>Shape</code>: a <code>node</code> has two fields of its own type, <code>Tree</code>. The constructor <code>emp</code> takes no arguments and represents an empty tree. The example (added for study) constructs a root labeled 8 with children labeled 3 and 9. This recursive definition will be essential for representing program expressions.</p>
+<p><code>Tree</code> differs from <code>Shape</code>: a <code>node</code> has two fields of its own type, <code>Tree</code>. The constructor <code>emp</code> takes no arguments and represents an empty tree. The example (added for study) constructs a root labeled <span class="math inline">\(8\)</span> with children labeled <span class="math inline">\(3\)</span> and <span class="math inline">\(9\)</span>. This recursive definition will be essential for representing program expressions.</p>
 <h3 data-original-heading="Computing with a datatype: type-case" id="computing-with-a-datatype-type-case">3.1.9 Computing with a datatype: type-case</h3>
 <p>Now that we can construct a Shape, we can define a function on it. The instructor’s first area implementation uses <code>type-case</code> to handle each variant. The Shape definition is repeated here solely so the browser cell can run independently.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
@@ -182,7 +182,7 @@
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>area <span class="op">(</span>circle <span class="dv">2</span><span class="op">))</span></span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>area <span class="op">(</span>rectangle <span class="dv">3</span> <span class="dv">4</span><span class="op">))</span></span></code></pre></div>
-<p><code>type-case</code> inspects the variant of <code>s</code> and binds the fields to the names in the matching branch. In the circle branch <code>r</code> is the radius; in the rectangle branch <code>w</code> and <code>h</code> are the width and height. The two added calls return approximately 12.56636 and exactly 12.</p>
+<p><code>type-case</code> inspects the variant of <code>s</code> and binds the fields to the names in the matching branch. In the circle branch <code>r</code> is the radius; in the rectangle branch <code>w</code> and <code>h</code> are the width and height. The two added calls return approximately <span class="math inline">\(12.56636\)</span> and exactly <span class="math inline">\(12\)</span>.</p>
 <h3 data-original-heading="An alternative: predicates and accessors" id="an-alternative-predicates-and-accessors">3.1.10 An alternative: predicates and accessors</h3>
 <div class="sourceCode" id="cb11"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -238,7 +238,7 @@
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>          <span class="op">(+</span> n <span class="op">(+</span> <span class="op">(</span>tree-sum lt<span class="op">)</span> <span class="op">(</span>tree-sum rt<span class="op">)))]))</span></span>
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>tree-sum <span class="op">(</span>node <span class="dv">8</span> <span class="op">(</span>node <span class="dv">3</span> <span class="op">(</span>emp<span class="op">)</span> <span class="op">(</span>emp<span class="op">))</span> <span class="op">(</span>node <span class="dv">9</span> <span class="op">(</span>emp<span class="op">)</span> <span class="op">(</span>emp<span class="op">))))</span></span></code></pre></div>
-<p>The empty tree contributes 0; a node contributes its own number plus the sums of both subtrees. The example returns 20. Evaluating an AST will follow the same recursive pattern.</p>
+<p>The empty tree contributes <span class="math inline">\(0\)</span>; a node contributes its own number plus the sums of both subtrees. The example returns <span class="math inline">\(20\)</span>. Evaluating an AST will follow the same recursive pattern.</p>
 <h2 data-original-heading="3.2 S-expressions: representing program input" id="s-expressions-representing-program-input">3.2 S-expressions: representing program input</h2>
 <h3 data-original-heading="Quotation: expressions as data" id="quotation-expressions-as-data">3.2.1 Quotation: expressions as data</h3>
 <div class="sourceCode" id="cb15"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
@@ -246,7 +246,7 @@
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>'x</span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>'<span class="op">(+</span> <span class="dv">2</span> <span class="dv">3</span><span class="op">)</span></span></code></pre></div>
-<p>In ordinary evaluation, <code>(+ 2 3)</code> produces 5. Quotation instead gives us data describing an expression. In PLAI-Typed, <code>'x</code> is a symbol and <code>'(+ 2 3)</code> is an S-expression. This distinction lets our own interpreter decide what the expression means.</p>
+<p>In ordinary evaluation, <code>(+ 2 3)</code> produces <span class="math inline">\(5\)</span>. Quotation instead gives us data describing an expression. In PLAI-Typed, <code>'x</code> is a symbol and <code>'(+ 2 3)</code> is an S-expression. This distinction lets our own interpreter decide what the expression means.</p>
 <h3 data-original-heading="Extracting the components" id="extracting-the-components">3.2.2 Extracting the components</h3>
 <div class="sourceCode" id="cb16"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang plai-typed</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -257,7 +257,7 @@
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>s-exp-&gt;symbol <span class="op">(</span>first <span class="op">(</span>s-exp-&gt;list '<span class="op">(+</span> <span class="dv">2</span> <span class="dv">3</span><span class="op">))))</span></span>
 <span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>s-exp-&gt;number <span class="op">(</span>second <span class="op">(</span>s-exp-&gt;list '<span class="op">(+</span> <span class="dv">2</span> <span class="dv">3</span><span class="op">))))</span></span></code></pre></div>
-<p>The first expression converts an S-expression representing a list into a list of S-expressions. The next two select its first and second elements. Those elements still have type <code>s-expression</code>, not <code>symbol</code> or <code>number</code>. The final two expressions convert them to the symbol <code>+</code> and number 2.</p>
+<p>The first expression converts an S-expression representing a list into a list of S-expressions. The next two select its first and second elements. Those elements still have type <code>s-expression</code>, not <code>symbol</code> or <code>number</code>. The final two expressions convert them to the symbol <code>+</code> and number <span class="math inline">\(2\)</span>.</p>
 <p>An invalid conversion is an error. Predicates such as <code>s-exp-number?</code> and <code>s-exp-list?</code> check the shape before conversion. Chapter 2 of the textbook develops this distinction between generic program data and a representation specialized to a language. We now have the tools to write a parser.</p>
 <h2 data-original-heading="3.3 Our first object language" id="our-first-object-language">3.3 Our first object language</h2>
 <p>We now implement a language that contains only numeric constants, binary addition, and binary multiplication. The implementation language is PLAI-Typed, while the object language is this small arithmetic language.</p>
@@ -312,8 +312,8 @@
 <p>The parser has type <code>(s-expression -&gt; ArithE)</code>. Its responsibility is to convert generic input data into the typed syntax tree. It does not evaluate the arithmetic.</p>
 <p>Read the code from top to bottom:</p>
 <ol type="1">
-<li>If s is a numeric S-expression, extract its number and construct a <code>numC</code>.</li>
-<li>If s is a list S-expression, convert it into a list of S-expressions and bind this list to l.</li>
+<li>If <span class="math inline">\(s\)</span> is a numeric S-expression, extract its number and construct a <code>numC</code>.</li>
+<li>If <span class="math inline">\(s\)</span> is a list S-expression, convert it into a list of S-expressions and bind this list to <span class="math inline">\(l\)</span>.</li>
 <li>Convert the first element to a symbol, and use <code>case</code> to determine the operator.</li>
 <li>Recursively parse the second and third elements and use the appropriate AST constructor.</li>
 </ol>
@@ -345,7 +345,7 @@
  &amp;= \operatorname{eval}(e_1)\operatorname{eval}(e_2)
 \end{aligned}
 \]</span></p>
-<p>The recursive calls are essential: e1 and e2 are ArithE values, not numbers. Applying the host language’s addition directly to these trees would be a type error.</p>
+<p>The recursive calls are essential: <span class="math inline">\(e_1\)</span> and <span class="math inline">\(e_2\)</span> are ArithE values, not numbers. Applying the host language’s addition directly to these trees would be a type error.</p>
 <p>For the example from above:</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -412,7 +412,7 @@ e_1-e_2=e_1+(-1)e_2
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(*</span> x x<span class="op">))</span> <span class="co">; 25</span></span></code></pre></div>
 <p>The object-language interpreter we wrote cannot yet parse or execute this expression. It has no AST node for a name or let, and eval has no rule for them. We need to decide how a bound name is represented and what its scope is. This motivates the next lecture’s substitution-based interpreter.</p>
 <h2 data-original-heading="3.8 Review and practice" id="review-and-practice">3.8 Review and practice</h2>
-<p><strong>1.</strong> Draw the AST of <code>(* (+ 2 3) 4)</code>. Answer: <code>(timesC (plusC (numC 2) (numC 3)) (numC 4))</code>. Its evaluation is 20.</p>
+<p><strong>1.</strong> Draw the AST of <code>(* (+ 2 3) 4)</code>. Answer: <code>(timesC (plusC (numC 2) (numC 3)) (numC 4))</code>. Its evaluation is <span class="math inline">\(20\)</span>.</p>
 <p><strong>2.</strong> Explain why <code>(eval '(+ 2 3))</code> is not the correct way to run the object program. The argument is generic S-expression data, while eval expects ArithE. Use <code>(eval (parse '(+ 2 3)))</code>.</p>
 <p><strong>3.</strong> What is wrong with replacing <code>(+ (eval e1) (eval e2))</code> by <code>(+ e1 e2)</code>? The children are syntax trees rather than numerical values.</p>
 <p><strong>4.</strong> Why is Shape a useful example before ArithE? Both are variant datatypes, and type-case separates their constructors. ArithE additionally has recursive child fields, just as Tree does.</p>

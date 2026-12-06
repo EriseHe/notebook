@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>16. Shift Strategies, Symmetric QR, and SVD — E.H. Notebook</title>
+<meta name="description" content="Numerical Methods I — Florian Schaefer. Source: Lecture 16.pdf, pp. 1–10.16.1 Recap: Practical Shifted QR IterationLecture 15 combined Hessenberg reduction, bulge chasing">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="false"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="false"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6" hidden><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a></nav><h1 id="reader-title">16. Shift Strategies, Symmetric QR, and SVD</h1></header><div id="article-body" class="prose"><p><em>Numerical Methods I — Florian Schaefer. Source: <a href="https://brightspace.nyu.edu/content/enforced/609409-FA26_MATH-GA_2010_1_001_crse/Lecture%2016.pdf">Lecture 16.pdf</a>, pp.&nbsp;1–10.</em></p>
+<h2 data-original-heading="16.1 Recap: Practical Shifted QR Iteration" id="recap-practical-shifted-qr-iteration">16.1 Recap: Practical Shifted QR Iteration</h2>
+<!-- Source: Lecture 16.pdf, p. 1. -->
+<p>Lecture 15 combined Hessenberg reduction, bulge chasing, the implicit <span class="math inline">\(Q\)</span> theorem, and shifted QR steps into a practical eigenvalue algorithm:</p>
+<ol type="1">
+<li><strong>Implicit <span class="math inline">\(Q\)</span> theorem:</strong> If <span class="math inline">\(Q^T A Q = H\)</span> is unreduced upper Hessenberg, then <span class="math inline">\(Q\)</span> is uniquely determined (up to column signs, or phases in the complex case) by its first column <span class="math inline">\(q_1\)</span> and <span class="math inline">\(A\)</span>: schematically, <span class="math inline">\(Q = Q(q_1, A)\)</span>.</li>
+<li><strong>Shifted QR iteration:</strong> Starting from <span class="math inline">\(T_0 = H = Q^T A Q\)</span>, at step <span class="math inline">\(k\)</span> pick a shift <span class="math inline">\(\mu_k\)</span> and perform <span class="math display">\[
+T_{k-1} - \mu_k I = U_k R_k,
+\qquad
+T_k = R_k U_k + \mu_k I.
+\]</span> Whenever a subdiagonal entry becomes negligible, deflate the matrix into smaller diagonal blocks: <span class="math display">\[
+T_k \approx
+\begin{bmatrix}
+(T_k)_{11} &amp; (T_k)_{12} \\
+0 &amp; (T_k)_{22}
+\end{bmatrix},
+\]</span> and recurse independently on <span class="math inline">\((T_k)_{11}\)</span> and <span class="math inline">\((T_k)_{22}\)</span>.</li>
+<li><strong>Connection to shifted power and inverse iteration:</strong> Accumulating <span class="math inline">\(\widehat Q_k = U_1 \cdots U_k\)</span> and <span class="math inline">\(\widehat R_k = R_k \cdots R_1\)</span> gives the nested shifted-product factorization <span class="math display">\[
+\widehat Q_k \widehat R_k
+= (U_1 \cdots U_k)(R_k \cdots R_1)
+= (H - \mu_k I)\cdots(H - \mu_1 I),
+\]</span> and, when all shifted factors are invertible, its inverse-adjoint counterpart <span class="math display">\[
+\widehat Q_k \widehat R_k^{-*}
+= (H - \mu_k I)^{-*}\cdots(H - \mu_1 I)^{-*}.
+\]</span> Hence shifted QR iteration runs shifted orthogonal (power) iteration on the leading columns of <span class="math inline">\(\widehat Q_k\)</span> and shifted inverse iteration on the trailing columns simultaneously.</li>
+</ol>
+<p>The key remaining question is <strong>how to choose the shift <span class="math inline">\(\mu_k\)</span></strong> reliably and cheaply, both for symmetric and general real nonsymmetric matrices.</p>
+<h2 data-original-heading="16.2 Selecting Shifts and the Symmetry Counterexample" id="selecting-shifts-and-the-symmetry-counterexample">16.2 Selecting Shifts and the Symmetry Counterexample</h2>
+<!-- Source: Lecture 16.pdf, p. 2. -->
+<p>The simplest shift is the <strong>Rayleigh quotient shift</strong>, which takes the bottom-right diagonal entry of the current iterate:</p>
+<p><span class="math display">\[
+\mu_k = (T_k)_{mm} \qquad (\text{used at step } k+1\text{, or } \mu_k = (T_{k-1})_{mm}).
+\]</span></p>
+<p>The intuition is that the diagonal of <span class="math inline">\(T_k\)</span> approaches the eigenvalues (ordered by magnitude), so <span class="math inline">\((T_{k-1})_{mm}\)</span> becomes an increasingly accurate estimate of <span class="math inline">\(\lambda_m\)</span>.</p>
+<p>However, the Rayleigh quotient shift can fail completely on symmetric counterexamples such as</p>
+<p><span class="math display">\[
+A = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}.
+\]</span></p>
+<p>Its eigenvalues are <span class="math inline">\(\lambda_1 = 1\)</span> and <span class="math inline">\(\lambda_2 = -1\)</span>, so <span class="math inline">\(|\lambda_1| = |\lambda_2|\)</span>. At <span class="math inline">\(T_0 = A\)</span>, the Rayleigh shift is <span class="math inline">\(\mu_1 = (T_0)_{22} = 0\)</span>. The resulting QR factorization is <span class="math inline">\(T_0 - 0I = U_1 R_1\)</span> with <span class="math inline">\(U_1 = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}\)</span> and <span class="math inline">\(R_1 = I\)</span>, which yields</p>
+<p><span class="math display">\[
+T_1 = R_1 U_1 = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix} = T_0.
+\]</span></p>
+<p>The iteration makes zero progress: by symmetry between <span class="math inline">\(+1\)</span> and <span class="math inline">\(-1\)</span>, the bottom-right entry <span class="math inline">\(0\)</span> cannot decide whether to move the estimate up toward <span class="math inline">\(+1\)</span> or down toward <span class="math inline">\(-1\)</span>.</p>
+<p>To break such ties—and also to handle complex conjugate eigenvalue pairs in real nonsymmetric matrices—practical QR algorithms compute shifts from the <strong>lower-right <span class="math inline">\(2\times 2\)</span> submatrix</strong> <span class="math inline">\((T_k)_{m-1:m,\, m-1:m}\)</span>.</p>
+<h2 data-original-heading="16.3 The Wilkinson Shift (Symmetric Case)" id="the-wilkinson-shift-symmetric-case">16.3 The Wilkinson Shift (Symmetric Case)</h2>
+<!-- Source: Lecture 16.pdf, p. 3. -->
+<p>First consider a real symmetric matrix. Let the lower-right <span class="math inline">\(2\times 2\)</span> submatrix of <span class="math inline">\(T_k\)</span> be</p>
+<p><span class="math display">\[
+B = \begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix}.
+\]</span></p>
+<div class="math-theorem definition" data-callout="definition">
+<div class="theorem-header">
+<p><span class="theorem-badge">Definition</span><span class="theorem-title">Wilkinson Shift</span></p>
+</div>
+<div class="theorem-content">
+<p>Choose <span class="math inline">\(\mu\)</span> to be the eigenvalue of <span class="math inline">\(B = \begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix}\)</span> that is <strong>closer to <span class="math inline">\(c\)</span></strong>, breaking ties arbitrarily (for example, choosing <span class="math inline">\(c - |b|\)</span> when <span class="math inline">\(a = c\)</span>).</p>
+</div>
+</div>
+<p>To derive a numerically stable formula, set <span class="math inline">\(\delta = \dfrac{a - c}{2}\)</span>. The characteristic polynomial of <span class="math inline">\(B\)</span> gives eigenvalues</p>
+<p><span class="math display">\[
+\lambda_{\pm}
+= \frac{a + c}{2} \pm \sqrt{\left(\frac{a - c}{2}\right)^2 + b^2}
+= c + \delta \pm \sqrt{\delta^2 + b^2}.
+\]</span></p>
+<p>Their distances to <span class="math inline">\(c\)</span> are <span class="math inline">\(|\delta \pm \sqrt{\delta^2 + b^2}|\)</span>. Choosing the sign opposite to <span class="math inline">\(\operatorname{sign}(\delta)\)</span> minimizes this distance, giving <span class="math inline">\(\lambda = c + \delta - \operatorname{sign}(\delta)\sqrt{\delta^2 + b^2}\)</span>. When <span class="math inline">\(|\delta| \gg |b|\)</span>, computing <span class="math inline">\(\delta - \operatorname{sign}(\delta)\sqrt{\delta^2 + b^2}\)</span> directly suffers from catastrophic cancellation, so we rationalize the numerator:</p>
+<p><span class="math display">\[
+\delta - \operatorname{sign}(\delta)\sqrt{\delta^2 + b^2}
+= \operatorname{sign}(\delta)\left(|\delta| - \sqrt{\delta^2 + b^2}\right)
+= \operatorname{sign}(\delta)\frac{\delta^2 - (\delta^2 + b^2)}{|\delta| + \sqrt{\delta^2 + b^2}}
+= -\frac{\operatorname{sign}(\delta)\, b^2}{|\delta| + \sqrt{\delta^2 + b^2}}.
+\]</span></p>
+<p>This yields the standard <strong>Wilkinson shift</strong> formula:</p>
+<p><span class="math display">\[
+\mu = c - \frac{\operatorname{sign}(\delta)\, b^2}{|\delta| + \sqrt{\delta^2 + b^2}},
+\qquad
+\delta = \frac{a - c}{2},
+\]</span></p>
+<p>where <span class="math inline">\(\operatorname{sign}(0)\)</span> is defined as <span class="math inline">\(+1\)</span> (or <span class="math inline">\(-1\)</span>, but <strong>not</strong> <span class="math inline">\(0\)</span>) so that ties are actively broken. On the counterexample <span class="math inline">\(A = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}\)</span>, we have <span class="math inline">\(a = c = 0\)</span>, <span class="math inline">\(b = 1\)</span>, <span class="math inline">\(\delta = 0\)</span>, and with <span class="math inline">\(\operatorname{sign}(0) = +1\)</span> the Wilkinson shift chooses <span class="math inline">\(\mu = -1\)</span>, which is an exact eigenvalue and deflates <span class="math inline">\(A\)</span> in a single step.</p>
+<h2 data-original-heading="16.4 The Francis Double Shift (Real Nonsymmetric Case)" id="the-francis-double-shift-real-nonsymmetric-case">16.4 The Francis Double Shift (Real Nonsymmetric Case)</h2>
+<!-- Source: Lecture 16.pdf, pp. 4–6. -->
+<p>Now suppose <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> is <strong>not symmetric</strong>. The eigenvalues of the lower-right <span class="math inline">\(2\times 2\)</span> block <span class="math inline">\(B \in \mathbb{R}^{2\times 2}\)</span> of <span class="math inline">\(T\)</span> may be non-real, in which case they occur as a complex conjugate pair <span class="math inline">\(\mu, \bar\mu\)</span> (since <span class="math inline">\(B u = \mu u \iff B \bar u = \bar\mu \bar u\)</span> for real <span class="math inline">\(B\)</span>).</p>
+<p>Switching to complex arithmetic would roughly quadruple arithmetic costs and lose the real Schur form (block upper triangular with <span class="math inline">\(1\times 1\)</span> real blocks and <span class="math inline">\(2\times 2\)</span> blocks for conjugate pairs). Can we keep the entire iteration <strong>strictly real</strong>?</p>
+<h3 data-original-heading="16.4.1 Two Conjugate Shifts Combined" id="two-conjugate-shifts-combined">16.4.1 Two Conjugate Shifts Combined</h3>
+<!-- Source: Lecture 16.pdf, pp. 4–5. -->
+<p>The <strong>Francis double-shift</strong> idea is to perform two shifted QR steps—first with <span class="math inline">\(\mu\)</span>, then with <span class="math inline">\(\bar\mu\)</span>—conceptually at once, skipping the complex intermediate matrix <span class="math inline">\(T_1\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+T - \mu I &amp;= U_1 R_1, &amp; T_1 &amp;= R_1 U_1 + \mu I, \\
+T_1 - \bar\mu I &amp;= U_2 R_2, &amp; T_2 &amp;= R_2 U_2 + \bar\mu I.
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(U_1\)</span> and <span class="math inline">\(U_2\)</span> are generally complex unitary matrices, and the combined similarity is</p>
+<p><span class="math display">\[
+T_2 = U_2^H T_1 U_2 = U_2^H U_1^H T U_1 U_2 = (U_1 U_2)^H T (U_1 U_2).
+\]</span></p>
+<p><strong>Claim:</strong> Both the combined orthogonal factor <span class="math inline">\(U_1 U_2\)</span> (up to diagonal unitary scaling) and the resulting matrix <span class="math inline">\(T_2\)</span> can be chosen <strong>real</strong>.</p>
+<p><strong>Proof:</strong> Define the real trace and determinant parameters of the conjugate pair (which are simply <span class="math inline">\(s = \operatorname{tr}(B)\)</span> and <span class="math inline">\(t = \det(B)\)</span>—real even if the eigenvalues of <span class="math inline">\(B\)</span> happen to be real, and computable without ever finding <span class="math inline">\(\mu\)</span> explicitly):</p>
+<p><span class="math display">\[
+s = \mu + \bar\mu \in \mathbb{R},
+\qquad
+t = |\mu|^2 = \mu\bar\mu \in \mathbb{R}.
+\]</span></p>
+<p>Now expand the combined product <span class="math inline">\((U_1 U_2)(R_2 R_1)\)</span> using <span class="math inline">\(U_2 R_2 = T_1 - \bar\mu I\)</span> and <span class="math inline">\(T_1 = R_1 U_1 + \mu I\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+(U_1 U_2)(R_2 R_1)
+&amp;= U_1 (T_1 - \bar\mu I) R_1 \\
+&amp;= U_1 \bigl(R_1 U_1 + (\mu - \bar\mu) I\bigr) R_1 \\
+&amp;= (U_1 R_1)\bigl(U_1 R_1 + (\mu - \bar\mu) I\bigr) \\
+&amp;= (T - \mu I)\bigl(T - \mu I + (\mu - \bar\mu) I\bigr) \\
+&amp;= (T - \mu I)(T - \bar\mu I) \\
+&amp;= T^2 - s T + t I.
+\end{aligned}
+\]</span></p>
+<p>Let</p>
+<p><span class="math display">\[
+M = T^2 - s T + t I.
+\]</span></p>
+<p>Because <span class="math inline">\(T\)</span>, <span class="math inline">\(s\)</span>, and <span class="math inline">\(t\)</span> are all real, <span class="math inline">\(M\)</span> is a <strong>real</strong> matrix! Since <span class="math inline">\(U_1 U_2\)</span> is unitary and <span class="math inline">\(R_2 R_1\)</span> is upper triangular, <span class="math inline">\((U_1 U_2)(R_2 R_1) = M\)</span> is a QR factorization of the real matrix <span class="math inline">\(M\)</span>. On the other hand, <span class="math inline">\(M\)</span> admits a real QR factorization <span class="math inline">\(M = V R\)</span> with real orthogonal <span class="math inline">\(V\)</span> and real upper triangular <span class="math inline">\(R\)</span>. When <span class="math inline">\(M\)</span> is nonsingular (the generic case), the QR factorization is unique up to diagonal unitary phase factors, so <span class="math inline">\(U_1 U_2\)</span> agrees with the real orthogonal matrix <span class="math inline">\(V\)</span> up to a diagonal unitary matrix, and replacing <span class="math inline">\(U_1 U_2\)</span> by <span class="math inline">\(V\)</span> gives the real matrix <span class="math inline">\(T_2 = V^T T V\)</span>. <span class="math inline">\(\square\)</span></p>
+<h3 data-original-heading="16.4.2 Implicit Double-Shift Implementation via Bulge Chasing" id="implicit-double-shift-implementation-via-bulge-chasing">16.4.2 Implicit Double-Shift Implementation via Bulge Chasing</h3>
+<!-- Source: Lecture 16.pdf, pp. 5–6. -->
+<p>A naive implementation—explicitly forming <span class="math inline">\(M = T^2 - s T + t I\)</span>, computing its QR factorization <span class="math inline">\(M = V R\)</span>, and updating <span class="math inline">\(T_2 = V^T T V\)</span>—is <strong>too expensive</strong> (<span class="math inline">\(O(m^3)\)</span> per step).</p>
+<p>Instead, invoke the <strong>implicit <span class="math inline">\(Q\)</span> theorem</strong>! We only need <strong>the first column</strong> of <span class="math inline">\(M = T^2 - s T + t I\)</span>, because <span class="math inline">\(V e_1\)</span> is proportional to <span class="math inline">\(M e_1 = M[:,1]\)</span>. Since <span class="math inline">\(T\)</span> is upper Hessenberg, <span class="math inline">\(T e_1 = (T_{11}, T_{21}, 0, \dots, 0)^T\)</span>, and multiplying by <span class="math inline">\(T\)</span> once more gives <span class="math inline">\(T^2 e_1 = T_{11} T e_1 + T_{21} T e_2\)</span>, which has nonzeros only in its <strong>first three entries</strong>:</p>
+<p><span class="math display">\[
+M[:, 1] =
+\begin{pmatrix}
+T_{11}^2 + T_{12} T_{21} - s T_{11} + t \\
+T_{21}(T_{11} + T_{22} - s) \\
+T_{21} T_{32} \\
+0 \\
+\vdots \\
+0
+\end{pmatrix}.
+\]</span></p>
+<p>Computing <span class="math inline">\(M[:,1]\)</span> takes only <span class="math inline">\(O(1)\)</span> operations! Now build an orthogonal similarity <span class="math inline">\(V = P_1 P_2 \cdots P_{m-1}\)</span> as a product of small Householder reflections:</p>
+<ol type="1">
+<li><strong>Initialize the first column (<span class="math inline">\(P_1\)</span>):</strong> Choose a <span class="math inline">\(3\times 3\)</span> Householder reflection acting on coordinates <span class="math inline">\(1{:}3\)</span> (embedded in <span class="math inline">\(\mathbb{R}^{m\times m}\)</span> as <span class="math inline">\(P_1 = \operatorname{diag}(\widetilde P_1, I_{m-3})\)</span>) such that <span class="math display">\[
+P_1 M[:, 1] = \pm \|M[:,1]\|_2\, e_1
+\quad\Longleftrightarrow\quad
+P_1 e_1 = \pm \frac{M[:,1]}{\|M[:,1]\|_2}.
+\]</span> Applying the similarity <span class="math inline">\(T^{(1)} = P_1^T T P_1\)</span> mixes rows <span class="math inline">\(1{:}3\)</span> on the left and columns <span class="math inline">\(1{:}3\)</span> on the right, introducing a small <span class="math inline">\(3\)</span>-entry bulge below the Hessenberg subdiagonal at positions <span class="math inline">\((3,1)\)</span>, <span class="math inline">\((4,1)\)</span>, and <span class="math inline">\((4,2)\)</span>: <span class="math display">\[
+T \sim
+\begin{pmatrix}
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast
+\end{pmatrix}
+\xrightarrow{\ P_1^T(\cdot)P_1\ }
+\begin{pmatrix}
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\boxed{\ast} &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\boxed{\ast} &amp; \boxed{\ast} &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast
+\end{pmatrix}.
+\]</span></li>
+<li><strong>Chase the bulge (<span class="math inline">\(P_2, \dots, P_{m-1}\)</span>):</strong> Choose a <span class="math inline">\(3\times 3\)</span> Householder reflection <span class="math inline">\(P_2\)</span> acting on coordinates <span class="math inline">\(2{:}4\)</span> to zero the bulge entries <span class="math inline">\((3,1)\)</span> and <span class="math inline">\((4,1)\)</span> in column <span class="math inline">\(1\)</span>. Because <span class="math inline">\(P_2\)</span> leaves coordinate <span class="math inline">\(1\)</span> invariant, the similarity <span class="math inline">\(P_2^T T^{(1)} P_2\)</span> leaves column <span class="math inline">\(1\)</span> in Hessenberg form and shifts the bulge one step down and right to positions <span class="math inline">\((4,2)\)</span>, <span class="math inline">\((5,2)\)</span>, and <span class="math inline">\((5,3)\)</span>: <span class="math display">\[
+\xrightarrow{\ P_2^T(\cdot)P_2\ }
+\begin{pmatrix}
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; \boxed{\ast} &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; \boxed{\ast} &amp; \boxed{\ast} &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast
+\end{pmatrix}.
+\]</span> Continuing with <span class="math inline">\(3\times 3\)</span> reflections <span class="math inline">\(P_3, \dots, P_{m-2}\)</span> (acting on <span class="math inline">\(k{:}k+2\)</span>) and a final <span class="math inline">\(2\times 2\)</span> reflection <span class="math inline">\(P_{m-1}\)</span> (acting on <span class="math inline">\((m-1){:}m\)</span>) chases the bulge completely off the bottom-right corner, restoring upper Hessenberg form.</li>
+</ol>
+<p>Because each <span class="math inline">\(P_k\)</span> for <span class="math inline">\(k \ge 2\)</span> acts only on coordinates <span class="math inline">\(k \dots m\)</span>, we have <span class="math inline">\(P_k e_1 = e_1\)</span>, and therefore</p>
+<p><span class="math display">\[
+V e_1 = (P_1 P_2 \cdots P_{m-1}) e_1 = P_1 e_1 = \pm \frac{M[:,1]}{\|M[:,1]\|_2}.
+\]</span></p>
+<p>Thus <span class="math inline">\(V\)</span> has the <strong>same first column</strong> as the orthogonal factor of <span class="math inline">\(M = T^2 - sT + tI\)</span> and reduces <span class="math inline">\(T\)</span> to upper Hessenberg form <span class="math inline">\(V^T T V\)</span>. By the <strong>implicit <span class="math inline">\(Q\)</span> theorem</strong> (assuming the resulting Hessenberg matrix is unreduced), <span class="math inline">\(V^T T V\)</span> agrees (up to diagonal signs) with <span class="math inline">\(T_2\)</span> from two explicit complex-conjugate QR steps—computed entirely in <strong>real arithmetic</strong> at <span class="math inline">\(O(m^2)\)</span> cost per double step.</p>
+<h2 data-original-heading="16.5 The Symmetric Case: Tridiagonal Reduction and O(m) Cost" id="the-symmetric-case-tridiagonal-reduction-and-om-cost">16.5 The Symmetric Case: Tridiagonal Reduction and <span class="math inline">\(O(m)\)</span> Cost</h2>
+<!-- Source: Lecture 16.pdf, p. 7. -->
+<p>Suppose <span class="math inline">\(A = T_0\)</span> is real symmetric (<span class="math inline">\(T_0 = T_0^T\)</span>). A QR step <span class="math inline">\(T_0 = QR\)</span>, <span class="math inline">\(T_1 = RQ\)</span> is an orthogonal similarity:</p>
+<p><span class="math display">\[
+T_1 = R Q = Q^T (Q R) Q = Q^T T_0 Q.
+\]</span></p>
+<p>Therefore <strong>symmetry is preserved</strong>:</p>
+<p><span class="math display">\[
+T_1^T = (Q^T T_0 Q)^T = Q^T T_0^T Q = Q^T T_0 Q = T_1.
+\]</span></p>
+<p>The same holds for shifted steps <span class="math inline">\(T_k = U_k^T T_{k-1} U_k\)</span> with real shifts (such as the Wilkinson shift).</p>
+<p>Now combine symmetry with upper Hessenberg structure:</p>
+<p><span class="math display">\[
+\text{symmetric} + \text{upper Hessenberg} \implies \text{symmetric tridiagonal!}
+\]</span></p>
+<p>Specifically, <span class="math inline">\(H_{ij} = 0\)</span> for <span class="math inline">\(i &gt; j + 1\)</span> forces <span class="math inline">\(H_{ij} = H_{ji} = 0\)</span> for <span class="math inline">\(j &gt; i + 1\)</span> as well, leaving only the main diagonal and the first sub- and superdiagonals:</p>
+<p><span class="math display">\[
+\begin{pmatrix}
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+\ast &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast
+\end{pmatrix}
+\;\xrightarrow{\text{symmetry}}\;
+\begin{pmatrix}
+\ast &amp; \ast &amp; 0 &amp; 0 &amp; 0 \\
+\ast &amp; \ast &amp; \ast &amp; 0 &amp; 0 \\
+0 &amp; \ast &amp; \ast &amp; \ast &amp; 0 \\
+0 &amp; 0 &amp; \ast &amp; \ast &amp; \ast \\
+0 &amp; 0 &amp; 0 &amp; \ast &amp; \ast
+\end{pmatrix}.
+\]</span></p>
+<p>Because a symmetric tridiagonal matrix has only <span class="math inline">\(O(m)\)</span> nonzero entries and each Givens rotation or bulge-chasing step touches only a constant number of entries in the band, one shifted QR iteration costs only <strong><span class="math inline">\(O(m)\)</span> flops</strong> (compared with <span class="math inline">\(O(m^2)\)</span> for a general Hessenberg matrix). Consequently, once the initial <span class="math inline">\(O(m^3)\)</span> tridiagonal reduction is complete, computing all <span class="math inline">\(m\)</span> eigenvalues of a symmetric tridiagonal matrix via Wilkinson-shifted QR takes only <span class="math inline">\(O(m^2)\)</span> flops in total (accumulating all eigenvectors still costs <span class="math inline">\(O(m^3)\)</span>).</p>
+<h2 data-original-heading="16.6 Local Convergence Rates of Shifted QR Iteration" id="local-convergence-rates-of-shifted-qr-iteration">16.6 Local Convergence Rates of Shifted QR Iteration</h2>
+<!-- Source: Lecture 16.pdf, p. 8. -->
+<p>Consider shifted QR iteration applied to <span class="math inline">\(A\)</span> with iterates <span class="math inline">\(T_k\)</span>, and suppose the bottom-left subdiagonal entry is already small:</p>
+<p><span class="math display">\[
+|(T_k)_{m, m-1}| \le \varepsilon \qquad (\varepsilon \text{ sufficiently small}).
+\]</span></p>
+<p>Then one shifted QR step (using the Rayleigh quotient shift <span class="math inline">\(\mu_k = (T_k)_{mm}\)</span>, or Wilkinson/Francis shifts) satisfies:</p>
+<ul>
+<li><strong>General (nonsymmetric) <span class="math inline">\(A\)</span>:</strong> <strong>Quadratic convergence</strong>, <span class="math display">\[
+|(T_{k+1})_{m, m-1}| = O(\varepsilon^2).
+\]</span></li>
+<li><strong>Symmetric <span class="math inline">\(A\)</span>:</strong> <strong>Cubic convergence</strong>, <span class="math display">\[
+|(T_{k+1})_{m, m-1}| = O(\varepsilon^3).
+\]</span></li>
+</ul>
+<p><em>Intuition for the extra power in the symmetric case:</em> In a general upper Hessenberg matrix, setting <span class="math inline">\((T_k)_{m,m-1} = \varepsilon\)</span> decouples <span class="math inline">\((T_k)_{mm}\)</span> from an exact eigenvalue only to order <span class="math inline">\(O(\varepsilon)\)</span> (since <span class="math inline">\((T_k)_{m-1,m}\)</span> is <span class="math inline">\(O(1)\)</span>), so one shifted inverse-iteration step reduces the error by a factor of <span class="math inline">\(|\lambda_m - \mu_k| = O(\varepsilon)\)</span>, giving <span class="math inline">\(O(\varepsilon \cdot \varepsilon) = O(\varepsilon^2)\)</span>. In a symmetric tridiagonal matrix, <span class="math inline">\((T_k)_{m-1,m} = (T_k)_{m,m-1} = \varepsilon\)</span> is <em>also</em> small, making the Rayleigh quotient <span class="math inline">\((T_k)_{mm}\)</span> accurate to <span class="math inline">\(O(\varepsilon^2)\)</span>; multiplying the current error <span class="math inline">\(\varepsilon\)</span> by the shift error <span class="math inline">\(O(\varepsilon^2)\)</span> produces <span class="math inline">\(O(\varepsilon^3)\)</span> convergence. In practice, this means deflation takes only a handful of iterations per eigenvalue.</p>
+<h2 data-original-heading="16.7 Alternatives to QR Iteration (Symmetric Case)" id="alternatives-to-qr-iteration-symmetric-case">16.7 Alternatives to QR Iteration (Symmetric Case)</h2>
+<!-- Source: Lecture 16.pdf, p. 9. -->
+<p>While tridiagonal shifted QR is a workhorse for dense eigenvalue problems, the lecture surveys four important alternatives (primarily for real symmetric matrices):</p>
+<ol type="1">
+<li><strong>Bisection on the characteristic polynomial:</strong> Find roots of <span class="math inline">\(p(\lambda) = \det(A - \lambda I)\)</span> via bisection (with careful numerical details to avoid overflow/underflow and accurately count roots in an interval; for symmetric tridiagonal <span class="math inline">\(T\)</span>, the leading principal minors <span class="math inline">\(p_k(\lambda) = \det(T_{1:k,1:k} - \lambda I)\)</span> satisfy a <span class="math inline">\(3\)</span>-term Sturm sequence recurrence computable in <span class="math inline">\(O(m)\)</span> time).</li>
+<li><strong>Sylvester’s Law of Inertia (<span class="math inline">\(LDL^T\)</span> + Bisection):</strong> The <strong>inertia</strong> of a real symmetric matrix <span class="math inline">\(A\)</span> is the triple <span class="math inline">\((n_+, n_-, n_0)\)</span> giving the numbers of positive, negative, and zero eigenvalues. By <strong>Sylvester’s law of inertia</strong>, inertia is invariant under congruence: <span class="math display">\[
+A \;\longmapsto\; X^T A X \qquad (X \text{ nonsingular}).
+\]</span> Given a shift <span class="math inline">\(\sigma\)</span> (written <span class="math inline">\(A + zI\)</span> in the source, where <span class="math inline">\(\sigma = -z\)</span>), compute a symmetric <span class="math inline">\(LDL^T\)</span> factorization <span class="math display">\[
+A - \sigma I = L D L^T
+\qquad (\text{or } A + z I = L D L^T).
+\]</span> Because <span class="math inline">\(L\)</span> is nonsingular, <span class="math inline">\(A - \sigma I\)</span> and the diagonal matrix <span class="math inline">\(D\)</span> have the <strong>exact same inertia</strong>. Hence the number of negative diagonal entries of <span class="math inline">\(D\)</span> equals the exact number of eigenvalues of <span class="math inline">\(A\)</span> strictly less than <span class="math inline">\(\sigma\)</span> (or strictly less than <span class="math inline">\(-z\)</span> for <span class="math inline">\(A + zI\)</span>). For tridiagonal <span class="math inline">\(A\)</span>, this <span class="math inline">\(LDL^T\)</span> count costs only <span class="math inline">\(O(m)\)</span> flops, allowing bisection to isolate any single eigenvalue—or all eigenvalues in a desired interval—independently.</li>
+<li><strong>Divide and Conquer (D&amp;C):</strong> Assume <span class="math inline">\(A\)</span> has been reduced to symmetric tridiagonal form. Split it by “tearing” the middle off-diagonal coupling into a block-diagonal matrix plus a rank-<span class="math inline">\(1\)</span> modification: <span class="math display">\[
+A = \begin{pmatrix} A_1 &amp; 0 \\ 0 &amp; A_2 \end{pmatrix} + \rho u u^T.
+\]</span> Recursively compute the eigendecompositions of the smaller tridiagonal blocks <span class="math inline">\(A_1\)</span> and <span class="math inline">\(A_2\)</span>, reducing <span class="math inline">\(A\)</span> to a diagonal matrix plus a rank-<span class="math inline">\(1\)</span> update <span class="math inline">\(D + \rho v v^T\)</span>. Exploiting this low-rank structure lets one compute the eigenvalues via roots of the secular equation and the eigenvectors rapidly (often faster than QR when all eigenvectors are needed).</li>
+<li><strong>Jacobi Iteration:</strong> Apply a sequence of plane rotations (Jacobi rotations, essentially Givens rotations <span class="math inline">\(G_{ij}\)</span> acting on rows and columns <span class="math inline">\(i, j\)</span>) via orthogonal similarities <span class="math inline">\(A \leftarrow G_{ij}^T A G_{ij}\)</span> chosen to zero the off-diagonal pair <span class="math inline">\(A_{ij} = A_{ji}\)</span>. Although zeroing one pair can fill previously zeroed entries, each step strictly decreases the sum of squares of off-diagonal entries <span class="math inline">\(\sum_{p \neq q} A_{pq}^2\)</span>, driving <span class="math inline">\(A\)</span> toward diagonal form (with eventual quadratic convergence per sweep and excellent relative accuracy for small eigenvalues).</li>
+</ol>
+<h2 data-original-heading="16.8 Computing the SVD and Polar Decomposition" id="computing-the-svd-and-polar-decomposition">16.8 Computing the SVD and Polar Decomposition</h2>
+<!-- Source: Lecture 16.pdf, p. 10. -->
+<p>How can we compute the singular value decomposition <span class="math inline">\(A = U \Sigma V^*\)</span> of a matrix <span class="math inline">\(A \in \mathbb{C}^{m\times n}\)</span> by reducing it to an eigenvalue problem?</p>
+<h3 data-original-heading="16.8.1 First Attempt: Normal Matrices A A^* and A^* A" id="first-attempt-normal-matrices-a-a-and-a-a">16.8.1 First Attempt: Normal Matrices <span class="math inline">\(A A^*\)</span> and <span class="math inline">\(A^* A\)</span></h3>
+<p>Using <span class="math inline">\(A = U \Sigma V^*\)</span>, the two Gram/normal products have eigendecompositions</p>
+<p><span class="math display">\[
+A A^* = U (\Sigma \Sigma^*) U^*,
+\qquad
+A^* A = V (\Sigma^* \Sigma) V^*.
+\]</span></p>
+<p>One might therefore attempt to compute the eigendecompositions of <span class="math inline">\(A A^*\)</span> and <span class="math inline">\(A^* A\)</span> and take square roots of their eigenvalues to recover <span class="math inline">\(\Sigma = \sqrt{\Lambda}\)</span>, <span class="math inline">\(U\)</span>, and <span class="math inline">\(V\)</span> (aligning signs/phases via <span class="math inline">\(A V = U \Sigma\)</span>).</p>
+<p><strong>Why this fails numerically:</strong> Forming <span class="math inline">\(A^* A\)</span> or <span class="math inline">\(A A^*\)</span> <strong>squares the condition number</strong>,</p>
+<p><span class="math display">\[
+\kappa_2(A^* A) = \kappa_2(A)^2.
+\]</span></p>
+<p>Just as in the normal equations for least squares (Lecture 8), squaring the condition number causes a severe <strong>loss of numerical precision</strong>: any singular value with <span class="math inline">\(\sigma_i \lesssim \sqrt{\varepsilon_{\text{mach}}}\,\sigma_1\)</span> is overwhelmed by rounding errors when forming <span class="math inline">\(A^* A\)</span> and cannot be recovered accurately.</p>
+<h3 data-original-heading="16.8.2 Alternative: Symmetric Dilation (Jordan–Wielandt Matrix)" id="alternative-symmetric-dilation-jordanwielandt-matrix">16.8.2 Alternative: Symmetric Dilation (Jordan–Wielandt Matrix)</h3>
+<p>To avoid forming <span class="math inline">\(A^* A\)</span> and squaring the condition number, embed <span class="math inline">\(A\)</span> into the Hermitian block matrix (the <strong>symmetric dilation</strong> of <span class="math inline">\(A\)</span>):</p>
+<p><span class="math display">\[
+H = \begin{pmatrix} 0 &amp; A^* \\ A &amp; 0 \end{pmatrix} \in \mathbb{C}^{(n+m)\times(n+m)}.
+\]</span></p>
+<p>If <span class="math inline">\(A v_i = \sigma_i u_i\)</span> and <span class="math inline">\(A^* u_i = \sigma_i v_i\)</span> are singular triplets of <span class="math inline">\(A\)</span> (for <span class="math inline">\(i = 1, \dots, r\)</span> with <span class="math inline">\(r = \min(m, n)\)</span>), direct multiplication gives</p>
+<p><span class="math display">\[
+\begin{pmatrix} 0 &amp; A^* \\ A &amp; 0 \end{pmatrix}
+\begin{pmatrix} v_i \\ u_i \end{pmatrix}
+= \begin{pmatrix} A^* u_i \\ A v_i \end{pmatrix}
+= \sigma_i \begin{pmatrix} v_i \\ u_i \end{pmatrix},
+\qquad
+\begin{pmatrix} 0 &amp; A^* \\ A &amp; 0 \end{pmatrix}
+\begin{pmatrix} v_i \\ -u_i \end{pmatrix}
+= \begin{pmatrix} -A^* u_i \\ A v_i \end{pmatrix}
+= -\sigma_i \begin{pmatrix} v_i \\ -u_i \end{pmatrix}.
+\]</span></p>
+<p>Thus the nonzero eigenvalues of <span class="math inline">\(H\)</span> are <span class="math inline">\(\pm \sigma_1, \dots, \pm \sigma_r\)</span> (schematically <span class="math inline">\(\Sigma\)</span> and <span class="math inline">\(-\Sigma\)</span>), with orthogonal eigenvectors <span class="math inline">\(\frac{1}{\sqrt{2}}\begin{pmatrix} v_i \\ u_i \end{pmatrix}\)</span> and <span class="math inline">\(\frac{1}{\sqrt{2}}\begin{pmatrix} v_i \\ -u_i \end{pmatrix}\)</span> (plus <span class="math inline">\(|m - n|\)</span> zero eigenvalues when <span class="math inline">\(A\)</span> is rectangular). Because the eigenvalues are the singular values <span class="math inline">\(\pm \sigma_i\)</span> themselves—not their squares <span class="math inline">\(\sigma_i^2\)</span>—the condition number is <strong>not squared</strong>. (Equivalently, <span class="math inline">\(\begin{pmatrix} 0 &amp; A \\ A^* &amp; 0 \end{pmatrix}\)</span> has eigenvectors <span class="math inline">\(\begin{pmatrix} u_i \\ \pm v_i \end{pmatrix}\)</span> with the same eigenvalues <span class="math inline">\(\pm\sigma_i\)</span>; in practice, Golub–Kahan bidiagonalization reduces <span class="math inline">\(A\)</span> to bidiagonal form first, which corresponds to reducing the symmetric dilation to symmetric tridiagonal form with zero diagonal.)</p>
+<h3 data-original-heading="16.8.3 Polar Decomposition from the SVD" id="polar-decomposition-from-the-svd">16.8.3 Polar Decomposition from the SVD</h3>
+<p>Once the SVD <span class="math inline">\(A = U \Sigma V^*\)</span> is available (for square <span class="math inline">\(A \in \mathbb{C}^{m\times m}\)</span>, or thin SVD for <span class="math inline">\(m \ge n\)</span>), inserting <span class="math inline">\(V^* V = I\)</span> immediately yields the <strong>polar decomposition</strong>:</p>
+<p><span class="math display">\[
+A
+= U \Sigma V^*
+= \underbrace{(U V^*)}_{\widetilde U} \, \underbrace{(V \Sigma V^*)}_{S}.
+\]</span></p>
+<p>Here:</p>
+<ul>
+<li><span class="math inline">\(\widetilde U = U V^*\)</span> is unitary (or has orthonormal columns when <span class="math inline">\(m \ge n\)</span>), since <span class="math inline">\(\widetilde U^* \widetilde U = V U^* U V^* = V V^* = I\)</span>.</li>
+<li><span class="math inline">\(S = V \Sigma V^*\)</span> is Hermitian positive semidefinite (symmetric PSD in the real case), with eigenvalues equal to the singular values of <span class="math inline">\(A\)</span> (in fact <span class="math inline">\(S = (A^* A)^{1/2}\)</span>).</li>
+</ul>
+<p>This generalizes the scalar polar form <span class="math inline">\(z = e^{i\theta} r\)</span> (unit-modulus rotation times nonnegative stretch) to matrices.</p>
+<h2 data-original-heading="Corrections and Clarifications to the Source" id="corrections-and-clarifications-to-the-source">16.9 Corrections and Clarifications to the Source</h2>
+<ul>
+<li><strong>Page 2:</strong> The handwritten notes use a symbol resembling <span class="math inline">\(\delta_1, \delta_2\)</span> for the eigenvalues <span class="math inline">\(\lambda_1 = 1, \lambda_2 = -1\)</span> of <span class="math inline">\(A = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}\)</span> (distinct from <span class="math inline">\(\delta = (a-c)/2\)</span> on Page 3). The explicit single-step calculation showing <span class="math inline">\(T_1 = T_0\)</span> under the Rayleigh shift <span class="math inline">\(\mu_1 = 0\)</span> is added here.</li>
+<li><strong>Page 3:</strong> The Wilkinson shift formula <span class="math inline">\(\mu = c - \dfrac{\operatorname{sign}(\delta) b^2}{|\delta| + \sqrt{\delta^2 + b^2}}\)</span> requires defining <span class="math inline">\(\operatorname{sign}(0) \in \{+1, -1\}\)</span> (not <span class="math inline">\(0\)</span>) so that ties (<span class="math inline">\(a = c\)</span>) are actually broken.</li>
+<li><strong>Page 5:</strong> Writing <span class="math inline">\(U_1 U_2\)</span> as real holds up to a diagonal unitary phase factor when <span class="math inline">\(M = T^2 - sT + tI\)</span> is nonsingular (more generally, choosing a real QR factorization <span class="math inline">\(M = V R\)</span> directly yields real <span class="math inline">\(T_2 = V^T T V\)</span>).</li>
+<li><strong>Page 6:</strong> Three minor notational slips in the handwritten bulge-chasing summary are corrected here:
+<ol type="1">
+<li>The reflector product order for <span class="math inline">\(V = U_1 U_2\)</span> is <span class="math inline">\(V = P_1 P_2 \cdots P_{m-1}\)</span> (with <span class="math inline">\(P_1\)</span> on the left), not <span class="math inline">\(P_m \cdots P_1\)</span>, so that <span class="math inline">\(V e_1 = P_1 e_1\)</span> is preserved when <span class="math inline">\(P_2, \dots, P_{m-1}\)</span> leave <span class="math inline">\(e_1\)</span> invariant; and only <span class="math inline">\(m - 1\)</span> reflections are needed (with <span class="math inline">\(P_{m-1}\)</span> a <span class="math inline">\(2\times 2\)</span> reflector).</li>
+<li>The normalizing condition is <span class="math inline">\(P_1 M[:,1] = \pm \|M[:,1]\|_2\, e_1\)</span> rather than literally <span class="math inline">\(e_1\)</span>, because Householder reflections preserve Euclidean norms.</li>
+<li>The implicit <span class="math inline">\(Q\)</span> theorem justifies that <span class="math inline">\(V^T T V\)</span> matches the double-shifted iterate <span class="math inline">\(T_2\)</span> when the resulting Hessenberg matrix is unreduced.</li>
+</ol></li>
+<li><strong>Page 9:</strong> In the inertia bullet, the source writes <span class="math inline">\(A + z I\)</span> (which counts eigenvalues <span class="math inline">\(&lt; -z\)</span> via the negative diagonal entries of <span class="math inline">\(D\)</span> in <span class="math inline">\(A + zI = LDL^T\)</span>); both <span class="math inline">\(A - \sigma I\)</span> and <span class="math inline">\(A + zI\)</span> conventions are noted above. In the divide-and-conquer bullet, the scalar coefficient of the rank-<span class="math inline">\(1\)</span> tearing term is written <span class="math inline">\(\rho u u^T\)</span>.</li>
+<li><strong>Page 10:</strong> Three handwritten notation slips are fixed in Section 16.8:
+<ol type="1">
+<li>In the first attempt, the source swapped the eigenvector labels (<span class="math inline">\(A A^* = V \Lambda V^*\)</span>, <span class="math inline">\(A^* A = U \Lambda U^*\)</span>) and omitted the adjoint in <span class="math inline">\(A = U \sqrt{\Lambda} V\)</span>; under the standard SVD <span class="math inline">\(A = U \Sigma V^*\)</span> (which the source itself uses at the bottom of Page 10, writing <span class="math inline">\(\Lambda\)</span> for <span class="math inline">\(\Sigma\)</span>), the identities are <span class="math inline">\(A A^* = U (\Sigma \Sigma^*) U^*\)</span> and <span class="math inline">\(A^* A = V (\Sigma^* \Sigma) V^*\)</span>.</li>
+<li>For the dilation matrix <span class="math inline">\(\begin{pmatrix} 0 &amp; A^* \\ A &amp; 0 \end{pmatrix}\)</span> drawn in the source, the eigenvectors are <span class="math inline">\(\begin{pmatrix} v_i \\ \pm u_i \end{pmatrix}\)</span> (matching <span class="math inline">\(A v_i = \sigma_i u_i\)</span> and <span class="math inline">\(A^* u_i = \sigma_i v_i\)</span>), whereas <span class="math inline">\(\begin{pmatrix} u_i \\ \pm v_i \end{pmatrix}\)</span> corresponds to the transposed block ordering <span class="math inline">\(\begin{pmatrix} 0 &amp; A \\ A^* &amp; 0 \end{pmatrix}\)</span>.</li>
+<li>The diagonal singular-value matrix is denoted <span class="math inline">\(\Sigma\)</span> throughout (the source writes <span class="math inline">\(\Lambda\)</span> in the polar decomposition formula at the bottom of Page 10).</li>
+</ol></li>
+</ul></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span>← Previous page</span><span>15. Shifted QR Iteration</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span>Next page →</span><span>17. Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">16. Shift Strategies, Symmetric QR, and SVD</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#recap-practical-shifted-qr-iteration" class="is-active" aria-current="location">16.1 Recap: Practical Shifted QR Iteration</a></li><li style="--depth:0"><a href="#selecting-shifts-and-the-symmetry-counterexample">16.2 Selecting Shifts and the Symmetry Counterexample</a></li><li style="--depth:0"><a href="#the-wilkinson-shift-symmetric-case">16.3 The Wilkinson Shift (Symmetric Case)</a></li><li style="--depth:0"><a href="#the-francis-double-shift-real-nonsymmetric-case">16.4 The Francis Double Shift (Real Nonsymmetric Case)</a></li><li style="--depth:1"><a href="#two-conjugate-shifts-combined">16.4.1 Two Conjugate Shifts Combined</a></li><li style="--depth:1"><a href="#implicit-double-shift-implementation-via-bulge-chasing">16.4.2 Implicit Double-Shift Implementation via Bulge Chasing</a></li><li style="--depth:0"><a href="#the-symmetric-case-tridiagonal-reduction-and-om-cost">16.5 The Symmetric Case: Tridiagonal Reduction and O(m) Cost</a></li><li style="--depth:0"><a href="#local-convergence-rates-of-shifted-qr-iteration">16.6 Local Convergence Rates of Shifted QR Iteration</a></li><li style="--depth:0"><a href="#alternatives-to-qr-iteration-symmetric-case">16.7 Alternatives to QR Iteration (Symmetric Case)</a></li><li style="--depth:0"><a href="#computing-the-svd-and-polar-decomposition">16.8 Computing the SVD and Polar Decomposition</a></li><li style="--depth:1"><a href="#first-attempt-normal-matrices-a-a-and-a-a">16.8.1 First Attempt: Normal Matrices A A^* and A^* A</a></li><li style="--depth:1"><a href="#alternative-symmetric-dilation-jordanwielandt-matrix">16.8.2 Alternative: Symmetric Dilation (Jordan–Wielandt Matrix)</a></li><li style="--depth:1"><a href="#polar-decomposition-from-the-svd">16.8.3 Polar Decomposition from the SVD</a></li><li style="--depth:0"><a href="#corrections-and-clarifications-to-the-source">16.9 Corrections and Clarifications to the Source</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

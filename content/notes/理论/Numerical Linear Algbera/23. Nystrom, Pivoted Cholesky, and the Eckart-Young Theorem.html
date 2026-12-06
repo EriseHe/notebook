@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>23. Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem — E.H. Notebook</title>
+<meta name="description" content="Numerical Methods I — Florian Schaefer. Source: Lecture 23.pdf, pp. 1–6.23.1 Recap: Lanczos Matrix Functions, Quadrature, and Low-Rank MotivationLecture 22 established er">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="false"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="false"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6" hidden><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a></nav><h1 id="reader-title">23. Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</h1></header><div id="article-body" class="prose"><p><em>Numerical Methods I — Florian Schaefer. Source: <a href="https://brightspace.nyu.edu/content/enforced/609409-FA26_MATH-GA_2010_1_001_crse/Lecture%2023.pdf">Lecture 23.pdf</a>, pp.&nbsp;1–6.</em></p>
+<h2 data-original-heading="23.1 Recap: Lanczos Matrix Functions, Quadrature, and Low-Rank Motivation" id="recap-lanczos-matrix-functions-quadrature-and-low-rank-motivation">23.1 Recap: Lanczos Matrix Functions, Quadrature, and Low-Rank Motivation</h2>
+<!-- Source: Lecture 23.pdf, p. 1. -->
+<p>Lecture 22 established error bounds for Lanczos-based matrix functions and quadratic forms and introduced the motivation for low-rank approximation:</p>
+<ol type="1">
+<li><p><strong>Lanczos for matrix function approximation (<span class="math inline">\(\operatorname{Lan\text{-}FA}_k\)</span>):</strong> For a real symmetric matrix <span class="math inline">\(A \in \mathbb{R}^{d\times d}\)</span>, vector <span class="math inline">\(b \in \mathbb{R}^d \setminus \{0\}\)</span>, and scalar function <span class="math inline">\(f\)</span>, running <span class="math inline">\(k\)</span> steps of symmetric Lanczos produces orthonormal columns <span class="math inline">\(Q_k \in \mathbb{R}^{d\times k}\)</span> (with <span class="math inline">\(Q_k e_1 = b / \|b\|_2\)</span>) and symmetric tridiagonal <span class="math inline">\(T_k = Q_k^T A Q_k \in \mathbb{R}^{k\times k}\)</span>, giving <span class="math display">\[
+\operatorname{Lan\text{-}FA}_k(f; A, b) = \|b\|_2\, Q_k f(T_k) e_1.
+\]</span></p>
+<ul>
+<li><strong>Exactness and interpolation:</strong> <span class="math inline">\(\operatorname{Lan\text{-}FA}_k\)</span> is exact for every polynomial <span class="math inline">\(f\)</span> with <span class="math inline">\(\deg(f) &lt; k\)</span>, and for general <span class="math inline">\(f\)</span> it is equivalent to applying the degree-<span class="math inline">\(&lt; k\)</span> polynomial <span class="math inline">\(p\)</span> interpolating <span class="math inline">\(f\)</span> at the eigenvalues (Ritz values) of <span class="math inline">\(T_k\)</span>: <span class="math inline">\(\operatorname{Lan\text{-}FA}_k(f; A, b) = p(A) b\)</span>.</li>
+<li><strong>Uniform error bound:</strong> On the spectral interval <span class="math inline">\(I = [\lambda_{\min}(A), \lambda_{\max}(A)]\)</span>, <span class="math display">\[
+\bigl\| f(A) b - \operatorname{Lan\text{-}FA}_k(f; A, b) \bigr\|_2
+\le 2 \|b\|_2 \min_{\deg(p) &lt; k} \| f - p \|_I.
+\]</span></li>
+</ul></li>
+<li><p><strong>Lanczos quadrature (<span class="math inline">\(\operatorname{Lan\text{-}QF}_k\)</span>):</strong> To approximate the scalar quadratic form <span class="math inline">\(b^T f(A) b\)</span>, <span class="math display">\[
+\operatorname{Lan\text{-}QF}_k(f; A, b) = \|b\|_2^2\, e_1^T f(T_k) e_1.
+\]</span></p>
+<ul>
+<li><strong>Exactness and interpolation:</strong> Because <span class="math inline">\(\operatorname{Lan\text{-}QF}_k\)</span> is <span class="math inline">\(k\)</span>-point Gauss quadrature with respect to the spectral measure <span class="math inline">\(\Psi(\cdot; A, b)\)</span>, it is exact for every polynomial <span class="math inline">\(f\)</span> with <strong><span class="math inline">\(\deg(f) &lt; 2k\)</span></strong> <em>(note: Page 1 inadvertently writes <span class="math inline">\(\deg(f) &lt; k\)</span>; see Section 22.4 of Lecture 22)</em>, giving the sharper error bound <span class="math display">\[
+\bigl| b^T f(A) b - \operatorname{Lan\text{-}QF}_k(f; A, b) \bigr|
+\le 2 \|b\|_2^2 \min_{\deg(p) &lt; 2k} \| f - p \|_I.
+\]</span> As with Gauss quadrature, <span class="math inline">\(\operatorname{Lan\text{-}QF}_k(f; A, b) = b^T p(A) b\)</span>, where <span class="math inline">\(p\)</span> is the degree-<span class="math inline">\(&lt; k\)</span> polynomial interpolating <span class="math inline">\(f\)</span> at the eigenvalues of <span class="math inline">\(T_k\)</span> (equivalently, the degree-<span class="math inline">\(&lt; 2k\)</span> Hermite interpolant matching <span class="math inline">\(f\)</span> and <span class="math inline">\(f'\)</span> at <span class="math inline">\(\Lambda(T_k)\)</span>).</li>
+</ul></li>
+<li><p><strong>Low-rank approximation from latent structure:</strong> Real-world data matrices often exhibit approximate low rank due to latent variables. In the pediatric-patient example (Lecture 22, Section 22.5.1), centered features <span class="math inline">\((\text{Age}, \text{Height}, \text{Weight})^T\)</span> are approximately proportional to a single latent variable (<span class="math inline">\(\text{Age}\)</span>): <span class="math display">\[
+\begin{pmatrix}
+\text{Age} \\
+\text{Height} \\
+\text{Weight}
+\end{pmatrix}
+\approx
+\text{Age}
+\begin{pmatrix}
+1 \\
+\alpha \\
+\beta
+\end{pmatrix}
+\quad\Longrightarrow\quad
+B^* B
+\approx \|a\|_2^2
+\begin{pmatrix}
+1 \\
+\alpha \\
+\beta
+\end{pmatrix}
+\begin{pmatrix}
+1 &amp; \alpha &amp; \beta
+\end{pmatrix},
+\]</span> where <span class="math inline">\(a \in \mathbb{R}^m\)</span> collects the centered ages across the <span class="math inline">\(m\)</span> patients (written <span class="math inline">\(\text{Age}^2\)</span> in shorthand on Page 1).</p></li>
+<li><p><strong>Low-rank approximation from entries (kernel matrices and spectral decay):</strong> A second canonical source of approximately low-rank matrices is smooth <strong>kernel matrices</strong>, such as the Gaussian / radial basis function (RBF) kernel <span class="math display">\[
+K_{ij} = \exp\!\left( -\frac{\|x_i - x_j\|_2^2}{\ell^2} \right)
+\]</span> for data points <span class="math inline">\(x_1, \dots, x_m \in \mathbb{R}^d\)</span> and lengthscale <span class="math inline">\(\ell &gt; 0\)</span>. Both latent-variable Gram matrices and smooth kernel matrices exhibit rapidly decaying singular values <span class="math inline">\(s_i\)</span> (or eigenvalues <span class="math inline">\(\lambda_i\)</span>) that quickly drop below a regularization floor <span class="math inline">\(\mu\)</span>:</p></li>
+</ol>
+<pre class="text"><code>  s_i
+   ^
+   |*..
+   |   '.
+   |     \
+   |      '.
+   |        '-.
+   |           '---....____
+   |                       """"----..___   } μ
+   +-------------------------------------&gt; i</code></pre>
+<h2 data-original-heading="23.2 Entrywise Low-Rank Approximation, Nyström, and Gaussian Conditioning" id="entrywise-low-rank-approximation-nyström-and-gaussian-conditioning">23.2 Entrywise Low-Rank Approximation, Nyström, and Gaussian Conditioning</h2>
+<!-- Source: Lecture 23.pdf, pp. 2–3. -->
+<h3 data-original-heading="23.2.1 Nyström Approximation and the Schur-Complement Residual" id="nyström-approximation-and-the-schur-complement-residual">23.2.1 Nyström Approximation and the Schur-Complement Residual</h3>
+<!-- Source: Lecture 23.pdf, p. 2. -->
+<p>Suppose we have <span class="math inline">\(O(1)\)</span> entrywise access to a square matrix <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> (such as a kernel matrix <span class="math inline">\(A_{ij} = K(x_i, x_j)\)</span>) and want a low-rank approximation in <strong>subquadratic cost</strong> (<span class="math inline">\(\ll m^2\)</span>, without reading all <span class="math inline">\(m^2\)</span> entries; carried over from Lecture 22, Section 22.6):</p>
+<ul>
+<li><strong>General <span class="math inline">\(A\)</span>:</strong> Hopeless—without structure, an adversary can hide an arbitrarily large entry at any uninspected coordinate <span class="math inline">\((i, j)\)</span>, so every entry must be checked.</li>
+<li><strong>SPD <span class="math inline">\(A\)</span>:</strong> Every <span class="math inline">\(2 \times 2\)</span> principal submatrix <span class="math inline">\(\begin{pmatrix} A_{ii} &amp; A_{ij} \\ A_{ji} &amp; A_{jj} \end{pmatrix}\)</span> is SPD, so by symmetry (<span class="math inline">\(A_{ji} = A_{ij}\)</span>) its determinant is strictly positive: <span class="math display">\[
+A_{ii} A_{jj} - A_{ij}^2 &gt; 0
+\quad\Longleftrightarrow\quad
+|A_{ij}| &lt; \sqrt{A_{ii} A_{jj}}.
+\]</span> Hence a large off-diagonal entry <span class="math inline">\(|A_{ij}|\)</span> forces <span class="math inline">\(A_{ii} A_{jj}\)</span> to be large; large entries cannot hide behind small diagonal entries, making subquadratic entry-based approximation possible in principle.</li>
+</ul>
+<div class="math-theorem definition" data-callout="definition">
+<div class="theorem-header">
+<p><span class="theorem-badge">Definition</span><span class="theorem-title">Nyström Approximation</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> be SPD and choose a landmark index set <span class="math inline">\(I \subseteq \{1, \dots, m\}\)</span> of size <span class="math inline">\(k = |I|\)</span> (written <span class="math inline">\(\#I\)</span> in the source). The <strong>Nyström approximation</strong> of <span class="math inline">\(A\)</span> based on <span class="math inline">\(I\)</span> is the rank-<span class="math inline">\(|I|\)</span> matrix <span class="math display">\[
+\widehat{A}_I := A_{:, I} A_{II}^{-1} A_{I, :}.
+\]</span> <em>(If <span class="math inline">\(A\)</span> is symmetric positive semidefinite and <span class="math inline">\(A_{II}\)</span> is singular, replace <span class="math inline">\(A_{II}^{-1}\)</span> with the pseudoinverse <span class="math inline">\(A_{II}^+\)</span>.)</em></p>
+</div>
+</div>
+<p>Without loss of generality, symmetrically permute rows and columns so that <span class="math inline">\(I = \{1, \dots, k\}\)</span> and <span class="math inline">\(I^c = \{k+1, \dots, m\}\)</span>, and partition <span class="math inline">\(A = \begin{pmatrix} A_{11} &amp; A_{12} \\ A_{21} &amp; A_{22} \end{pmatrix}\)</span> with <span class="math inline">\(A_{11} = A_{II}\)</span> and <span class="math inline">\(A_{21} = A_{12}^T\)</span>. Then <span class="math display">\[
+A_{:, I} A_{II}^{-1} A_{I, :}
+=
+\begin{pmatrix}
+A_{11} \\
+A_{21}
+\end{pmatrix}
+A_{11}^{-1}
+\begin{pmatrix}
+A_{11} &amp; A_{12}
+\end{pmatrix}
+=
+\begin{pmatrix}
+A_{11} &amp; A_{12} \\
+A_{21} &amp; A_{21} A_{11}^{-1} A_{12}
+\end{pmatrix},
+\]</span> so the approximation error is supported entirely on <span class="math inline">\(I^c \times I^c\)</span> and equals <strong>the Schur complement</strong> of <span class="math inline">\(A_{11}\)</span> in <span class="math inline">\(A\)</span>: <span class="math display">\[
+A - A_{:, I} A_{II}^{-1} A_{I, :}
+=
+\begin{pmatrix}
+0 &amp; 0 \\
+0 &amp; A_{22} - A_{21} A_{11}^{-1} A_{12}
+\end{pmatrix}.
+\]</span></p>
+<h3 data-original-heading="23.2.2 Probabilistic Interpretation via Gaussian Conditioning" id="probabilistic-interpretation-via-gaussian-conditioning">23.2.2 Probabilistic Interpretation via Gaussian Conditioning</h3>
+<!-- Source: Lecture 23.pdf, p. 3 (top). -->
+<p>The Nyström approximation and its Schur-complement error have an exact statistical meaning in terms of multivariate Gaussian vectors.</p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Gaussian Conditioning Interpretation of Nyström</span></p>
+</div>
+<div class="theorem-content">
+<p>Let <span class="math inline">\(X \sim \mathcal{N}(\nu, A)\)</span> be a Gaussian random vector in <span class="math inline">\(\mathbb{R}^m\)</span> with mean <span class="math inline">\(\nu \in \mathbb{R}^m\)</span> and SPD covariance matrix <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span>. For any index set <span class="math inline">\(I \subseteq \{1, \dots, m\}\)</span>, define the conditional-expectation predictor <span class="math display">\[
+\widehat{X} := \mathbb{E}[X \mid X_I] = \nu + A_{:, I} A_{II}^{-1} (X_I - \nu_I).
+\]</span> Then:</p>
+<ol type="1">
+<li><span class="math inline">\(\widehat{X}\)</span> agrees with <span class="math inline">\(X\)</span> on <span class="math inline">\(I\)</span> (<span class="math inline">\(\widehat{X}_I = X_I\)</span>) and approximates <span class="math inline">\(X_{I^c}\)</span> by the optimal deterministic (affine, or linear when <span class="math inline">\(\nu = 0\)</span>) function of <span class="math inline">\(X_I\)</span>, <span class="math display">\[
+\widehat{X}_{I^c} = \nu_{I^c} + A_{I^c, I} A_{II}^{-1}(X_I - \nu_I).
+\]</span></li>
+<li>The covariance of the predictor <span class="math inline">\(\widehat{X}\)</span> is the <strong>Nyström approximation</strong> <span class="math inline">\(\widehat{A}_I\)</span>: <span class="math display">\[
+\operatorname{Cov}(\widehat{X}) = A_{:, I} A_{II}^{-1} A_{I, :}.
+\]</span></li>
+<li>The <strong>Nyström error matrix</strong> is the <strong>conditional covariance</strong> of <span class="math inline">\(X\)</span> given <span class="math inline">\(X_I\)</span> (equivalently, the covariance of the prediction residual <span class="math inline">\(X - \widehat{X}\)</span>): <span class="math display">\[
+\operatorname{Cov}(X \mid X_I)
+= \operatorname{Cov}(X - \widehat{X})
+= A - A_{:, I} A_{II}^{-1} A_{I, :}.
+\]</span></li>
+</ol>
+</div>
+</div>
+<p><strong>Proof:</strong> By direct multiplication using <span class="math inline">\(\operatorname{Cov}(X_I) = A_{II}\)</span> and <span class="math inline">\(A_{:, I}^T = A_{I, :}\)</span>, <span class="math display">\[
+\operatorname{Cov}(\widehat{X})
+= A_{:, I} A_{II}^{-1} \operatorname{Cov}(X_I) A_{II}^{-1} A_{I, :}
+= A_{:, I} A_{II}^{-1} A_{II} A_{II}^{-1} A_{I, :}
+= A_{:, I} A_{II}^{-1} A_{I, :}.
+\]</span> Next, let <span class="math inline">\(R := X - \widehat{X} = (X - \nu) - A_{:, I} A_{II}^{-1}(X_I - \nu_I)\)</span> be the prediction residual. Its cross-covariance with <span class="math inline">\(X_I\)</span> vanishes identically: <span class="math display">\[
+\operatorname{Cov}(R, X_I)
+= \operatorname{Cov}(X, X_I) - A_{:, I} A_{II}^{-1} \operatorname{Cov}(X_I, X_I)
+= A_{:, I} - A_{:, I} A_{II}^{-1} A_{II}
+= 0.
+\]</span> Because <span class="math inline">\((R, X_I)\)</span> is jointly Gaussian, zero cross-covariance implies that <span class="math inline">\(R\)</span> is <strong>independent</strong> of <span class="math inline">\(X_I\)</span> (and hence also independent of <span class="math inline">\(\widehat{X}\)</span>, which is a deterministic function of <span class="math inline">\(X_I\)</span>). Therefore:</p>
+<ul>
+<li>Conditional on <span class="math inline">\(X_I\)</span>, <span class="math inline">\(X = \widehat{X} + R\)</span> has mean <span class="math inline">\(\widehat{X}\)</span> and covariance <span class="math inline">\(\operatorname{Cov}(X \mid X_I) = \operatorname{Cov}(R \mid X_I) = \operatorname{Cov}(R)\)</span>.</li>
+<li>Because <span class="math inline">\(X = \widehat{X} + R\)</span> with <span class="math inline">\(\widehat{X} \perp R\)</span>, covariances add: <span class="math inline">\(A = \operatorname{Cov}(X) = \operatorname{Cov}(\widehat{X}) + \operatorname{Cov}(R)\)</span>, yielding <span class="math display">\[
+\operatorname{Cov}(X \mid X_I)
+= \operatorname{Cov}(R)
+= A - \operatorname{Cov}(\widehat{X})
+= A - A_{:, I} A_{II}^{-1} A_{I, :}. \quad \square
+\]</span></li>
+</ul>
+<div class="math-theorem remark" data-callout="remark">
+<div class="theorem-header">
+<p><span class="theorem-badge">Remark</span><span class="theorem-title">Choosing <span class="math inline">\(I\)</span> as experimental design</span></p>
+</div>
+<div class="theorem-content">
+<p>Taking traces in <span class="math inline">\(\operatorname{Cov}(X - \widehat{X}) = A - \widehat{A}_I\)</span> shows that <span class="math display">\[
+\operatorname{tr}(A - \widehat{A}_I)
+= \sum_{j \in I^c} \operatorname{Var}(X_j \mid X_I)
+= \mathbb{E}\bigl[\|X - \widehat{X}\|_2^2\bigr].
+\]</span> Thus picking a good Nyström landmark set <span class="math inline">\(I\)</span> is equivalent to selecting a small subset of variables <span class="math inline">\(X_I\)</span> that best predicts all remaining variables <span class="math inline">\(X_{I^c}\)</span> through a deterministic formula!</p>
+</div>
+</div>
+<h2 data-original-heading="23.3 Column Subset Selection: Uniform Sampling vs.&nbsp;Leverage Scores" id="column-subset-selection-uniform-sampling-vs.-leverage-scores">23.3 Column Subset Selection: Uniform Sampling vs.&nbsp;Leverage Scores</h2>
+<!-- Source: Lecture 23.pdf, p. 3 (bottom). -->
+<p>The central algorithmic question for the Nyström method is <strong>column subset selection</strong>: <em>how should we choose the landmark set <span class="math inline">\(I \subseteq \{1, \dots, m\}\)</span>?</em></p>
+<h3 data-original-heading="23.3.1 Uniform Random Sampling and the Imbalanced-Cluster Failure Mode" id="uniform-random-sampling-and-the-imbalanced-cluster-failure-mode">23.3.1 Uniform Random Sampling and the Imbalanced-Cluster Failure Mode</h3>
+<!-- Source: Lecture 23.pdf, p. 3. -->
+<ul>
+<li><strong>First attempt — uniform random sampling:</strong> Draw <span class="math inline">\(k\)</span> indices <span class="math inline">\(I\)</span> uniformly at random from <span class="math inline">\(\{1, \dots, m\}\)</span>.</li>
+<li><strong>Intuition:</strong> If many variables are strongly correlated (forming a large cluster), uniform sampling has a high probability of picking at least one representative from that group, which then accurately predicts the rest of the group.</li>
+<li><strong>Problem:</strong> Uniform sampling is <strong>suboptimal when clusters have very different sizes</strong>.</li>
+</ul>
+<p><strong>Smiley-face kernel example:</strong> Consider a two-dimensional point cloud <span class="math inline">\(\{x_1, \dots, x_m\} \subset \mathbb{R}^2\)</span> forming a smiley face, with associated Gaussian RBF kernel matrix <span class="math display">\[
+A_{ij} = \exp\!\left( -\frac{\|x_i - x_j\|_2^2}{2\sigma^2} \right)
+\]</span> (where <span class="math inline">\(\sigma &gt; 0\)</span> is small compared to the separation between the eyes and the rest of the face):</p>
+<pre class="text"><code>          x --- x
+       x'         'x
+      /   (o)  (o)   \        o  : "eyes" — 10^2 points (small clusters)
+     x                x       ─/ : outer face + smile — 10^4 points (large clusters)
+      \    \____/    /        x  : uniformly sampled landmarks (all land on face/smile;
+       x.   x      .x              the "eyes" are missed =&gt; suboptimal approximation!)
+          'x---x'</code></pre>
+<ul>
+<li>The outer boundary and smile contain <strong><span class="math inline">\(10^4\)</span> points</strong>, whereas the two eyes contain only <strong><span class="math inline">\(10^2\)</span> points</strong> total (<span class="math inline">\(\approx 1\%\)</span> of the dataset).</li>
+<li>Under uniform sampling of a modest number <span class="math inline">\(k\)</span> of landmarks (say <span class="math inline">\(k = 10\)</span> or <span class="math inline">\(20\)</span>), each draw lands in the eyes with probability only <span class="math inline">\(\frac{10^2}{10^4 + 10^2} \approx 0.0099\)</span>, so with high probability <strong>every landmark falls on the face/smile and the “eyes” are completely missed</strong>.</li>
+<li>Because the kernel bandwidth <span class="math inline">\(\sigma\)</span> is smaller than the distance from the eyes to the boundary, points on the face/smile have negligible correlation with the eyes. Consequently, the eyes contribute two distinct, substantial eigenmodes (eigenvalues on the order of the number of points in each eye) that remain completely unapproximated in the Schur complement <span class="math inline">\(A - \widehat{A}_I\)</span>, making uniform sampling severely suboptimal.</li>
+</ul>
+<h3 data-original-heading="23.3.2 Importance Reweighting and Leverage Scores" id="importance-reweighting-and-leverage-scores">23.3.2 Importance Reweighting and Leverage Scores</h3>
+<!-- Source: Lecture 23.pdf, p. 3 (bottom). -->
+<ul>
+<li><strong>Idea:</strong> Instead of uniform probabilities <span class="math inline">\(1/m\)</span>, modify the sampling weights to account for each column’s <strong>“influence”</strong> (how strongly column <span class="math inline">\(i\)</span> contributes to the dominant spectral subspace of <span class="math inline">\(A\)</span>).</li>
+<li><strong>Leverage scores:</strong> This leads to <strong>statistical leverage scores</strong> (and <strong>ridge leverage scores</strong> for kernel matrices). Informally, if <span class="math inline">\(U_k \in \mathbb{R}^{m\times k}\)</span> spans the top-<span class="math inline">\(k\)</span> eigenspace of <span class="math inline">\(A\)</span>, the <span class="math inline">\(i\)</span>-th leverage score is <span class="math inline">\(\ell_i = \|(U_k)_{i,:}\|_2^2\)</span> (for ridge regularization <span class="math inline">\(\lambda &gt; 0\)</span>, the ridge leverage score is <span class="math inline">\(\ell_i^{(\lambda)} = [A (A + \lambda I)^{-1}]_{ii}\)</span>).
+<ul>
+<li>Every cluster representing a distinct eigenmode contributes roughly <span class="math inline">\(1\)</span> unit of <em>total</em> leverage score regardless of whether it contains <span class="math inline">\(10^4\)</span> points or <span class="math inline">\(10^2\)</span> points.</li>
+<li>Consequently, each individual point in the <span class="math inline">\(10^2\)</span>-point eyes carries <span class="math inline">\(\sim 100\times\)</span> higher leverage score than a point on the <span class="math inline">\(10^4\)</span>-point boundary, restoring balanced sampling across clusters of unequal size.</li>
+</ul></li>
+<li><strong>Practical catch:</strong> Exact leverage scores require knowing the dominant eigenspace (or matrix inverse) of <span class="math inline">\(A\)</span>, which is at least as hard as the low-rank approximation problem itself! This motivates <strong>adaptive, sequential</strong> selection methods—starting with <strong>pivoted Cholesky</strong>.</li>
+</ul>
+<h2 data-original-heading="23.4 Nyström and Pivoted Cholesky" id="nyström-and-pivoted-cholesky">23.4 Nyström and Pivoted Cholesky</h2>
+<!-- Source: Lecture 23.pdf, p. 4. -->
+<p>We have already seen another algorithm that produces the exact same Schur complement: <strong>Cholesky factorization</strong> (Lecture 9, Section 9.8).</p>
+<h3 data-original-heading="23.4.1 Exact Equivalence of Partial Cholesky and Nyström" id="exact-equivalence-of-partial-cholesky-and-nyström">23.4.1 Exact Equivalence of Partial Cholesky and Nyström</h3>
+<!-- Source: Lecture 23.pdf, p. 4 (top). -->
+<p>Let <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> be SPD and assume (without loss of generality, after symmetrically permuting rows and columns) that the first <span class="math inline">\(k\)</span> pivots are <span class="math inline">\(I = \{1, \dots, k\}\)</span>. Partition <span class="math inline">\(A\)</span> and its full lower-triangular Cholesky factor <span class="math inline">\(L\)</span> (<span class="math inline">\(A = L L^T\)</span>) conformably as <span class="math display">\[
+A =
+\begin{pmatrix}
+A_{11} &amp; A_{12} \\
+A_{21} &amp; A_{22}
+\end{pmatrix},
+\qquad
+L =
+\begin{pmatrix}
+L_{11} &amp; 0 \\
+L_{21} &amp; L_{22}
+\end{pmatrix},
+\]</span> where <span class="math inline">\(L_{11} \in \mathbb{R}^{k\times k}\)</span> and <span class="math inline">\(L_{22} \in \mathbb{R}^{(m-k)\times(m-k)}\)</span> are lower triangular and <span class="math inline">\(L_{21} \in \mathbb{R}^{(m-k)\times k}\)</span>. By block Cholesky (Lecture 9, Section 9.8), <span class="math inline">\(A_{11} = L_{11} L_{11}^T\)</span>, <span class="math inline">\(A_{21} = L_{21} L_{11}^T\)</span> (so <span class="math inline">\(L_{21} = A_{21} L_{11}^{-T}\)</span> and <span class="math inline">\(L_{21} L_{21}^T = A_{21} A_{11}^{-1} A_{12}\)</span>), and <span class="math inline">\(L_{22} L_{22}^T = A_{22} - A_{21} A_{11}^{-1} A_{12} =: S\)</span>.</p>
+<p>After <strong><span class="math inline">\(k\)</span> steps of Cholesky factorization</strong>, the first <span class="math inline">\(k\)</span> columns of <span class="math inline">\(L\)</span> form a lower-trapezoidal block <span class="math inline">\(\begin{pmatrix} L_{11} \\ L_{21} \end{pmatrix}\)</span>, and <span class="math inline">\(A\)</span> factors as <span class="math display">\[
+A
+=
+\underbrace{\begin{pmatrix} L_{11} &amp; 0 \\ L_{21} &amp; I_{m-k} \end{pmatrix}}_{\text{trapezoidal } L_{:,1:k} \text{ and } I_{m-k}}
+\begin{pmatrix}
+I_k &amp; 0 \\
+0 &amp; A_{22} - A_{21} A_{11}^{-1} A_{12}
+\end{pmatrix}
+\begin{pmatrix} L_{11} &amp; 0 \\ L_{21} &amp; I_{m-k} \end{pmatrix}^T
+=
+\underbrace{\begin{pmatrix} L_{11} &amp; 0 \\ L_{21} &amp; L_{22} \end{pmatrix}}_{L}
+\underbrace{\begin{pmatrix} L_{11} &amp; 0 \\ L_{21} &amp; L_{22} \end{pmatrix}^T}_{L^T}.
+\]</span> <em>(Multiplying out the middle factorization verifies immediately: <span class="math inline">\(\begin{pmatrix} L_{11} &amp; 0 \\ L_{21} &amp; S \end{pmatrix}\begin{pmatrix} L_{11}^T &amp; L_{21}^T \\ 0 &amp; I_{m-k} \end{pmatrix} = \begin{pmatrix} L_{11} L_{11}^T &amp; L_{11} L_{21}^T \\ L_{21} L_{11}^T &amp; L_{21} L_{21}^T + S \end{pmatrix} = \begin{pmatrix} A_{11} &amp; A_{12} \\ A_{21} &amp; A_{22} \end{pmatrix} = A\)</span>.)</em></p>
+<p>Expanding <span class="math inline">\(L L^T = \sum_{j=1}^m L_{:, j} L_{:, j}^T\)</span> as a sum of rank-<span class="math inline">\(1\)</span> outer products splits <span class="math inline">\(A\)</span> into the first <span class="math inline">\(k\)</span> Cholesky outer products plus the remaining Schur complement: <span class="math display">\[
+\underbrace{\sum_{j=1}^k L_{:, j} L_{:, j}^T}_{= \, A_{:, I} A_{II}^{-1} A_{I, :}}
+\;+\;
+\begin{pmatrix}
+0 &amp; 0 \\
+0 &amp; A_{22} - A_{21} A_{11}^{-1} A_{12}
+\end{pmatrix}
+\;=\;
+\sum_{j=1}^m L_{:, j} L_{:, j}^T
+\;=\;
+L L^T
+\;=\;
+A.
+\]</span> Indeed, <span class="math display">\[
+\sum_{j=1}^k L_{:, j} L_{:, j}^T
+=
+\begin{pmatrix} L_{11} \\ L_{21} \end{pmatrix}
+\begin{pmatrix} L_{11}^T &amp; L_{21}^T \end{pmatrix}
+=
+\begin{pmatrix}
+L_{11} L_{11}^T &amp; L_{11} L_{21}^T \\
+L_{21} L_{11}^T &amp; L_{21} L_{21}^T
+\end{pmatrix}
+=
+\begin{pmatrix}
+A_{11} &amp; A_{12} \\
+A_{21} &amp; A_{21} A_{11}^{-1} A_{12}
+\end{pmatrix}
+=
+A_{:, I} A_{II}^{-1} A_{I, :}.
+\]</span></p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Equivalence of Nyström and Truncated Pivoted Cholesky</span></p>
+</div>
+<div class="theorem-content">
+<p>For any SPD matrix <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> and any pivot index set <span class="math inline">\(I = \{p_1, \dots, p_k\} \subseteq \{1, \dots, m\}\)</span>, running <span class="math inline">\(k\)</span> steps of Cholesky factorization with pivots <span class="math inline">\(p_1, \dots, p_k\)</span> produces a rank-<span class="math inline">\(k\)</span> approximation <span class="math inline">\(\sum_{j=1}^k L_{:, j} L_{:, j}^T\)</span> that is <strong>identical</strong> to the Nyström approximation <span class="math inline">\(\widehat{A}_I = A_{:, I} A_{II}^{-1} A_{I, :}\)</span>, with identical Schur-complement residual <span class="math inline">\(S^{(k)} := A - \widehat{A}_I\)</span>.</p>
+</div>
+</div>
+<h3 data-original-heading="23.4.2 Sequential Pivot Selection and the Diagonal Heuristic" id="sequential-pivot-selection-and-the-diagonal-heuristic">23.4.2 Sequential Pivot Selection and the Diagonal Heuristic</h3>
+<!-- Source: Lecture 23.pdf, p. 4 (bottom). -->
+<p>Because truncated Cholesky builds <span class="math inline">\(\widehat{A}_I\)</span> one rank-<span class="math inline">\(1\)</span> outer product at a time, we can <strong>select the index set <span class="math inline">\(I\)</span> sequentially</strong>.</p>
+<p>Let <span class="math inline">\(S = S^{(k)} := A - \widehat{A}_{I_k}\)</span> denote the full <span class="math inline">\(m \times m\)</span> residual (Schur-complement) matrix after <span class="math inline">\(k\)</span> iterations (with zero rows and columns on <span class="math inline">\(I_k\)</span>). Adding a new pivot <span class="math inline">\(p \notin I_k\)</span> (so <span class="math inline">\(S_{pp} &gt; 0\)</span>) performs one Cholesky elimination step on <span class="math inline">\(S\)</span> at pivot <span class="math inline">\(p\)</span>: the next Cholesky column is <span class="math inline">\(L_{:, k+1} = S_{:, p} / \sqrt{S_{pp}}\)</span>, and the updated residual for <span class="math inline">\(I_{k+1} = I_k \cup \{p\}\)</span> is <span class="math display">\[
+S^{(k+1)}
+= S - L_{:, k+1} L_{:, k+1}^T
+= S - S_{:, p} S_{pp}^{-1} S_{p, :}.
+\]</span></p>
+<ul>
+<li><strong>Ideal sequential objective:</strong> At each step, choose pivot <span class="math inline">\(p\)</span> to minimize (a chosen norm, such as the trace, spectral, or Frobenius norm of) the next residual <span class="math inline">\(S - S_{:, p} S_{pp}^{-1} S_{p, :}\)</span>. However, evaluating <span class="math inline">\(\operatorname{tr}\bigl(S - S_{:, p} S_{pp}^{-1} S_{p, :}\bigr) = \operatorname{tr}(S) - \|S_{:, p}\|_2^2 / S_{pp}\)</span> for every candidate <span class="math inline">\(p\)</span> would require access to all columns of <span class="math inline">\(S\)</span>—costing <span class="math inline">\(\Omega(m^2)\)</span> work!</li>
+<li><strong>Greedy diagonal heuristic:</strong> <strong>Keep selecting the column with the largest diagonal entry of <span class="math inline">\(S\)</span>:</strong> <span class="math display">\[
+p = \arg\max_{1 \le i \le m} S_{ii}.
+\]</span> Since <span class="math inline">\(S \succeq 0\)</span> implies <span class="math inline">\(|S_{ij}| \le \sqrt{S_{ii} S_{jj}} \le \max_\ell S_{\ell\ell}\)</span>, the entry of maximum magnitude in the entire residual matrix <span class="math inline">\(S\)</span> is guaranteed to sit on the diagonal. Choosing <span class="math inline">\(p = \arg\max_i S_{ii}\)</span> greedily zeroes out this largest residual entry (along with its entire row and column)—and, crucially, requires tracking only the <span class="math inline">\(m\)</span>-entry diagonal vector of <span class="math inline">\(S\)</span>.</li>
+</ul>
+<h2 data-original-heading="23.5 Greedily and Randomly Pivoted Cholesky" id="greedily-and-randomly-pivoted-cholesky">23.5 Greedily and Randomly Pivoted Cholesky</h2>
+<!-- Source: Lecture 23.pdf, p. 5. -->
+<h3 data-original-heading="23.5.1 Left-Looking Pivoted Cholesky in O(k^2 m) Time" id="left-looking-pivoted-cholesky-in-ok2-m-time">23.5.1 Left-Looking Pivoted Cholesky in <span class="math inline">\(O(k^2 m)\)</span> Time</h3>
+<!-- Source: Lecture 23.pdf, p. 5 (top and right). -->
+<p>A naive right-looking pivoted Cholesky implementation would form and update the entire <span class="math inline">\(m \times m\)</span> residual matrix <span class="math inline">\(S^{(k)}\)</span> at each iteration, requiring <span class="math inline">\(O(k m^2)\)</span> flops and <span class="math inline">\(O(m^2)\)</span> entry evaluations—defeating our subquadratic goal.</p>
+<p><strong>Key algorithmic idea:</strong> <strong>Perform the Cholesky column update left-looking, with the exception of the diagonal</strong>, which is updated right-looking at each step!</p>
+<p>Instead of permuting the rows of <span class="math inline">\(A\)</span>, we store the first <span class="math inline">\(k_{\max}\)</span> unpermuted factor columns in <span class="math inline">\(L \in \mathbb{R}^{m \times k_{\max}}\)</span> and maintain only the length-<span class="math inline">\(m\)</span> residual diagonal vector <span class="math inline">\(d = \operatorname{diag}(S^{(k)})\)</span>:</p>
+<ul>
+<li>Initially, <span class="math inline">\(S^{(0)} = A\)</span>, so <span class="math inline">\(d_i = A_{ii}\)</span> for <span class="math inline">\(i = 1, \dots, m\)</span> (cost: <span class="math inline">\(m\)</span> entry evaluations).</li>
+<li>At iteration <span class="math inline">\(k \in \{1, \dots, k_{\max}\}\)</span>:
+<ol type="1">
+<li>Select pivot <span class="math inline">\(p = \arg\max_{1 \le i \le m} d_i\)</span> (if <span class="math inline">\(d_p \le 0\)</span>, <span class="math inline">\(A\)</span> has already been factored exactly and we terminate).</li>
+<li>Read only the single column <span class="math inline">\(A_{:, p}\)</span> from <span class="math inline">\(A\)</span> (cost: <span class="math inline">\(m\)</span> entry evaluations).</li>
+<li>Reconstruct column <span class="math inline">\(p\)</span> of the current residual <span class="math inline">\(S^{(k-1)} = A - \sum_{j=1}^{k-1} L_{:, j} L_{:, j}^T\)</span> <strong>left-looking</strong> using the already computed columns <span class="math inline">\(L_{:, 1}, \dots, L_{:, k-1}\)</span>: <span class="math display">\[
+g_i := S^{(k-1)}_{i, p} = A_{i, p} - \sum_{j=1}^{k-1} L_{i, j} L_{p, j}
+\qquad \text{for all } i = 1, \dots, m.
+\]</span> In particular, <span class="math inline">\(g_p = S^{(k-1)}_{p, p} = d_p &gt; 0\)</span>, and for every previously chosen pivot <span class="math inline">\(i \in \{p_1, \dots, p_{k-1}\}\)</span> we automatically have <span class="math inline">\(g_i = S^{(k-1)}_{i, p} = 0\)</span> in exact arithmetic.</li>
+<li>Normalize to obtain the <span class="math inline">\(k\)</span>-th Cholesky column: <span class="math inline">\(L_{:, k} = g / \sqrt{g_p}\)</span>.</li>
+<li>Update only the residual <strong>diagonal</strong> right-looking: <span class="math display">\[
+d_i \longleftarrow d_i - L_{i, k}^2 = S^{(k-1)}_{i, i} - (L_{:, k} L_{:, k}^T)_{i, i} = S^{(k)}_{i, i}
+\qquad (i = 1, \dots, m).
+\]</span></li>
+</ol></li>
+</ul>
+<p>Writing this in Julia-style pseudocode (with the two bugs in the handwritten pseudocode corrected; see Corrections and Clarifications):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Left-Looking Greedily Pivoted Cholesky (real SPD matrix A in R^{m x m})</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">zeros</span>(m, k_max)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fu">diag</span>(A)                           <span class="co"># d[i] = S^{(0)}[i, i] = A[i, i]</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>k_max</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> <span class="fu">argmax</span>(d)                     <span class="co"># p = argmax_i d[i]</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> d[p] <span class="op">&lt;=</span> <span class="fl">0</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span>                         <span class="co"># exact factorization reached (numerical rank &lt; k_max)</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    L[<span class="op">:</span>, k] <span class="op">=</span> A[<span class="op">:</span>, p]                 <span class="co"># query column p of A (m entries)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>(k <span class="op">-</span> <span class="fl">1</span>)                 <span class="co"># left-looking subtraction of prior k - 1 columns</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>m                   <span class="co"># ALL i = 1:m (no i != j exclusion!)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>            L[i, k] <span class="op">-=</span> L[i, j] <span class="op">*</span> L[p, j]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    L[<span class="op">:</span>, k] <span class="op">/=</span> <span class="fu">sqrt</span>(L[p, k])          <span class="co"># normalize column k (note L[p, k] == d[p] in exact arith.)</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>m                       <span class="co"># right-looking update of the diagonal ONLY</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        d[i] <span class="op">=</span> <span class="fu">max</span>(<span class="fl">0.0</span>, d[i] <span class="op">-</span> L[i, k]<span class="op">^</span><span class="fl">2</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p><em>(For a Hermitian positive definite matrix over <span class="math inline">\(\mathbb{C}\)</span>, replace <code>L[i, j] * L[p, j]</code> with <code>L[i, j] * conj(L[p, j])</code> and <code>L[i, k]^2</code> with <code>abs2(L[i, k])</code>. The clamping <code>max(0.0, ...)</code> prevents tiny negative roundoff values in <span class="math inline">\(d\)</span>.)</em></p>
+<p><strong>Verification of correctness:</strong> By induction on <span class="math inline">\(k\)</span>, after <span class="math inline">\(k\)</span> iterations the factor columns satisfy <span class="math display">\[
+\sum_{j=1}^k L_{:, j} L_{:, j}^T = A_{:, I_k} A_{I_k, I_k}^{-1} A_{I_k, :},
+\qquad
+S^{(k)} = A - \sum_{j=1}^k L_{:, j} L_{:, j}^T,
+\qquad
+d_i = S^{(k)}_{ii} \quad (\forall\, i = 1, \dots, m),
+\]</span> where <span class="math inline">\(I_k = \{p_1, \dots, p_k\}\)</span> is the set of chosen pivots. Indeed, if <span class="math inline">\(P\)</span> is a permutation moving <span class="math inline">\((p_1, \dots, p_k)\)</span> to rows <span class="math inline">\((1, \dots, k)\)</span>, then <span class="math inline">\(P L_{:, 1:k}\)</span> is lower trapezoidal (since <span class="math inline">\(L_{p_r, k} = S^{(k-1)}_{p_r, p_k} / \sqrt{d_{p_k}} = 0\)</span> for every <span class="math inline">\(r &lt; k\)</span>) and equals the first <span class="math inline">\(k\)</span> columns of the Cholesky factor of <span class="math inline">\(P A P^T\)</span>.</p>
+<p><strong>Complexity analysis (for rank <span class="math inline">\(k = k_{\max}\)</span>):</strong></p>
+<ul>
+<li><strong>Entry evaluations:</strong> <span class="math inline">\(m\)</span> entries for the initial diagonal <span class="math inline">\(d = \operatorname{diag}(A)\)</span> plus <span class="math inline">\(m\)</span> entries per column <span class="math inline">\(A_{:, p}\)</span> over <span class="math inline">\(k\)</span> steps, for a total of <strong><span class="math inline">\((k + 1) m = O(k m)\)</span> entries</strong> (only <span class="math inline">\(k m\)</span> distinct entries if diagonal entries are reused).</li>
+<li><strong>Floating-point operations:</strong> Iteration <span class="math inline">\(r \in \{1, \dots, k\}\)</span> performs <span class="math inline">\(O(m)\)</span> work for pivot selection, normalization, and diagonal update, plus <span class="math inline">\(2 (r - 1) m\)</span> flops in the nested <span class="math inline">\((j, i)\)</span> loop. Summing over <span class="math inline">\(r = 1, \dots, k\)</span> gives <span class="math display">\[
+\sum_{r=1}^k O(r m) = O(k^2 m) \text{ flops}
+\]</span> and <span class="math inline">\(O(k m)\)</span> memory—strictly <strong>linear in <span class="math inline">\(m\)</span></strong> for fixed target rank <span class="math inline">\(k\)</span>!</li>
+</ul>
+<h3 data-original-heading="23.5.2 Failure Mode of Greedy Pivoting (Outliers) and Randomly Pivoted Cholesky" id="failure-mode-of-greedy-pivoting-outliers-and-randomly-pivoted-cholesky">23.5.2 Failure Mode of Greedy Pivoting (Outliers) and Randomly Pivoted Cholesky</h3>
+<!-- Source: Lecture 23.pdf, p. 5 (bottom left). -->
+<p>Despite its <span class="math inline">\(O(k^2 m)\)</span> speed and strong performance on smooth, uniform point clouds, <strong>greedily pivoted Cholesky has a severe failure mode</strong>:</p>
+<ul>
+<li><strong>Problem:</strong> Greedy pivoting <strong>can be confused by many outliers because multiplicity is not accounted for</strong>.</li>
+<li><strong>Spiral / outlier example:</strong> Consider a dataset with a dense cluster of points packed near the center and sparse outlier points spiraling outward (with inter-outlier spacing larger than the kernel lengthscale <span class="math inline">\(\sigma\)</span>):</li>
+</ul>
+<pre class="text"><code>          ^
+          |       x---.
+          |     .'  x  '.
+          |    x  .' * . x       *  : dense central cluster (many points;
+          |    |  | (o) | |           after 1 pivot, each has small d_i,
+          |    '.  '.x.' /            but huge collective trace sum_i d_i!)
+          |      'x----x'        x  : sparse outer spiral / outliers
+          +----------------&gt;          (each has d_i ≈ 1, multiplicity 1;
+                                      greedy argmax picks outliers repeatedly!)</code></pre>
+<ul>
+<li><p>Once a single pivot is selected in the dense central cluster (say <span class="math inline">\(10^4\)</span> points), the residual diagonal entries <span class="math inline">\(d_i\)</span> of the remaining cluster points drop from <span class="math inline">\(1\)</span> to a smaller value (say <span class="math inline">\(0.05\)</span>). Their <strong>collective</strong> trace contribution is still huge (<span class="math inline">\(10^4 \times 0.05 = 500\)</span>).</p></li>
+<li><p>Meanwhile, every isolated outlier on the outer spiral is far from all previously chosen pivots, so its diagonal entry stays <span class="math inline">\(d_{\text{out}} \approx 1\)</span>.</p></li>
+<li><p>Because <code>p = argmax_i d[i]</code> inspects only the <strong>single maximum</strong> entry and ignores how many points share a region, greedy pivoting wastes pivot after pivot picking isolated outliers (each reducing <span class="math inline">\(\operatorname{tr}(S)\)</span> by only <span class="math inline">\(\approx 1\)</span>) instead of refining the dense cluster!</p></li>
+<li><p><strong>Improvement — Randomly Pivoted Cholesky (RPCholesky):</strong> <strong>Replace <code>p = argmax_i d[i]</code> with random sampling with probability proportional to <span class="math inline">\(d\)</span>:</strong> <span class="math display">\[
+\mathbb{P}(p = i) = \frac{d_i}{\sum_{j=1}^m d_j}
+= \frac{S^{(k-1)}_{ii}}{\operatorname{tr}\bigl(S^{(k-1)}\bigr)}
+\qquad (i = 1, \dots, m).
+\]</span></p></li>
+</ul>
+<div class="math-theorem remark" data-callout="remark">
+<div class="theorem-header">
+<p><span class="theorem-badge">Remark</span><span class="theorem-title">Why sampling proportional to <span class="math inline">\(d\)</span> solves <em>both</em> failure modes</span></p>
+</div>
+<div class="theorem-content">
+<ol type="1">
+<li><strong>Resilience to outliers (multiplicity accounted for):</strong> In the spiral/outlier scenario above, <span class="math inline">\(10^4\)</span> central points with <span class="math inline">\(d_i = 0.05\)</span> carry total probability weight <span class="math inline">\(500\)</span>, whereas <span class="math inline">\(20\)</span> isolated outliers with <span class="math inline">\(d_i = 1\)</span> carry total weight <span class="math inline">\(20\)</span>. Sampling proportional to <span class="math inline">\(d\)</span> therefore selects from the dense cluster with probability <span class="math inline">\(500 / 520 \approx 96\%\)</span>, automatically weighting regions by <em>both</em> residual variance and point multiplicity!</li>
+<li><strong>Resilience to imbalanced clusters (smiley face of Section 23.3.1):</strong> On the smiley face (<span class="math inline">\(10^4\)</span> face/smile points, <span class="math inline">\(10^2\)</span> eye points), once a handful of landmarks are chosen along the face and smile, the residual diagonal entries <span class="math inline">\(d_i\)</span> on the face/smile drop rapidly toward <span class="math inline">\(0\)</span>, shrinking <span class="math inline">\(\sum_{i \in \text{face}} d_i\)</span>. The unsampled blue eye points retain <span class="math inline">\(d_i \approx 1\)</span>, so their share of the total probability mass <span class="math inline">\(\sum_j d_j\)</span> increases automatically until landmarks are drawn in both eyes.</li>
+<li><strong>Same <span class="math inline">\(O(k^2 m)\)</span> cost:</strong> Drawing <span class="math inline">\(p \propto d\)</span> costs only <span class="math inline">\(O(m)\)</span> work per iteration (computing the cumulative sum of <span class="math inline">\(d\)</span>), preserving the exact <span class="math inline">\(O(k^2 m)\)</span> flop count and <span class="math inline">\(O(k m)\)</span> entry-query complexity of left-looking pivoted Cholesky.</li>
+</ol>
+</div>
+</div>
+<h2 data-original-heading="23.6 Low-Rank Approximation from Matrix Multiplication and the Eckart–Young Theorem" id="low-rank-approximation-from-matrix-multiplication-and-the-eckartyoung-theorem">23.6 Low-Rank Approximation from Matrix Multiplication and the Eckart–Young Theorem</h2>
+<!-- Source: Lecture 23.pdf, p. 6. -->
+<h3 data-original-heading="23.6.1 The Block Matrix-Multiplication Oracle Model" id="the-block-matrix-multiplication-oracle-model">23.6.1 The Block Matrix-Multiplication Oracle Model</h3>
+<!-- Source: Lecture 23.pdf, p. 6 (top). -->
+<p>We now shift from entrywise access on SPD matrices to <strong>matrix-free (matmult) access</strong> on a general rectangular matrix <span class="math inline">\(B \in \mathbb{R}^{m\times n}\)</span> (or <span class="math inline">\(\mathbb{C}^{m\times n}\)</span>). Suppose <span class="math inline">\(B\)</span> is accessed <strong>only</strong> through block matrix-multiplication oracles of block width <span class="math inline">\(\ell \ge 1\)</span>: <span class="math display">\[
+\begin{aligned}
+\mathcal{W}_\ell &amp;: \mathbb{R}^{n\times \ell} \longrightarrow \mathbb{R}^{m\times \ell}, &amp; C &amp;\longmapsto B C, \\
+\mathcal{W}_\ell^* &amp;: \mathbb{R}^{m\times \ell} \longrightarrow \mathbb{R}^{n\times \ell}, &amp; C &amp;\longmapsto B^* C,
+\end{aligned}
+\]</span> where <span class="math inline">\(B^* = B^T\)</span> for real <span class="math inline">\(B\)</span> (and <span class="math inline">\(\mathcal{W}_\ell^*\)</span> is the adjoint of <span class="math inline">\(\mathcal{W}_\ell\)</span> under the Frobenius inner product <span class="math inline">\(\langle X, Y \rangle_F = \operatorname{tr}(X^* Y)\)</span>, since <span class="math inline">\(\langle BC, D \rangle_F = \operatorname{tr}(C^* B^* D) = \langle C, B^* D \rangle_F\)</span>).</p>
+<ul>
+<li><strong>Guiding question:</strong> How accurate a <strong>rank-<span class="math inline">\(k\)</span> approximation</strong> <span class="math inline">\(\bar B\)</span> of <span class="math inline">\(B\)</span> can we compute using <strong><span class="math inline">\(q\)</span> applications</strong> of <span class="math inline">\(\mathcal{W}_\ell\)</span> or <span class="math inline">\(\mathcal{W}_\ell^*\)</span>, and for what block size <span class="math inline">\(\ell\)</span>?</li>
+<li><strong>Natural parameter regime:</strong> <strong><span class="math inline">\(k \approx \ell\)</span> to <span class="math inline">\(q \ell\)</span></strong>.
+<ul>
+<li>Each oracle call produces <span class="math inline">\(\ell\)</span> new vectors, so <span class="math inline">\(q\)</span> applications can span a subspace of dimension at most <span class="math inline">\(O(q \ell)\)</span>.</li>
+<li>At one extreme (<span class="math inline">\(k \approx \ell\)</span>, e.g., randomized SVD / subspace iteration with <span class="math inline">\(\ell = k + p\)</span> for a small oversampling parameter <span class="math inline">\(p\)</span>), <span class="math inline">\(q\)</span> rounds iteratively sharpen a single <span class="math inline">\(\ell\)</span>-dimensional subspace.</li>
+<li>At the other extreme (<span class="math inline">\(k\)</span> up to <span class="math inline">\(\sim q \ell\)</span>, e.g., block Krylov / Lanczos methods, including single-vector methods with <span class="math inline">\(\ell = 1\)</span>), the subspace grows with every oracle call up to the total matvec budget <span class="math inline">\(q \ell\)</span>.</li>
+</ul></li>
+</ul>
+<h3 data-original-heading="23.6.2 Optimal Rank-k Benchmark: Truncated SVD and the Eckart–Young Theorem" id="optimal-rank-k-benchmark-truncated-svd-and-the-eckartyoung-theorem">23.6.2 Optimal Rank-<span class="math inline">\(k\)</span> Benchmark: Truncated SVD and the Eckart–Young Theorem</h3>
+<!-- Source: Lecture 23.pdf, p. 6 (bottom). -->
+<p>Before designing matmult-based low-rank algorithms (next lecture), we recall the theoretical gold standard against which any rank-<span class="math inline">\(k\)</span> approximation <span class="math inline">\(\bar B\)</span> is measured.</p>
+<p>Let <span class="math inline">\(B \in \mathbb{R}^{m\times n}\)</span> (or <span class="math inline">\(\mathbb{C}^{m\times n}\)</span>) have reduced singular value decomposition <span class="math display">\[
+B = U \Sigma V^* = \sum_{i=1}^r \sigma_i u_i v_i^*,
+\qquad
+r := \min(m, n),
+\qquad
+\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r \ge 0,
+\]</span> where <span class="math inline">\(U = [u_1, \dots, u_r] \in \mathbb{C}^{m\times r}\)</span> and <span class="math inline">\(V = [v_1, \dots, v_r] \in \mathbb{C}^{n\times r}\)</span> have orthonormal columns, <span class="math inline">\(\Sigma = \operatorname{diag}(\sigma_1, \dots, \sigma_r)\)</span>, and we adopt the convention <span class="math inline">\(\sigma_i := 0\)</span> for <span class="math inline">\(i &gt; r\)</span>. For any integer <span class="math inline">\(0 \le k \le r\)</span>, the <strong>rank-<span class="math inline">\(k\)</span> truncated SVD</strong> of <span class="math inline">\(B\)</span> sets all but the <span class="math inline">\(k\)</span> largest singular values to zero: <span class="math display">\[
+B_k := \sum_{i=1}^k \sigma_i u_i v_i^*.
+\]</span></p>
+<div class="math-theorem theorem" data-callout="theorem">
+<div class="theorem-header">
+<p><span class="theorem-badge">Theorem</span><span class="theorem-title">Eckart–Young Theorem (Best Rank-<span class="math inline">\(k\)</span> Approximation)</span></p>
+</div>
+<div class="theorem-content">
+<p>For any matrix <span class="math inline">\(B \in \mathbb{C}^{m\times n}\)</span> (or <span class="math inline">\(\mathbb{R}^{m\times n}\)</span>) and any integer <span class="math inline">\(k \ge 0\)</span>, the truncated SVD <span class="math inline">\(B_k\)</span> achieves the minimum rank-<span class="math inline">\(k\)</span> approximation error in both the spectral norm and the Frobenius norm: <span class="math display">\[
+\min_{\operatorname{rk}(\bar B) \le k} \| B - \bar B \|_2^2 = \sigma_{k+1}^2,
+\qquad
+\min_{\operatorname{rk}(\bar B) \le k} \| B - \bar B \|_F^2 = \sum_{i &gt; k} \sigma_i^2.
+\]</span> <em>(Here <span class="math inline">\(\operatorname{rk}(\bar B) := \operatorname{rank}(\bar B)\)</span> and the sum <span class="math inline">\(\sum_{i &gt; k} \sigma_i^2\)</span> runs over <span class="math inline">\(i = k+1, \dots, \min(m, n)\)</span>, equaling <span class="math inline">\(0\)</span> when <span class="math inline">\(k \ge \operatorname{rank}(B)\)</span>.)</em></p>
+</div>
+</div>
+<p><strong>Proof</strong> <em>(supplied for completeness)</em>:</p>
+<p>If <span class="math inline">\(k \ge r = \min(m, n)\)</span>, then <span class="math inline">\(\operatorname{rank}(B) \le k\)</span>, so <span class="math inline">\(\bar B = B_k = B\)</span> achieves <span class="math inline">\(0 = \sigma_{k+1}^2 = \sum_{i &gt; k} \sigma_i^2\)</span>. Assume henceforth that <span class="math inline">\(0 \le k &lt; r\)</span>.</p>
+<ol type="1">
+<li><p><strong>Achievability (<span class="math inline">\(\bar B = B_k\)</span>):</strong> Clearly <span class="math inline">\(\operatorname{rank}(B_k) \le k\)</span>, and <span class="math display">\[
+B - B_k = \sum_{i=k+1}^r \sigma_i u_i v_i^* = U \operatorname{diag}(0, \dots, 0, \sigma_{k+1}, \dots, \sigma_r) V^*.
+\]</span> By unitary invariance of both the spectral and Frobenius norms, <span class="math display">\[
+\|B - B_k\|_2^2 = \sigma_{k+1}^2,
+\qquad
+\|B - B_k\|_F^2 = \sum_{i=k+1}^r \sigma_i^2.
+\]</span></p></li>
+<li><p><strong>Lower bound in the spectral norm:</strong> Let <span class="math inline">\(\bar B \in \mathbb{C}^{m\times n}\)</span> be any matrix with <span class="math inline">\(\operatorname{rank}(\bar B) \le k\)</span>. By the rank–nullity theorem, <span class="math inline">\(\dim\ker(\bar B) = n - \operatorname{rank}(\bar B) \ge n - k\)</span>. Consider the <span class="math inline">\((k + 1)\)</span>-dimensional subspace <span class="math inline">\(W := \operatorname{span}\{v_1, \dots, v_{k+1}\} \subseteq \mathbb{C}^n\)</span>. Because <span class="math display">\[
+\dim\ker(\bar B) + \dim W \ge (n - k) + (k + 1) = n + 1 &gt; n,
+\]</span> the intersection <span class="math inline">\(\ker(\bar B) \cap W\)</span> contains a unit vector <span class="math inline">\(x\)</span> (<span class="math inline">\(\|x\|_2 = 1\)</span>). Expand <span class="math inline">\(x = \sum_{i=1}^{k+1} c_i v_i\)</span> with <span class="math inline">\(\sum_{i=1}^{k+1} |c_i|^2 = 1\)</span>. Since <span class="math inline">\(\bar B x = 0\)</span> and <span class="math inline">\(u_1, \dots, u_{k+1}\)</span> are orthonormal, <span class="math display">\[
+\|B - \bar B\|_2^2
+\ge \|(B - \bar B) x\|_2^2
+= \|B x\|_2^2
+= \left\| \sum_{i=1}^{k+1} \sigma_i c_i u_i \right\|_2^2
+= \sum_{i=1}^{k+1} \sigma_i^2 |c_i|^2
+\ge \sigma_{k+1}^2 \sum_{i=1}^{k+1} |c_i|^2
+= \sigma_{k+1}^2.
+\]</span></p></li>
+<li><p><strong>Lower bound in the Frobenius norm:</strong> Let <span class="math inline">\(\bar B \in \mathbb{C}^{m\times n}\)</span> have <span class="math inline">\(\operatorname{rank}(\bar B) \le k\)</span>, and set <span class="math inline">\(Z := B - \bar B\)</span>. For each <span class="math inline">\(j \in \{1, \dots, r - k\}\)</span>, let <span class="math inline">\(Z_{j-1}\)</span> be the rank-<span class="math inline">\((j - 1)\)</span> truncated SVD of <span class="math inline">\(Z\)</span> (with <span class="math inline">\(Z_0 = 0\)</span>), so <span class="math inline">\(\|Z - Z_{j-1}\|_2 = \sigma_j(Z)\)</span>. By subadditivity of rank, <span class="math display">\[
+\operatorname{rank}(Z_{j-1} + \bar B)
+\le \operatorname{rank}(Z_{j-1}) + \operatorname{rank}(\bar B)
+\le (j - 1) + k
+= j + k - 1.
+\]</span> Applying the spectral-norm lower bound from Step 2 (at rank <span class="math inline">\(j + k - 1\)</span>) to <span class="math inline">\(Z_{j-1} + \bar B\)</span> yields Weyl’s singular-value inequality for rank-<span class="math inline">\(k\)</span> perturbations: <span class="math display">\[
+\sigma_{j+k}(B)
+\le \bigl\| B - (Z_{j-1} + \bar B) \bigr\|_2
+= \| Z - Z_{j-1} \|_2
+= \sigma_j(Z)
+= \sigma_j(B - \bar B)
+\qquad (j = 1, \dots, r - k).
+\]</span> Squaring and summing over <span class="math inline">\(j = 1, \dots, r - k\)</span> gives <span class="math display">\[
+\|B - \bar B\|_F^2
+= \sum_{j=1}^r \sigma_j(B - \bar B)^2
+\ge \sum_{j=1}^{r-k} \sigma_j(B - \bar B)^2
+\ge \sum_{j=1}^{r-k} \sigma_{j+k}(B)^2
+= \sum_{i=k+1}^r \sigma_i^2. \quad \square
+\]</span></p></li>
+</ol>
+<p><em>(For real <span class="math inline">\(B \in \mathbb{R}^{m\times n}\)</span>, the truncated SVD <span class="math inline">\(B_k\)</span> is itself real, so the minimum over real rank-<span class="math inline">\(\le k\)</span> matrices equals the minimum over complex rank-<span class="math inline">\(\le k\)</span> matrices.)</em></p>
+<h2 data-original-heading="Corrections and Clarifications to the Source" id="corrections-and-clarifications-to-the-source">23.7 Corrections and Clarifications to the Source</h2>
+<ul>
+<li><strong>Page 1:</strong>
+<ol type="1">
+<li>Under both <span class="math inline">\(\operatorname{Lan\text{-}FA}_k\)</span> and <span class="math inline">\(\operatorname{Lan\text{-}QF}_k\)</span>, the handwritten shorthand <code>optim for deg(f) &lt; k</code> means <strong>exact</strong> for polynomials of the stated degree, and for <strong><span class="math inline">\(\operatorname{Lan\text{-}QF}_k\)</span></strong> the degree bound is mistakenly written <code>&lt; k</code> instead of <strong><code>&lt; 2k</code></strong> (compare Lecture 22, Section 22.4).</li>
+<li>In the Gaussian kernel formula <span class="math inline">\(K_{ij} = \exp\bigl(-\|x_i - x_j\|_2^2 / \ell^2\bigr)\)</span>, the minus sign between <span class="math inline">\(x_i\)</span> and <span class="math inline">\(x_j\)</span> is omitted/compressed in the handwritten numerator, and the denominator is written hastily as <span class="math inline">\(\ell^2\)</span>.</li>
+<li>In the pediatric-patient recap, <span class="math inline">\(\text{Age}^2\)</span> is shorthand for the squared norm <span class="math inline">\(\|a\|_2^2 = \sum_{j=1}^m a_j^2\)</span> of the centered age vector across <span class="math inline">\(m\)</span> patients.</li>
+<li>The spectral-decay plot at the bottom right labels the vertical axis <span class="math inline">\(s_i\)</span> (singular values, whereas Lecture 22, p.&nbsp;5 plotted eigenvalues <span class="math inline">\(\lambda_i(B^* B)\)</span> against <span class="math inline">\(\mu\)</span>).</li>
+</ol></li>
+<li><strong>Page 2:</strong>
+<ol type="1">
+<li>Page 2 reproduces Lecture 22, p.&nbsp;6 verbatim (with an orange divider inserted above the Schur-complement calculation) and retains the same opening typo <code>L.R. aprox. in &lt;&lt; m cost?</code>; for an <span class="math inline">\(m \times m\)</span> matrix with <span class="math inline">\(m^2\)</span> entries, the target is subquadratic cost <strong><span class="math inline">\(\ll m^2\)</span></strong>.</li>
+</ol></li>
+<li><strong>Page 3:</strong>
+<ol type="1">
+<li>At the top of the page, the Gaussian conditional-covariance formula writes <span class="math inline">\(A - A_{:, I} A_{II} A_{I, :}\)</span>, <strong>omitting the inverse exponent <code>-1</code></strong> on <span class="math inline">\(A_{II}^{-1}\)</span>. The mean parameter inside <span class="math inline">\(\mathcal{N}(\nu, A)\)</span> is written like <span class="math inline">\(v\)</span> (or an open <span class="math inline">\(0\)</span>); the conditional-covariance identity holds for any mean <span class="math inline">\(\nu \in \mathbb{R}^m\)</span> (in particular <span class="math inline">\(\nu = 0\)</span>), and the complete derivation is supplied in Section 23.2.2.</li>
+<li>In the smiley-face RBF kernel formula, the source writes <span class="math inline">\(A_{ij} = \exp\bigl(\frac{\|x_i - x_j\|^2}{2\sigma^2}\bigr)\)</span>, <strong>omitting the minus sign</strong> in the exponent (without the minus sign, <span class="math inline">\(A_{ij} &gt; 1\)</span> for <span class="math inline">\(x_i \ne x_j\)</span> while <span class="math inline">\(A_{ii} = 1\)</span>, so <span class="math inline">\(A\)</span> is not even positive semidefinite!), and the second subscript <span class="math inline">\(j\)</span> in <span class="math inline">\(x_i - x_j\)</span> visually resembles <span class="math inline">\(i\)</span>. The corrected SPD Gaussian kernel is <span class="math inline">\(A_{ij} = \exp\bigl(-\|x_i - x_j\|_2^2 / (2\sigma^2)\bigr)\)</span>.</li>
+</ol></li>
+<li><strong>Page 4:</strong>
+<ol type="1">
+<li>In the outer-product decomposition, the lower summation index <span class="math inline">\(j = 1\)</span> in <span class="math inline">\(\sum_{j=1}^k\)</span> and <span class="math inline">\(\sum_{j=1}^m\)</span> is written quickly so that <code>=</code> resembles <code>-</code>, and the block entry <span class="math inline">\(A_{22}\)</span> in the second line slightly resembles <span class="math inline">\(A_{23}\)</span>.</li>
+<li>The implicit assumptions that <span class="math inline">\(A\)</span> is real SPD (use <span class="math inline">\(L^*\)</span> over <span class="math inline">\(\mathbb{C}\)</span>) and that the first <span class="math inline">\(k\)</span> pivots have been symmetrically permuted to <span class="math inline">\(I = \{1, \dots, k\}\)</span> are stated explicitly, along with the algebraic verification that <span class="math inline">\(\sum_{j=1}^k L_{:, j} L_{:, j}^T = A_{:, I} A_{II}^{-1} A_{I, :}\)</span>.</li>
+<li>In “choose pivot <span class="math inline">\(p\)</span> to minim <span class="math inline">\(S - S_{:, p} S_{pp}^{-1} S_{p, :}\)</span>,” we clarify that one minimizes a matrix norm (e.g., trace, spectral, or Frobenius norm) of the updated Schur-complement residual.</li>
+</ol></li>
+<li><strong>Page 5:</strong>
+<ol type="1">
+<li><strong>Critical bug in the <code>Left-Looking Chol</code> pseudocode:</strong> The inner row loop is written <code>For i = 1:m, i != j</code>. Excluding <code>i = j</code> is incorrect: because <code>L[:, k]</code> was initialized to <code>A[:, p]</code>, skipping any index <span class="math inline">\(i\)</span> fails to subtract <span class="math inline">\(L_{i, j} L_{p, j}\)</span> at that entry, leaving <span class="math inline">\(A_{i, p}\)</span> uncancelled (in particular, failing to zero out previously pivoted rows <span class="math inline">\(p_1, \dots, p_{k-1}\)</span> and corrupting both <span class="math inline">\(L_{:, k}\)</span> and <span class="math inline">\(d\)</span>, even driving <span class="math inline">\(d_i &lt; 0\)</span>). The loop must run over <strong>all</strong> <code>i = 1:m</code> (which automatically zeros out prior pivot entries in exact arithmetic and sets <code>L[p, k] = S^{(k-1)}[p, p] = d[p]</code>).</li>
+<li><strong>Missing assignment in normalization:</strong> The line <code>L[:, k] / sqrt(L[p, k])</code> omits the in-place assignment operator; it is corrected to <code>L[:, k] /= sqrt(L[p, k])</code>. We also add a stopping guard <code>if d[p] &lt;= 0; break; end</code> for rank-deficient / SPSD inputs and nonnegativity clamping <code>d[i] = max(0.0, d[i] - L[i, k]^2)</code> for floating-point stability.</li>
+<li><strong>Sampling probability normalization:</strong> The bottom-left improvement writes “replace argmax with random sampling with prob. <span class="math inline">\(d\)</span>”; since <span class="math inline">\(d_i = S^{(k-1)}_{ii} \ge 0\)</span> does not sum to <span class="math inline">\(1\)</span>, this means sampling index <span class="math inline">\(i\)</span> with probability <strong>proportional to</strong> <span class="math inline">\(d_i\)</span>, i.e., <span class="math inline">\(\mathbb{P}(p = i) = d_i / \sum_{j=1}^m d_j\)</span> (Randomly Pivoted Cholesky).</li>
+</ol></li>
+<li><strong>Page 6:</strong>
+<ol type="1">
+<li>The handwritten block-matmult oracle symbol is a cursive/calligraphic <span class="math inline">\(\mathcal{W}_\ell\)</span> (also visually similar to <span class="math inline">\(\omega_\ell\)</span>), denoting <span class="math inline">\(C \mapsto B C\)</span> and its adjoint <span class="math inline">\(\mathcal{W}_\ell^* : C \mapsto B^* C\)</span>. In the codomain of <span class="math inline">\(\mathcal{W}_\ell\)</span>, the exponent <span class="math inline">\(m \times \ell\)</span> has a hasty <span class="math inline">\(m\)</span>; dimensionally <span class="math inline">\(B \in \mathbb{R}^{m\times n}\)</span> and <span class="math inline">\(C \in \mathbb{R}^{n\times \ell}\)</span> force <span class="math inline">\(B C \in \mathbb{R}^{m\times \ell}\)</span>.</li>
+<li>The theorem name is spelled <code>Eckard-Young</code> in the handwritten notes; the standard spelling is <strong>Eckart–Young</strong> (Carl Eckart and Gale Young, 1936).</li>
+<li>In the Frobenius-norm minimization, the handwritten constraint omits the bar over <span class="math inline">\(\bar B\)</span> (<code>rk(B) \le k</code> instead of <code>rk(\bar B) \le k</code>), the minus sign in <span class="math inline">\(B - \bar B\)</span> looks like a dot, and the Frobenius norm is subscripted <code>Fr</code> (standardized to <span class="math inline">\(\|\cdot\|_F\)</span> here). As elsewhere in Schaefer’s notes, the handwritten singular value symbol <span class="math inline">\(\sigma\)</span> resembles <span class="math inline">\(\delta\)</span>.</li>
+<li>A complete, self-contained proof of both the spectral-norm and Frobenius-norm parts of the Eckart–Young theorem is supplied in Section 23.6.2.</li>
+</ol></li>
+</ul></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span>← Previous page</span><span>22. Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span>Next page →</span><span>NMI Midterm Study Plan</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">23. Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#recap-lanczos-matrix-functions-quadrature-and-low-rank-motivation" class="is-active" aria-current="location">23.1 Recap: Lanczos Matrix Functions, Quadrature, and Low-Rank Motivation</a></li><li style="--depth:0"><a href="#entrywise-low-rank-approximation-nystr%C3%B6m-and-gaussian-conditioning">23.2 Entrywise Low-Rank Approximation, Nyström, and Gaussian Conditioning</a></li><li style="--depth:1"><a href="#nystr%C3%B6m-approximation-and-the-schur-complement-residual">23.2.1 Nyström Approximation and the Schur-Complement Residual</a></li><li style="--depth:1"><a href="#probabilistic-interpretation-via-gaussian-conditioning">23.2.2 Probabilistic Interpretation via Gaussian Conditioning</a></li><li style="--depth:0"><a href="#column-subset-selection-uniform-sampling-vs.-leverage-scores">23.3 Column Subset Selection: Uniform Sampling vs. Leverage Scores</a></li><li style="--depth:1"><a href="#uniform-random-sampling-and-the-imbalanced-cluster-failure-mode">23.3.1 Uniform Random Sampling and the Imbalanced-Cluster Failure Mode</a></li><li style="--depth:1"><a href="#importance-reweighting-and-leverage-scores">23.3.2 Importance Reweighting and Leverage Scores</a></li><li style="--depth:0"><a href="#nystr%C3%B6m-and-pivoted-cholesky">23.4 Nyström and Pivoted Cholesky</a></li><li style="--depth:1"><a href="#exact-equivalence-of-partial-cholesky-and-nystr%C3%B6m">23.4.1 Exact Equivalence of Partial Cholesky and Nyström</a></li><li style="--depth:1"><a href="#sequential-pivot-selection-and-the-diagonal-heuristic">23.4.2 Sequential Pivot Selection and the Diagonal Heuristic</a></li><li style="--depth:0"><a href="#greedily-and-randomly-pivoted-cholesky">23.5 Greedily and Randomly Pivoted Cholesky</a></li><li style="--depth:1"><a href="#left-looking-pivoted-cholesky-in-ok2-m-time">23.5.1 Left-Looking Pivoted Cholesky in O(k^2 m) Time</a></li><li style="--depth:1"><a href="#failure-mode-of-greedy-pivoting-outliers-and-randomly-pivoted-cholesky">23.5.2 Failure Mode of Greedy Pivoting (Outliers) and Randomly Pivoted Cholesky</a></li><li style="--depth:0"><a href="#low-rank-approximation-from-matrix-multiplication-and-the-eckartyoung-theorem">23.6 Low-Rank Approximation from Matrix Multiplication and the Eckart–Young Theorem</a></li><li style="--depth:1"><a href="#the-block-matrix-multiplication-oracle-model">23.6.1 The Block Matrix-Multiplication Oracle Model</a></li><li style="--depth:1"><a href="#optimal-rank-k-benchmark-truncated-svd-and-the-eckartyoung-theorem">23.6.2 Optimal Rank-k Benchmark: Truncated SVD and the Eckart–Young Theorem</a></li><li style="--depth:0"><a href="#corrections-and-clarifications-to-the-source">23.7 Corrections and Clarifications to the Source</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

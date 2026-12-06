@@ -21,7 +21,7 @@
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> c </span>b<span class="op">)</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>set-box! c <span class="dv">7</span><span class="op">)</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>unbox b<span class="op">)</span></span></code></pre></div>
-<p>Expected: 7.</p>
+<p>Expected: <span class="math inline">\(7\)</span>.</p>
 <p><span class="math display">\[
 \begin{aligned}
 b,c&amp;\longrightarrow \boxed{0}\\[3pt]
@@ -42,7 +42,7 @@ b,c&amp;\longrightarrow \boxed{0}\\[3pt]
 <tr>
 <td><code>(box e)</code></td>
 <td>boxC</td>
-<td>Create a box containing the result of e</td>
+<td>Create a box containing the result of <span class="math inline">\(e\)</span></td>
 </tr>
 <tr>
 <td><code>(unbox e)</code></td>
@@ -57,7 +57,7 @@ b,c&amp;\longrightarrow \boxed{0}\\[3pt]
 <tr>
 <td><code>(begin e1 e2)</code></td>
 <td>seqC</td>
-<td>Evaluate e1, then e2; return e2’s value</td>
+<td>Evaluate <span class="math inline">\(e_1\)</span>, then <span class="math inline">\(e_2\)</span>; return $e_2</td>
 </tr>
 </tbody>
 </table></div>
@@ -67,6 +67,14 @@ b,c&amp;\longrightarrow \boxed{0}\\[3pt]
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6a">Full implementation: lecture6a.rkt</a></p>
 <p>Its <code>ex1</code>–<code>ex5</code> definitions are parsed ASTs, not executed programs. Run the module and append <code>ex1</code> to inspect a tree; <code>(eval ex1)</code> demonstrates the missing case.</p>
 <h2 data-original-heading="6.2 Why the environment alone fails" id="why-the-environment-alone-fails">6.2 Why the environment alone fails</h2>
+<p>Lecture6b first tries to represent a box as an ordinary immutable value:</p>
+<p>s value |</p>
+<p><code>begin</code> in the course interpreter has exactly two expressions. Longer sequences can be nested. Unlike host Racket’s <code>set-box!</code>, the instructor’s object-language implementations choose their own returned value.</p>
+<h3 data-original-heading="Scaffolding" id="scaffolding-1">6.2.1 Scaffolding</h3>
+<p>Lecture6a extends the AST and parser but leaves the evaluation of the four new cases unimplemented.</p>
+<p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6a">Full implementation: lecture6a.rkt</a></p>
+<p>Its <code>ex1</code>–<code>ex5</code> definitions are parsed ASTs, not executed programs. Run the module and append <code>ex1</code> to inspect a tree; <code>(eval ex1)</code> demonstrates the missing case.</p>
+<h2 data-original-heading="6.2 Why the environment alone fails" id="why-the-environment-alone-fails-1">6.2 Why the environment alone fails</h2>
 <p>Lecture6b first tries to represent a box as an ordinary immutable value:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxV <span class="op">(</span>v : Value<span class="op">)]</span></span></code></pre></div>
 <p>The key cases are:</p>
@@ -96,23 +104,23 @@ b,c&amp;\longrightarrow \boxed{0}\\[3pt]
 <tbody>
 <tr>
 <td>ex1: sequence of arithmetic</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">4</td>
+<td style="text-align: right;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(4\)</span></td>
 </tr>
 <tr>
 <td>ex3: read new box</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
 </tr>
 <tr>
-<td>ex4: set to 1, increment, read</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0</td>
+<td>ex4: set to <span class="math inline">\(1\)</span>, increment, read</td>
+<td style="text-align: right;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
 </tr>
 <tr>
 <td>ex5: closure reads updated box</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">11</td>
+<td style="text-align: right;"><span class="math inline">\(12\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(11\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -225,7 +233,7 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">[</span>res <span class="op">(</span>v2 sto-2<span class="op">)</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">(</span>res <span class="op">(</span>numV <span class="op">(+</span> <span class="op">(</span>numV-n v1<span class="op">)</span> <span class="op">(</span>numV-n v2<span class="op">)))</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>               sto-2<span class="op">)])])]</span></span></code></pre></div>
-<p>Do not evaluate e2 with the original store. e1 may mutate a box.</p>
+<p>Do not evaluate <span class="math inline">\(e_2\)</span> with the original store. <span class="math inline">\(e_1\)</span> may mutate a box.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>seqC <span class="op">(</span>e1 e2<span class="op">)</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span>type-case Result <span class="op">(</span>eval-env env sto e1<span class="op">)</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span>res <span class="op">(</span>v1 sto-1<span class="op">)</span></span>
@@ -258,7 +266,7 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 </tr>
 </tbody>
 </table></div>
-<p>The lecture6c update returns the new value v2 and the updated store. It does not allocate a new location.</p>
+<p>The lecture6c update returns the new value <span class="math inline">\(v_2\)</span> and the updated store. It does not allocate a new location.</p>
 <h3 data-original-heading="Worked trace: ex4" id="worked-trace-ex4">6.3.5 Worked trace: ex4</h3>
 <div class="sourceCode" id="cb9"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> b <span class="op">(</span>box <span class="dv">0</span><span class="op">)</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">begin</span></span>
@@ -269,40 +277,40 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 <thead>
 <tr>
 <th>Operation</th>
-<th style="text-align: right;">Store at L0</th>
+<th style="text-align: right;">Store at <span class="math inline">\(L_0\)</span></th>
 <th>Returned value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>box 0</td>
-<td style="text-align: right;">0</td>
-<td>boxV(L0)</td>
+<td><code>box 0</code></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(\operatorname{boxV}(L_0)\)</span></td>
 </tr>
 <tr>
-<td>set-box! b 1</td>
-<td style="text-align: right;">1</td>
-<td>numV(1)</td>
+<td><code>set-box! b 1</code></td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\operatorname{numV}(1)\)</span></td>
 </tr>
 <tr>
-<td>unbox b</td>
-<td style="text-align: right;">1</td>
-<td>numV(1)</td>
+<td><code>unbox b</code></td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\operatorname{numV}(1)\)</span></td>
 </tr>
 <tr>
-<td>+ 1 (unbox b)</td>
-<td style="text-align: right;">1</td>
-<td>numV(2)</td>
+<td><code>+ 1 (unbox b)</code></td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\operatorname{numV}(2)\)</span></td>
 </tr>
 <tr>
-<td>set-box! b …</td>
-<td style="text-align: right;">2</td>
-<td>numV(2)</td>
+<td><code>set-box! b ...</code></td>
+<td style="text-align: right;"><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(\operatorname{numV}(2)\)</span></td>
 </tr>
 <tr>
-<td>final unbox b</td>
-<td style="text-align: right;">2</td>
-<td>numV(2)</td>
+<td>final <code>unbox b</code></td>
+<td style="text-align: right;"><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(\operatorname{numV}(2)\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -311,7 +319,7 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 <div class="sourceCode" id="cb10"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>letC <span class="op">(</span>x e1 e2<span class="op">)</span> <span class="op">(</span>eval-env env sto <span class="op">(</span>appC <span class="op">(</span>lambdaC x e2<span class="op">)</span> e1<span class="op">))]</span></span></code></pre></div>
 <p>A let is an application of a lambda to the defining expression. The application evaluates the function, the argument, and finally the body in the captured environment, threading the store through all three.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6c">Full implementation: lecture6c.rkt</a></p>
-<p>Run ex4 and ex5: the returned Result contains numV(2) and numV(12), respectively, alongside the updated stores.</p>
+<p>Run ex4 and ex5: the returned Result contains <span class="math inline">\(\operatorname{numV}(2)\)</span> and <span class="math inline">\(\operatorname{numV}(12)\)</span>, respectively, alongside the updated stores.</p>
 <h2 data-original-heading="6.4 Mutable variables" id="mutable-variables">6.4 Mutable variables</h2>
 <p>Updating a box and assigning a variable are different operations.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
@@ -319,13 +327,13 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="kw">set!</span> b <span class="dv">7</span><span class="op">)</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    a<span class="op">))</span></span></code></pre></div>
-<p>Expected: 1.</p>
+<p>Expected: <span class="math inline">\(1\)</span>.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="kw">let</span> <span class="op">([</span>a <span class="op">(</span>box <span class="dv">1</span><span class="op">)])</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">(</span><span class="kw">let</span> <span class="op">([</span>b a<span class="op">])</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>set-box! b <span class="dv">7</span><span class="op">)</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>unbox a<span class="op">)))</span></span></code></pre></div>
-<p>Expected: 7.</p>
+<p>Expected: <span class="math inline">\(7\)</span>.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -335,12 +343,12 @@ S_2&amp;=[{\color{#60A5FA}(L_0,2)},(L_0,1),(L_0,0)]\\[3pt]
 </thead>
 <tbody>
 <tr>
-<td>set! x e</td>
-<td>The value associated with variable x</td>
+<td><code>set! x e</code></td>
+<td>The value associated with variable <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
-<td>set-box! b e</td>
-<td>The contents of the box denoted by b</td>
+<td><code>set-box! b e</code></td>
+<td>The contents of the box denoted by <span class="math inline">\(b\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -390,22 +398,22 @@ S({\color{#D4A65A}L_0})&amp;=\mathtt{(numV\ 7)}\\[3pt]
 <tbody>
 <tr>
 <td>let</td>
-<td>v -&gt; L</td>
-<td>L -&gt; 2</td>
+<td><span class="math inline">\(v\mapsto L\)</span></td>
+<td><span class="math inline">\(L\mapsto 2\)</span></td>
 </tr>
 <tr>
 <td>set!</td>
-<td>v -&gt; L</td>
-<td>L -&gt; 3</td>
+<td><span class="math inline">\(v\mapsto L\)</span></td>
+<td><span class="math inline">\(L\mapsto 3\)</span></td>
 </tr>
 <tr>
 <td>+</td>
-<td>v -&gt; L</td>
-<td>L -&gt; 3</td>
+<td><span class="math inline">\(v\mapsto L\)</span></td>
+<td><span class="math inline">\(L\mapsto 3\)</span></td>
 </tr>
 </tbody>
 </table></div>
-<p>Result: numV(6).</p>
+<p>Result: <span class="math inline">\(\operatorname{numV}(6)\)</span>.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6d">Full implementation: lecture6d.rkt</a></p>
 <p><strong>Textbook connection:</strong> This representation implements call-by-value parameters. A fresh parameter location is distinct from the caller’s variable location, although both may contain references to the same box.</p>
 <h2 data-original-heading="6.5 Metacircular interpretation" id="metacircular-interpretation">6.5 Metacircular interpretation</h2>
@@ -451,7 +459,7 @@ S({\color{#D4A65A}L_0})&amp;=\mathtt{(numV\ 7)}\\[3pt]
 <p>A host closure captures the object-language environment for us.</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>boxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>boxV <span class="op">(</span>box <span class="op">(</span>eval-env env a<span class="op">)))]</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>unboxC <span class="op">(</span>a<span class="op">)</span> <span class="op">(</span>unbox <span class="op">(</span>boxV-b <span class="op">(</span>eval-env env a<span class="op">)))]</span></span></code></pre></div>
-<p>The host box handles mutation. The original <code>setboxC</code> returns the box value v rather than the assigned contents, unlike lecture6c/d.&nbsp;The examples that discard this value still agree.</p>
+<p>The host box handles mutation. The original <code>setboxC</code> returns the box value <span class="math inline">\(v\)</span> rather than the assigned contents, unlike lecture6c/d.&nbsp;The examples that discard this value still agree.</p>
 <p><strong>Tradeoff:</strong> Shorter interpreter, but less independent control over representation and semantics.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html#lecture6e">Full implementation: lecture6e.rkt</a></p>
 <h2 data-original-heading="6.6 State monad (additional supplied implementation)" id="state-monad-additional-supplied-implementation">6.6 State monad (additional supplied implementation)</h2>
@@ -613,7 +621,7 @@ f(v)({\color{#60A5FA}s_2})&amp;=(w,{\color{#60A5FA}s_3})\\[3pt]
     <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html"><span>← Previous page</span><span>5. Lecture 5 Implementations</span></a>
     <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/6.%20Lecture%206%20Implementations.html"><span>Next page →</span><span>6. Lecture 6 Implementations</span></a>
   </nav></footer></article></main>
-<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">6. Lecture 6</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#mutable-objects-and-sequencing" class="is-active" aria-current="location">6.1 Mutable objects and sequencing</a></li><li style="--depth:1"><a href="#scaffolding">6.1.1 Scaffolding</a></li><li style="--depth:0"><a href="#why-the-environment-alone-fails">6.2 Why the environment alone fails</a></li><li style="--depth:0"><a href="#store-passing-interpretation">6.3 Store-passing interpretation</a></li><li style="--depth:1"><a href="#data-representations">6.3.1 Data representations</a></li><li style="--depth:1"><a href="#the-evaluators-new-type">6.3.2 The evaluator’s new type</a></li><li style="--depth:1"><a href="#arithmetic-and-sequencing">6.3.3 Arithmetic and sequencing</a></li><li style="--depth:1"><a href="#boxes-and-updates">6.3.4 Boxes and updates</a></li><li style="--depth:1"><a href="#worked-trace-ex4">6.3.5 Worked trace: ex4</a></li><li style="--depth:1"><a href="#let-as-application">6.3.6 Let as application</a></li><li style="--depth:0"><a href="#mutable-variables">6.4 Mutable variables</a></li><li style="--depth:1"><a href="#changed-evaluation-rules">6.4.1 Changed evaluation rules</a></li><li style="--depth:0"><a href="#metacircular-interpretation">6.5 Metacircular interpretation</a></li><li style="--depth:0"><a href="#state-monad-additional-supplied-implementation">6.6 State monad (additional supplied implementation)</a></li><li style="--depth:1"><a href="#the-two-main-operations">6.6.1 The two main operations</a></li><li style="--depth:0"><a href="#interpreter-comparison">6.7 Interpreter comparison</a></li><li style="--depth:0"><a href="#exam-check">6.8 Exam check</a></li></ol></div></aside></div>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">6. Lecture 6</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#mutable-objects-and-sequencing" class="is-active" aria-current="location">6.1 Mutable objects and sequencing</a></li><li style="--depth:1"><a href="#scaffolding">6.1.1 Scaffolding</a></li><li style="--depth:0"><a href="#why-the-environment-alone-fails">6.2 Why the environment alone fails</a></li><li style="--depth:1"><a href="#scaffolding-1">6.2.1 Scaffolding</a></li><li style="--depth:0"><a href="#why-the-environment-alone-fails-1">6.2 Why the environment alone fails</a></li><li style="--depth:0"><a href="#store-passing-interpretation">6.3 Store-passing interpretation</a></li><li style="--depth:1"><a href="#data-representations">6.3.1 Data representations</a></li><li style="--depth:1"><a href="#the-evaluators-new-type">6.3.2 The evaluator’s new type</a></li><li style="--depth:1"><a href="#arithmetic-and-sequencing">6.3.3 Arithmetic and sequencing</a></li><li style="--depth:1"><a href="#boxes-and-updates">6.3.4 Boxes and updates</a></li><li style="--depth:1"><a href="#worked-trace-ex4">6.3.5 Worked trace: ex4</a></li><li style="--depth:1"><a href="#let-as-application">6.3.6 Let as application</a></li><li style="--depth:0"><a href="#mutable-variables">6.4 Mutable variables</a></li><li style="--depth:1"><a href="#changed-evaluation-rules">6.4.1 Changed evaluation rules</a></li><li style="--depth:0"><a href="#metacircular-interpretation">6.5 Metacircular interpretation</a></li><li style="--depth:0"><a href="#state-monad-additional-supplied-implementation">6.6 State monad (additional supplied implementation)</a></li><li style="--depth:1"><a href="#the-two-main-operations">6.6.1 The two main operations</a></li><li style="--depth:0"><a href="#interpreter-comparison">6.7 Interpreter comparison</a></li><li style="--depth:0"><a href="#exam-check">6.8 Exam check</a></li></ol></div></aside></div>
 <button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
 <dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>

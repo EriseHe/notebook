@@ -38,7 +38,7 @@
 <tr>
 <td><code>(lambda x (+ x y))</code></td>
 <td><code>(lambda y (+ y y))</code></td>
-<td>No: free y captured</td>
+<td>No: free <span class="math inline">\(y\)</span> captured</td>
 </tr>
 <tr>
 <td><code>(let x y x)</code></td>
@@ -92,11 +92,11 @@
 <tbody>
 <tr>
 <td>numC</td>
-<td>Return n</td>
+<td>Return <span class="math inline">\(n\)</span></td>
 </tr>
 <tr>
 <td>idC</td>
-<td>Lookup x in env</td>
+<td>Lookup <span class="math inline">\(x\)</span> in env</td>
 </tr>
 <tr>
 <td>plusC / timesC</td>
@@ -104,7 +104,7 @@
 </tr>
 <tr>
 <td>letC</td>
-<td>Evaluate e1 in env, extend env for e2</td>
+<td>Evaluate <span class="math inline">\(e_1\)</span> in env, extend env for <span class="math inline">\(e_2\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -124,32 +124,37 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>5</td>
+<td><span class="math inline">\(5\)</span></td>
 <td>empty</td>
 </tr>
 <tr>
 <td>2</td>
-<td>(* x 2)</td>
-<td>x = 5</td>
+<td><code>(* x 2)</code></td>
+<td><span class="math inline">\(x=5\)</span></td>
 </tr>
 <tr>
 <td>3</td>
-<td>(+ x x)</td>
-<td>x = 10, x = 5</td>
+<td><code>(+ x x)</code></td>
+<td><span class="math inline">\(x=10\)</span>, <span class="math inline">\(x=5\)</span></td>
 </tr>
 <tr>
 <td>4</td>
 <td>result</td>
-<td>20</td>
+<td><span class="math inline">\(20\)</span></td>
 </tr>
 </tbody>
 </table></div>
 <p>Extending the list does not modify the old list. When the nested evaluation finishes, the outer context still has its own environment.</p>
-<p>The instructor also supplies a default environment containing pi = 3.14159 and e = 2.71828. <code>eval-default-env</code> uses that initial environment, whereas <code>eval</code> uses the empty one.</p>
+<p>The instructor also supplies a default environment containing <span class="math inline">\(\pi=3.14159\)</span> and <span class="math inline">\(e=2.71828\)</span>. <code>eval-default-env</code> uses that initial environment, whereas <code>eval</code> uses the empty one.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5a">Full implementation: lecture5a.rkt</a></p>
-<p>The module includes both substitution and environment evaluators. Compare their outputs (37, 11, 12, 20). The default-environment example returns approximately 314.159.</p>
+<p>The module includes both substitution and environment evaluators. Compare their outputs (<span class="math inline">\(37\)</span>, <span class="math inline">\(11\)</span>, <span class="math inline">\(12\)</span>, <span class="math inline">\(20\)</span>). The default-environment example returns approximately <span class="math inline">\(314.159\)</span>.</p>
 <h3 data-original-heading="Cost of environments" id="cost-of-environments">5.2.3 Cost of environments</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr>
 <th>Representation</th>
@@ -160,18 +165,18 @@
 <tbody>
 <tr>
 <td>Linked list (course code)</td>
-<td>O(1)</td>
-<td>O(n) worst case</td>
+<td><span class="math inline">\(O(1)\)</span></td>
+<td><span class="math inline">\(O(n)\)</span> worst case</td>
 </tr>
 <tr>
 <td>Hash map</td>
 <td>Depends on persistence strategy</td>
-<td>Typically O(1) average</td>
+<td>Typically <span class="math inline">\(O(1)\)</span> average</td>
 </tr>
 <tr>
 <td>Balanced tree</td>
-<td>O(log n) persistent update</td>
-<td>O(log n)</td>
+<td><span class="math inline">\(O(\log n)\)</span> persistent update</td>
+<td><span class="math inline">\(O(\log n)\)</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -199,37 +204,37 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>x -&gt; 1</td>
-<td>Bind outer x</td>
+<td><span class="math inline">\(x\mapsto 1\)</span></td>
+<td>Bind outer <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td>2</td>
-<td>y -&gt; x, x -&gt; 1</td>
-<td>Save expression x</td>
+<td><span class="math inline">\(y\mapsto x\)</span>, <span class="math inline">\(x\mapsto 1\)</span></td>
+<td>Save expression <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td>3</td>
-<td>x -&gt; 2, y -&gt; x, x -&gt; 1</td>
-<td>Bind inner x</td>
+<td><span class="math inline">\(x\mapsto 2\)</span>, <span class="math inline">\(y\mapsto x\)</span>, <span class="math inline">\(x\mapsto 1\)</span></td>
+<td>Bind inner <span class="math inline">\(x\)</span></td>
 </tr>
 <tr>
 <td>4</td>
 <td>Same</td>
-<td>Evaluate y using current env</td>
+<td>Evaluate <span class="math inline">\(y\)</span> using current env</td>
 </tr>
 <tr>
 <td>5</td>
 <td>Same</td>
-<td>Lookup x = 2</td>
+<td>Lookup <span class="math inline">\(x=2\)</span></td>
 </tr>
 <tr>
 <td>6</td>
 <td></td>
-<td>2 + 2 = 4 (wrong)</td>
+<td><span class="math inline">\(2+2=4\)</span> (wrong)</td>
 </tr>
 </tbody>
 </table></div>
-<p>Rename the inner x to z and the result becomes 2. Another instructor example, <code>(let x y (let y 2 (+ x x)))</code>, incorrectly yields 4 rather than an unbound-variable error.</p>
+<p>Rename the inner <span class="math inline">\(x\)</span> to <span class="math inline">\(z\)</span> and the result becomes <span class="math inline">\(2\)</span>. Another instructor example, <code>(let x y (let y 2 (+ x x)))</code>, incorrectly yields <span class="math inline">\(4\)</span> rather than an unbound-variable error.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5b">Full implementation: lecture5b.rkt</a></p>
 <h2 data-original-heading="5.4 Lexical scope and saved environments" id="lexical-scope-and-saved-environments">5.4 Lexical scope and saved environments</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
@@ -277,7 +282,7 @@
 \end{aligned}
 \]</span></p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5c">Full implementation: lecture5c.rkt</a></p>
-<p>The first five expressions succeed. The final original expression intentionally produces an unbound-variable error. It confirms that a later binding no longer captures the free y.</p>
+<p>The first five expressions succeed. The final original expression intentionally produces an unbound-variable error. It confirms that a later binding no longer captures the free <span class="math inline">\(y\)</span>.</p>
 <h2 data-original-heading="5.5 Eager functions: first attempt" id="eager-functions-first-attempt">5.5 Eager functions: first attempt</h2>
 <p>Return to the eager language with first-class lambda values.</p>
 <p>In lecture5d, a function value contains its parameter and body, but no environment.</p>
@@ -321,11 +326,11 @@ y&amp;=3\\[3pt]
 </thead>
 <tbody>
 <tr>
-<td>Evaluate function expression e1</td>
+<td>Evaluate function expression <span class="math inline">\(e_1\)</span></td>
 <td>Caller env</td>
 </tr>
 <tr>
-<td>Evaluate argument e2</td>
+<td>Evaluate argument <span class="math inline">\(e_2\)</span></td>
 <td>Caller env</td>
 </tr>
 <tr>
@@ -342,7 +347,7 @@ y&amp;=3\\[3pt]
 \operatorname{eval\text{-}env}(\mathrm{Env}_{\mathrm{body}},\mathtt{(+\ y\ x)})&amp;=3+{\color{#60A5FA}2}=5
 \end{aligned}
 \]</span></p>
-<p>The professor’s corrected module uses an inner x = 6 instead of 5; the result remains <code>(numV 5)</code>.</p>
+<p>The professor’s corrected module uses an inner <span class="math inline">\(x=6\)</span> instead of <span class="math inline">\(5\)</span>; the result remains <code>(numV 5)</code>.</p>
 <p><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Programming%20Languages/5.%20Lecture%205%20Implementations.html#lecture5e">Full implementation: lecture5e.rkt</a></p>
 <p>Independent study example in ordinary Racket:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode racket"><code class="sourceCode racket"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#lang racket</span></span>
@@ -353,7 +358,7 @@ y&amp;=3\\[3pt]
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">(</span><span class="ex">define</span><span class="fu"> add6 </span><span class="op">(</span>make-adder <span class="dv">6</span><span class="op">))</span></span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>add2 <span class="dv">3</span><span class="op">)</span></span>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="op">(</span>add6 <span class="dv">3</span><span class="op">)</span></span></code></pre></div>
-<p>Expected: 5, 9. The two functions carry distinct bindings for x even after <code>make-adder</code> returns.</p>
+<p>Expected: <span class="math inline">\(5\)</span>, <span class="math inline">\(9\)</span>. The two functions carry distinct bindings for <span class="math inline">\(x\)</span> even after <code>make-adder</code> returns.</p>
 <h2 data-original-heading="5.7 Summary of all five interpreters" id="summary-of-all-five-interpreters">5.7 Summary of all five interpreters</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>

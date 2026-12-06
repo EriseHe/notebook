@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>17. Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces — E.H. Notebook</title>
+<meta name="description" content="Numerical Methods I — Florian Schaefer. Source: Lecture 17.pdf, pp. 1–10.17.1 Recap: Shifts, Symmetric Tridiagonal QR, and SVD DilationLecture 16 completed dense eigenval">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="false"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="false"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6" hidden><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a></nav><h1 id="reader-title">17. Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</h1></header><div id="article-body" class="prose"><p><em>Numerical Methods I — Florian Schaefer. Source: <a href="https://brightspace.nyu.edu/content/enforced/609409-FA26_MATH-GA_2010_1_001_crse/Lecture%2017.pdf">Lecture 17.pdf</a>, pp.&nbsp;1–10.</em></p>
+<h2 data-original-heading="17.1 Recap: Shifts, Symmetric Tridiagonal QR, and SVD Dilation" id="recap-shifts-symmetric-tridiagonal-qr-and-svd-dilation">17.1 Recap: Shifts, Symmetric Tridiagonal QR, and SVD Dilation</h2>
+<!-- Source: Lecture 17.pdf, p. 1. -->
+<p>Lecture 16 completed dense eigenvalue algorithms and introduced eigenvalue-based approaches to the SVD:</p>
+<ol type="1">
+<li><strong>Shift selection and counterexample:</strong> The Rayleigh quotient shift <span class="math inline">\(\mu_k = (T_{k-1})_{mm}\)</span> stalls on the symmetric counterexample <span class="math inline">\(A = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}\)</span>. Using the trailing <span class="math inline">\(2\times 2\)</span> block <span class="math inline">\(B = \begin{pmatrix} a &amp; b \\ b &amp; c \end{pmatrix}\)</span> resolves this:
+<ul>
+<li><strong>Wilkinson shift (symmetric case):</strong> <span class="math display">\[
+\mu = c - \frac{\operatorname{sign}(\delta)\, b^2}{|\delta| + \sqrt{\delta^2 + b^2}},
+\qquad
+\delta = \frac{a - c}{2},
+\]</span> with <span class="math inline">\(\operatorname{sign}(0) \in \{+1, -1\}\)</span> so ties are broken.</li>
+<li><strong>Francis double shift (real nonsymmetric case):</strong> Conceptually combine two complex-conjugate shifts <span class="math display">\[
+\begin{aligned}
+T - \mu I &amp;= U_1 R_1, &amp; T_1 &amp;= R_1 U_1 + \mu I, \\
+T_1 - \bar\mu I &amp;= U_2 R_2, &amp; T_2 &amp;= R_2 U_2 + \bar\mu I,
+\end{aligned}
+\]</span> in strictly real arithmetic by forming only the first column of <span class="math inline">\(M = T^2 - sT + tI\)</span> (<span class="math inline">\(s = \mu + \bar\mu = \operatorname{tr}(B)\)</span>, <span class="math inline">\(t = |\mu|^2 = \det(B)\)</span>): <span class="math display">\[
+M[:, 1] =
+\begin{pmatrix}
+T_{11}^2 + T_{12} T_{21} - s T_{11} + t \\
+T_{21}(T_{11} + T_{22} - s) \\
+T_{21} T_{32} \\
+0 \\
+\vdots \\
+0
+\end{pmatrix}.
+\]</span> A <span class="math inline">\(3\times 3\)</span> Householder reflection <span class="math inline">\(P_1\)</span> aligned with <span class="math inline">\(M[:, 1]\)</span> creates a small bulge under <span class="math inline">\(P_1^T T P_1\)</span>, which subsequent <span class="math inline">\(3\times 3\)</span> reflections <span class="math inline">\(P_2, \dots, P_{m-2}\)</span> and a final <span class="math inline">\(2\times 2\)</span> reflection <span class="math inline">\(P_{m-1}\)</span> chase off the bottom-right corner. By the implicit <span class="math inline">\(Q\)</span> theorem, the resulting real Hessenberg matrix matches <span class="math inline">\(T_2\)</span>.</li>
+</ul></li>
+<li><strong>The symmetric case:</strong> Combining upper Hessenberg structure with symmetry yields a <strong>symmetric tridiagonal</strong> matrix, reducing each shifted QR step from <span class="math inline">\(O(m^2)\)</span> to <span class="math inline">\(O(m)\)</span> flops (and achieving local cubic convergence <span class="math inline">\(O(\varepsilon^3)\)</span> instead of <span class="math inline">\(O(\varepsilon^2)\)</span>).</li>
+<li><strong>The SVD via symmetric dilation:</strong> For <span class="math inline">\(A = U \Sigma V^* \in \mathbb{C}^{m\times n}\)</span> with singular triplets <span class="math inline">\(A v_i = \sigma_i u_i\)</span> and <span class="math inline">\(A^* u_i = \sigma_i v_i\)</span> (<span class="math inline">\(i = 1, \dots, r = \min(m, n)\)</span>), the Hermitian dilation <span class="math display">\[
+\begin{pmatrix} 0 &amp; A \\ A^* &amp; 0 \end{pmatrix}
+\]</span> has eigenvalues <span class="math inline">\(\pm \sigma_1, \dots, \pm \sigma_r\)</span> (schematically <span class="math inline">\(\Sigma\)</span> and <span class="math inline">\(-\Sigma\)</span>, plus <span class="math inline">\(|m - n|\)</span> zeros when <span class="math inline">\(m \ne n\)</span>) and orthonormal eigenvectors <span class="math display">\[
+\frac{1}{\sqrt{2}} \begin{pmatrix} u_i \\ v_i \end{pmatrix},
+\qquad
+\frac{1}{\sqrt{2}} \begin{pmatrix} u_i \\ -v_i \end{pmatrix},
+\]</span> avoiding the squared condition number <span class="math inline">\(\kappa_2(A^* A) = \kappa_2(A)^2\)</span>.</li>
+</ol>
+<h2 data-original-heading="17.2 The Golub–Kahan Algorithm for the SVD" id="the-golubkahan-algorithm-for-the-svd">17.2 The Golub–Kahan Algorithm for the SVD</h2>
+<!-- Source: Lecture 17.pdf, p. 2. -->
+<p>Although the symmetric dilation <span class="math inline">\(\begin{pmatrix} 0 &amp; A \\ A^* &amp; 0 \end{pmatrix}\)</span> avoids squaring <span class="math inline">\(\kappa_2(A)\)</span>, applying dense tridiagonalization directly to this <span class="math inline">\((m+n)\times(m+n)\)</span> matrix ignores its zero diagonal blocks and wastes work. The <strong>Golub–Kahan algorithm</strong> computes the SVD of <span class="math inline">\(A \in \mathbb{C}^{m\times n}\)</span> directly and more cheaply in two stages (assuming without loss of generality <span class="math inline">\(m \ge n\)</span>; otherwise apply the algorithm to <span class="math inline">\(A^*\)</span>).</p>
+<h3 data-original-heading="17.2.1 Step 1: Householder Bidiagonalization" id="step-1-householder-bidiagonalization">17.2.1 Step 1: Householder Bidiagonalization</h3>
+<p>Instead of similarity transformations <span class="math inline">\(Q^* A Q\)</span>, singular values are invariant under <strong>independent</strong> left and right unitary transformations <span class="math inline">\(A \mapsto U^* A V\)</span>. We reduce <span class="math inline">\(A\)</span> to <strong>upper bidiagonal</strong> form <span class="math inline">\(B = U^* A V\)</span> by alternating left and right Householder reflections:</p>
+<ol type="1">
+<li><strong>Zero column 1 below the diagonal (<span class="math inline">\(U_1^*\)</span>):</strong> Choose a Householder reflection <span class="math inline">\(U_1^*\)</span> acting on rows <span class="math inline">\(1{:}m\)</span> such that <span class="math inline">\(U_1^* A[:, 1] = \alpha_1 e_1\)</span>, forming <span class="math inline">\(A^{(1)} = U_1^* A\)</span>: <span class="math display">\[
+U_1^* A = A^{(1)} =
+\begin{pmatrix}
+\ast &amp; \ast &amp; \ast &amp; \cdots &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast
+\end{pmatrix}.
+\]</span></li>
+<li><strong>Zero row 1 right of the superdiagonal (<span class="math inline">\(V_1\)</span>):</strong> Choose a Householder reflection <span class="math inline">\(\widetilde V_1 \in \mathbb{C}^{(n-1)\times(n-1)}\)</span> that zeros entries <span class="math inline">\(3, \dots, n\)</span> of row <span class="math inline">\(1\)</span> when multiplying on the right, and embed it as <span class="math inline">\(V_1 = \operatorname{diag}(1, \widetilde V_1)\)</span>. Because <span class="math inline">\(V_1\)</span> leaves column <span class="math inline">\(1\)</span> untouched, <span class="math inline">\(A^{(1)} V_1\)</span> <strong>preserves all zeros</strong> just created in column <span class="math inline">\(1\)</span>: <span class="math display">\[
+A^{(1)}
+\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; \widetilde V_1 \end{pmatrix}
+=
+\begin{pmatrix}
+\ast &amp; \ast &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+0 &amp; \ast &amp; \ast &amp; \cdots &amp; \ast
+\end{pmatrix}.
+\]</span></li>
+<li><strong>Recurse on the trailing submatrix:</strong> At step <span class="math inline">\(k\)</span>, apply a left reflection <span class="math inline">\(U_k^*\)</span> on rows <span class="math inline">\(k{:}m\)</span> to zero <span class="math inline">\(A[k+1{:}m, k]\)</span>, then (for <span class="math inline">\(k \le n - 2\)</span>) apply a right reflection <span class="math inline">\(V_k\)</span> on columns <span class="math inline">\((k+1){:}n\)</span> to zero <span class="math inline">\(A[k, k+2{:}n]\)</span>.</li>
+</ol>
+<p>Accumulating <span class="math inline">\(U = U_1 U_2 \cdots U_p\)</span> (<span class="math inline">\(p = \min(m-1, n)\)</span>) and <span class="math inline">\(V = V_1 V_2 \cdots V_{n-2}\)</span> yields the <strong>upper bidiagonal</strong> matrix</p>
+<p><span class="math display">\[
+B := U^* A V =
+\begin{pmatrix}
+d_1 &amp; f_1 &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; d_2 &amp; f_2 &amp; \ddots &amp; \vdots \\
+\vdots &amp; \ddots &amp; \ddots &amp; \ddots &amp; 0 \\
+0 &amp; \cdots &amp; 0 &amp; d_{n-1} &amp; f_{n-1} \\
+0 &amp; \cdots &amp; 0 &amp; 0 &amp; d_n \\
+0 &amp; \cdots &amp; 0 &amp; 0 &amp; 0
+\end{pmatrix},
+\]</span></p>
+<p>where the trailing <span class="math inline">\((m - n)\times n\)</span> zero block is absent when <span class="math inline">\(m = n\)</span>. This reduction costs <span class="math inline">\(4mn^2 - \frac{4}{3}n^3\)</span> flops (for square <span class="math inline">\(m \times m\)</span>, <span class="math inline">\(\frac{8}{3}m^3\)</span> flops—four times cheaper than applying general symmetric tridiagonalization to the <span class="math inline">\(2m\times 2m\)</span> dilation). If <span class="math inline">\(B = \widetilde U \Sigma \widetilde V^*\)</span> is the SVD of <span class="math inline">\(B\)</span>, then <span class="math inline">\(A = (U \widetilde U) \Sigma (V \widetilde V)^*\)</span> is the SVD of <span class="math inline">\(A\)</span>.</p>
+<h3 data-original-heading="17.2.2 Step 2: Implicit QR Iteration on B^* B via Bulge Chasing" id="step-2-implicit-qr-iteration-on-b-b-via-bulge-chasing">17.2.2 Step 2: Implicit QR Iteration on <span class="math inline">\(B^* B\)</span> via Bulge Chasing</h3>
+<p>Focus on the square <span class="math inline">\(n\times n\)</span> upper bidiagonal block of <span class="math inline">\(B\)</span> (for complex <span class="math inline">\(B\)</span>, one can first scale rows and columns by diagonal unitary matrices to make all <span class="math inline">\(d_i, f_i\)</span> real, so we illustrate the real case <span class="math inline">\(B^T B\)</span>). Observe that the Gram matrix <span class="math inline">\(T = B^T B\)</span> is <strong>symmetric tridiagonal</strong>:</p>
+<p><span class="math display">\[
+(B^T B)_{ii} =
+\begin{cases}
+d_1^2, &amp; i = 1, \\
+f_{i-1}^2 + d_i^2, &amp; i = 2, \dots, n,
+\end{cases}
+\qquad
+(B^T B)_{i, i+1} = (B^T B)_{i+1, i} = d_i f_i.
+\]</span></p>
+<p>We want to apply shifted QR iteration to <span class="math inline">\(T = B^T B\)</span>, <strong>without ever forming <span class="math inline">\(B^T B\)</span> explicitly</strong> (which would square <span class="math inline">\(\kappa_2(B)\)</span> and destroy small singular values). Just like the Francis double shift, we do this <strong>implicitly on <span class="math inline">\(B\)</span> via bulge chasing</strong> and the implicit <span class="math inline">\(Q\)</span> theorem:</p>
+<ol type="1">
+<li><strong>Compute the shift and first column implicitly:</strong> From the last few entries of <span class="math inline">\(B\)</span>, compute the Wilkinson shift <span class="math inline">\(\mu\)</span> of the trailing <span class="math inline">\(2\times 2\)</span> block of <span class="math inline">\(T = B^T B\)</span>, and compute only the two nonzero entries of the first column of <span class="math inline">\(T - \mu I\)</span>: <span class="math display">\[
+(B^T B - \mu I)[:, 1] =
+\begin{pmatrix}
+d_1^2 - \mu \\
+d_1 f_1 \\
+0 \\
+\vdots \\
+0
+\end{pmatrix}.
+\]</span></li>
+<li><strong>Initialize with a right Givens rotation (<span class="math inline">\(G_1\)</span>):</strong> Choose a <span class="math inline">\(2\times 2\)</span> Givens rotation <span class="math inline">\(G_1\)</span> acting on columns <span class="math inline">\((1, 2)\)</span> such that <span class="math inline">\(G_1^T (B^T B - \mu I)[:, 1] = \alpha e_1\)</span> (equivalently, <span class="math inline">\(G_1 e_1\)</span> is aligned with <span class="math inline">\((B^T B - \mu I)[:, 1]\)</span>). Multiplying <span class="math inline">\(B\)</span> on the right by <span class="math inline">\(G_1\)</span> introduces a single <strong>bulge</strong> entry at position <span class="math inline">\((2, 1)\)</span>: <span class="math display">\[
+\begin{pmatrix}
+d_1 &amp; f_1 &amp; 0 &amp; 0 \\
+0 &amp; d_2 &amp; f_2 &amp; 0 \\
+0 &amp; 0 &amp; d_3 &amp; f_3 \\
+0 &amp; 0 &amp; 0 &amp; d_4
+\end{pmatrix}
+\xrightarrow{\ \cdot\, G_1\ }
+\begin{pmatrix}
+\ast &amp; \ast &amp; 0 &amp; 0 \\
+\boxed{\ast} &amp; \ast &amp; f_2 &amp; 0 \\
+0 &amp; 0 &amp; d_3 &amp; f_3 \\
+0 &amp; 0 &amp; 0 &amp; d_4
+\end{pmatrix}.
+\]</span></li>
+<li><strong>Chase the bulge with alternating left and right Givens rotations:</strong> Apply a left rotation <span class="math inline">\(U_1^T\)</span> on rows <span class="math inline">\((1, 2)\)</span> to zero <span class="math inline">\((2, 1)\)</span>, which creates a bulge at <span class="math inline">\((1, 3)\)</span>; then apply a right rotation <span class="math inline">\(G_2\)</span> on columns <span class="math inline">\((2, 3)\)</span> to zero <span class="math inline">\((1, 3)\)</span>, which pushes the bulge down to <span class="math inline">\((3, 2)\)</span>: <span class="math display">\[
+\xrightarrow{\ U_1^T \cdot\ }
+\begin{pmatrix}
+\ast &amp; \ast &amp; \boxed{\ast} &amp; 0 \\
+0 &amp; \ast &amp; \ast &amp; 0 \\
+0 &amp; 0 &amp; d_3 &amp; f_3 \\
+0 &amp; 0 &amp; 0 &amp; d_4
+\end{pmatrix}
+\xrightarrow{\ \cdot\, G_2\ }
+\begin{pmatrix}
+\ast &amp; \ast &amp; 0 &amp; 0 \\
+0 &amp; \ast &amp; \ast &amp; 0 \\
+0 &amp; \boxed{\ast} &amp; \ast &amp; f_3 \\
+0 &amp; 0 &amp; 0 &amp; d_4
+\end{pmatrix}.
+\]</span> Continuing with <span class="math inline">\(U_2^T, G_3, \dots, G_{n-1}, U_{n-1}^T\)</span> chases the bulge completely off the bottom-right corner, restoring upper bidiagonal form <span class="math inline">\(B_{\text{new}} = \widetilde U^T B \widetilde V\)</span>, where <span class="math inline">\(\widetilde U = U_1 \cdots U_{n-1}\)</span> and <span class="math inline">\(\widetilde V = G_1 \cdots G_{n-1}\)</span>.</li>
+</ol>
+<p>Because <span class="math inline">\(G_2, \dots, G_{n-1}\)</span> fix <span class="math inline">\(e_1\)</span>, we have <span class="math inline">\(\widetilde V e_1 = G_1 e_1\)</span>, while</p>
+<p><span class="math display">\[
+B_{\text{new}}^T B_{\text{new}}
+= \widetilde V^T B^T (\widetilde U \widetilde U^T) B \widetilde V
+= \widetilde V^T (B^T B) \widetilde V
+\]</span></p>
+<p>is symmetric tridiagonal. By the <strong>implicit <span class="math inline">\(Q\)</span> theorem</strong> (assuming <span class="math inline">\(B^T B\)</span> is unreduced, i.e., no <span class="math inline">\(d_i\)</span> or <span class="math inline">\(f_i\)</span> vanishes—otherwise <span class="math inline">\(B\)</span> deflates immediately), <span class="math inline">\(B_{\text{new}}^T B_{\text{new}}\)</span> agrees up to diagonal signs with an explicit Wilkinson-shifted QR step on <span class="math inline">\(B^T B\)</span>. Each sweep costs only <span class="math inline">\(O(n)\)</span> flops on <span class="math inline">\(B\)</span> itself, preserves full accuracy for small singular values, and converges cubically until all <span class="math inline">\(f_i \to 0\)</span> and the diagonal converges to <span class="math inline">\(\Sigma\)</span>.</p>
+<h2 data-original-heading="17.3 Algorithms Based on Matrix–Vector Products (Matvecs)" id="algorithms-based-on-matrixvector-products-matvecs">17.3 Algorithms Based on Matrix–Vector Products (Matvecs)</h2>
+<!-- Source: Lecture 17.pdf, p. 3. -->
+<p>So far in the course, we have worked in the <strong>dense, direct-access model</strong>: for <span class="math inline">\(A \in \mathbb{R}^{m\times n}\)</span>, we can read individual entries <span class="math inline">\(A_{ij}\)</span> in <span class="math inline">\(O(1)\)</span> time and freely overwrite <span class="math inline">\(A\)</span> in memory as we transform it into <span class="math inline">\(R\)</span>, <span class="math inline">\(U\)</span>, <span class="math inline">\(H\)</span>, or <span class="math inline">\(B\)</span>. For large matrices (<span class="math inline">\(m \sim 10^5\)</span>–<span class="math inline">\(10^9\)</span>), even storing <span class="math inline">\(A\)</span> densely (<span class="math inline">\(O(m^2)\)</span> memory) or factoring it (<span class="math inline">\(O(m^3)\)</span> flops) is completely infeasible.</p>
+<p>We now switch to the <strong>matrix-free (matvec) model</strong>: <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> is accessed <strong>only</strong> through a linear map (black-box oracle)</p>
+<p><span class="math display">\[
+x \longmapsto A x,
+\]</span></p>
+<p>at cost at least <span class="math inline">\(O(m)\)</span> per evaluation (since reading <span class="math inline">\(x\)</span> and writing <span class="math inline">\(Ax\)</span> already takes <span class="math inline">\(\Omega(m)\)</span> time), and we <strong>do not want to store or overwrite <span class="math inline">\(A\)</span></strong> (which would destroy structure or cause dense fill-in).</p>
+<p>This model arises naturally from many special structures:</p>
+<ol type="1">
+<li><strong>Sparse matrices:</strong> Most entries of <span class="math inline">\(A\)</span> are <span class="math inline">\(0\)</span> (e.g., finite-difference/finite-element discretizations of PDEs or graph Laplacians). Evaluating <span class="math inline">\(Ax\)</span> costs <span class="math inline">\(O(\operatorname{nnz}(A))\)</span>—often <span class="math inline">\(O(m)\)</span>—whereas dense transformations destroy sparsity through fill-in.</li>
+<li><strong>Low-rank structured matrices:</strong>
+<ul>
+<li>Global low-rank updates such as <span class="math inline">\(A = I + U V^T\)</span>, where <span class="math inline">\(U, V \in \mathbb{R}^{m\times r}\)</span> with <span class="math inline">\(r \ll m\)</span>: evaluating <span class="math inline">\(Ax = x + U(V^T x)\)</span> takes only <span class="math inline">\(O(mr)\)</span> flops instead of <span class="math inline">\(O(m^2)\)</span>.</li>
+<li>Matrices with <strong>low-rank off-diagonal submatrices</strong> (e.g., hierarchical / <span class="math inline">\(\mathcal{H}\)</span>-matrices or HODLR matrices), whose recursive block structure keeps small dense blocks <span class="math inline">\(D_i\)</span> along the diagonal while representing off-diagonal blocks in compressed low-rank form: <span class="math display">\[
+A =
+\begin{pmatrix}
+\begin{array}{c|c}
+\begin{matrix} D_1 &amp; \text{LR} \\ \text{LR} &amp; D_2 \end{matrix} &amp; \text{Low-Rank} \\ \hline
+\text{Low-Rank} &amp; \begin{matrix} D_3 &amp; \text{LR} \\ \text{LR} &amp; D_4 \end{matrix}
+\end{array}
+\end{pmatrix}.
+\]</span></li>
+</ul></li>
+<li><strong>Fast algorithms for the matvec:</strong> <span class="math inline">\(x \mapsto Ax\)</span> is realized implicitly by a fast transform without ever forming the matrix entries, such as the <strong>Fast Fourier Transform (FFT)</strong> (<span class="math inline">\(O(m\log m)\)</span> for circulant/convolutional operators) or the <strong>Fast Multipole Method (FMM)</strong> (<span class="math inline">\(O(m)\)</span> or <span class="math inline">\(O(m\log m)\)</span> for kernel/<span class="math inline">\(N\)</span>-body interactions).</li>
+<li><strong>Hessian-vector products in optimization:</strong> When <span class="math inline">\(A = \nabla^2 f(x)\)</span> is the Hessian of a scalar objective <span class="math inline">\(x \mapsto f(x)\)</span>, we can compute <span class="math inline">\(Av\)</span> for any fixed direction <span class="math inline">\(v \in \mathbb{R}^m\)</span> via <span class="math display">\[
+A v = \nabla_x \bigl(\nabla f(x) \cdot v\bigr),
+\]</span> since differentiating componentwise with <span class="math inline">\(v\)</span> held fixed gives <span class="math display">\[
+\frac{\partial}{\partial x_i}\!\left(\sum_{j=1}^m \frac{\partial f(x)}{\partial x_j} v_j\right)
+= \sum_{j=1}^m \frac{\partial^2 f(x)}{\partial x_i \partial x_j} v_j
+= (Av)_i.
+\]</span> Using automatic differentiation (Pearlmutter’s trick), evaluating <span class="math inline">\(Av\)</span> costs only a small constant multiple of evaluating <span class="math inline">\(\nabla f(x)\)</span>, without ever forming the <span class="math inline">\(m\times m\)</span> Hessian.</li>
+</ol>
+<h2 data-original-heading="17.4 The Arnoldi Process" id="the-arnoldi-process">17.4 The Arnoldi Process</h2>
+<!-- Source: Lecture 17.pdf, pp. 4–8. -->
+<h3 data-original-heading="17.4.1 Truncating Hessenberg Reduction" id="truncating-hessenberg-reduction">17.4.1 Truncating Hessenberg Reduction</h3>
+<!-- Source: Lecture 17.pdf, pp. 4–5. -->
+<p>Assume we are given a matvec oracle <span class="math inline">\(\Omega\)</span> such that</p>
+<p><span class="math display">\[
+\Omega(x) = A x \qquad (A \in \mathbb{R}^{m\times m}).
+\]</span></p>
+<p>Our goal is to approximate (some) eigenvalues of <span class="math inline">\(A\)</span> using <strong>few</strong> applications of <span class="math inline">\(\Omega\)</span> and <strong>little</strong> extra compute. (Throughout this section we follow the lecture’s real notation with <span class="math inline">\(Q^T\)</span>; for complex matrices <span class="math inline">\(A \in \mathbb{C}^{m\times m}\)</span>, replace every transpose <span class="math inline">\((\cdot)^T\)</span> by the conjugate transpose <span class="math inline">\((\cdot)^*\)</span>.)</p>
+<p>Recall the two steps of the dense QR algorithm:</p>
+<ol type="1">
+<li>Compute the upper Hessenberg form <span class="math inline">\(Q^T A Q = H\)</span>.</li>
+<li>Apply QR iteration to <span class="math inline">\(H\)</span>.</li>
+</ol>
+<p>Because computing all <span class="math inline">\(m\)</span> columns of <span class="math inline">\(Q\)</span> and all of <span class="math inline">\(H\)</span> would require <span class="math inline">\(m\)</span> matvecs and <span class="math inline">\(O(m^3)\)</span> extra work, we <strong>truncate</strong> the reduction to the first <span class="math inline">\(k \ll m\)</span> columns. Writing <span class="math inline">\(Q_k := Q[:, 1{:}k] \in \mathbb{R}^{m\times k}\)</span> and <span class="math inline">\(H_k := H[1{:}k, 1{:}k] \in \mathbb{R}^{k\times k}\)</span>, partitioning <span class="math inline">\(Q = [Q_k,\; \widetilde Q_k]\)</span> shows that the leading <span class="math inline">\(k\times k\)</span> principal submatrix of <span class="math inline">\(H = Q^T A Q\)</span> is directly</p>
+<p><span class="math display">\[
+Q[:, 1{:}k]^T A Q[:, 1{:}k] = H[1{:}k, 1{:}k].
+\]</span></p>
+<p>This motivates the <strong>truncated modification</strong>:</p>
+<ol type="1">
+<li>Compute <span class="math inline">\(H_k = Q[:, 1{:}k]^T A Q[:, 1{:}k]\)</span> (a small <span class="math inline">\(k\times k\)</span> upper Hessenberg matrix).</li>
+<li>Apply dense QR iteration to <span class="math inline">\(H_k\)</span> (costing only <span class="math inline">\(O(k^3)\)</span> flops) to obtain its eigenvalues—the <strong>Ritz values</strong>—as approximations to eigenvalues of <span class="math inline">\(A\)</span>.</li>
+</ol>
+<p><strong>Key observation:</strong> If <span class="math inline">\(Q[:, 1{:}k]\)</span> were already known, computing <span class="math inline">\(H[1{:}k, 1{:}k]\)</span> would be cheap:</p>
+<ul>
+<li><strong>(a)</strong> Compute <span class="math inline">\(B = A Q[:, 1{:}k]\)</span> using <strong><span class="math inline">\(k\)</span> applications of <span class="math inline">\(\Omega\)</span></strong> (one matvec per column).</li>
+<li><strong>(b)</strong> Compute <span class="math inline">\(H[1{:}k, 1{:}k] = Q[:, 1{:}k]^T B\)</span> in <strong><span class="math inline">\(O(k^2 m)\)</span> flops</strong>.</li>
+</ul>
+<p>The central question is therefore: <strong>how do we construct the first <span class="math inline">\(k\)</span> columns of <span class="math inline">\(Q\)</span> using only matvecs <span class="math inline">\(\Omega\)</span>?</strong></p>
+<h3 data-original-heading="17.4.2 Column-by-Column Derivation from AQ = QH" id="column-by-column-derivation-from-aq-qh">17.4.2 Column-by-Column Derivation from <span class="math inline">\(AQ = QH\)</span></h3>
+<!-- Source: Lecture 17.pdf, pp. 6–7. -->
+<p>Rewrite the Hessenberg similarity <span class="math inline">\(Q^T A Q = H\)</span> in the equivalent form</p>
+<p><span class="math display">\[
+A Q = Q H.
+\]</span></p>
+<p>Because <span class="math inline">\(Q\)</span> is determined column-by-column once its first unit column <span class="math inline">\(q_1\)</span> is chosen (as established by the implicit <span class="math inline">\(Q\)</span> theorem), we can build <span class="math inline">\(Q\)</span> and <span class="math inline">\(H\)</span> <strong>inductively, one column at a time</strong>.</p>
+<p>At step <span class="math inline">\(k\)</span>, suppose we already know:</p>
+<ul>
+<li>the first <span class="math inline">\(k\)</span> orthonormal columns <span class="math inline">\(Q_k = Q[:, 1{:}k] = [q_1, \dots, q_k]\)</span>, and</li>
+<li>the leading <span class="math inline">\((k-1)\)</span> columns of the upper Hessenberg matrix <span class="math inline">\(H\)</span>, whose nonzero entries all lie inside <span class="math inline">\(H[1{:}k, 1{:}k-1]\)</span>:</li>
+</ul>
+<p><span class="math display">\[
+A
+\begin{pmatrix}
+\begin{array}{c|c|c}
+q_1 \cdots q_{k-1} &amp; q_k &amp; q_{k+1}\cdots q_m
+\end{array}
+\end{pmatrix}
+=
+\begin{pmatrix}
+\begin{array}{c|c|c}
+q_1 \cdots q_k &amp; q_{k+1} &amp; q_{k+2}\cdots q_m
+\end{array}
+\end{pmatrix}
+\begin{pmatrix}
+\begin{array}{c|c|c}
+H[1{:}k, 1{:}k-1] &amp; H[1{:}k, k] &amp; \ast \\ \hline
+0 &amp; H[k+1, k] &amp; \ast \\ \hline
+0 &amp; 0 &amp; \ast
+\end{array}
+\end{pmatrix}.
+\]</span></p>
+<ol type="1">
+<li><strong>Compute column <span class="math inline">\(k\)</span> of <span class="math inline">\(H\)</span> up to the diagonal:</strong> Evaluating a single matvec <span class="math inline">\(A q_k = \Omega(q_k)\)</span> and taking inner products with <span class="math inline">\(q_1, \dots, q_k\)</span> gives <span class="math display">\[
+H_{ik} = q_i^T A q_k \qquad (i = 1, \dots, k).
+\]</span> Together with <span class="math inline">\(H[1{:}k, 1{:}k-1]\)</span>, we now know the entire leading block <span class="math inline">\(H[1{:}k, 1{:}k]\)</span>.</li>
+<li><strong>Compute the subdiagonal entry <span class="math inline">\(H[k+1, k]\)</span> and the next basis vector <span class="math inline">\(q_{k+1}\)</span>:</strong> Reading off column <span class="math inline">\(k\)</span> of <span class="math inline">\(A Q = Q H\)</span> and using <span class="math inline">\(H_{ik} = 0\)</span> for all <span class="math inline">\(i &gt; k + 1\)</span> (upper Hessenberg structure) yields <span class="math display">\[
+A q_k = H_{1k} q_1 + \cdots + H_{kk} q_k + H_{k+1, k} q_{k+1},
+\]</span> or in block-matrix form, <span class="math display">\[
+A q_k
+= [q_1, \dots, q_k]\, H[1{:}k, k] + q_{k+1}\, H[k+1, k].
+\]</span> Define the <strong>residual vector</strong> by projecting out the already-known basis directions <span class="math inline">\(q_1, \dots, q_k\)</span>: <span class="math display">\[
+r_k := A q_k - H_{1k} q_1 - \cdots - H_{kk} q_k = H_{k+1, k} q_{k+1}.
+\]</span> Because <span class="math inline">\(q_1, \dots, q_k\)</span> are orthonormal and <span class="math inline">\(H_{ik} = q_i^T A q_k\)</span>, we automatically have <span class="math inline">\(q_j^T r_k = q_j^T A q_k - H_{jk} = 0\)</span> for every <span class="math inline">\(j \le k\)</span>, so <span class="math inline">\(r_k \perp \operatorname{span}(q_1, \dots, q_k)\)</span>. Since <span class="math inline">\(\|q_{k+1}\|_2 = 1\)</span>, taking Euclidean norms fixes <span class="math inline">\(|H_{k+1, k}| = \|r_k\|_2\)</span>. Choosing the standard nonnegative sign convention gives <span class="math display">\[
+H[k+1, k] = \|r_k\|_2,
+\qquad
+q_{k+1} = \frac{r_k}{H[k+1, k]} \qquad (\text{provided } H[k+1, k] &gt; 0).
+\]</span></li>
+</ol>
+<p>Stacking columns <span class="math inline">\(1, \dots, k\)</span> of <span class="math inline">\(A Q = Q H\)</span> summarizes the first <span class="math inline">\(k\)</span> steps in the compact <strong>Arnoldi relation</strong>:</p>
+<p><span class="math display">\[
+A Q_k = Q_k H_k + h_{k+1, k} q_{k+1} e_k^T = Q_{k+1} \widetilde H_k,
+\]</span></p>
+<p>where <span class="math inline">\(\widetilde H_k = H[1{:}k+1, 1{:}k] \in \mathbb{R}^{(k+1)\times k}\)</span>.</p>
+<div class="math-theorem note" data-callout="note">
+<div class="theorem-header">
+<p><span class="theorem-badge">Note</span><span class="theorem-title">Happy (Lucky) Breakdown (<span class="math inline">\(r_k = 0\)</span>)</span></p>
+</div>
+<div class="theorem-content">
+<p>If <span class="math inline">\(H[k+1, k] = \|r_k\|_2 = 0\)</span>, the algorithm cannot divide by <span class="math inline">\(H[k+1, k]\)</span>—and does not need to! In that case <span class="math inline">\(A Q_k = Q_k H_k\)</span> holds <strong>exactly</strong>, meaning <span class="math inline">\(\operatorname{span}(q_1, \dots, q_k)\)</span> is an exact <span class="math inline">\(A\)</span>-invariant subspace. For every eigenpair <span class="math inline">\(H_k y = \theta y\)</span> (<span class="math inline">\(y \ne 0\)</span>), we immediately get <span class="math inline">\(A(Q_k y) = Q_k H_k y = \theta (Q_k y)\)</span>, so <strong>all <span class="math inline">\(k\)</span> eigenvalues of <span class="math inline">\(H_k\)</span> are exact eigenvalues of <span class="math inline">\(A\)</span></strong>. (Even before breakdown, if <span class="math inline">\(H_k y = \theta y\)</span> with <span class="math inline">\(\|y\|_2 = 1\)</span>, the Ritz vector <span class="math inline">\(x = Q_k y\)</span> satisfies the exact residual identity <span class="math inline">\(\|A x - \theta x\|_2 = \|h_{k+1, k} q_{k+1} e_k^T y\|_2 = h_{k+1, k} |y_k|\)</span>.)</p>
+</div>
+</div>
+<h3 data-original-heading="17.4.3 Arnoldi Recurrence, Pseudocode, and Complexity" id="arnoldi-recurrence-pseudocode-and-complexity">17.4.3 Arnoldi Recurrence, Pseudocode, and Complexity</h3>
+<!-- Source: Lecture 17.pdf, p. 8. -->
+<p>Switching to lowercase <span class="math inline">\(h_{ik}\)</span> for entries of <span class="math inline">\(H\)</span>, step <span class="math inline">\(k\)</span> of the <strong>Arnoldi recurrence</strong> (given <span class="math inline">\(q_1, \dots, q_k\)</span> and <span class="math inline">\(h_{:, j}\)</span> for <span class="math inline">\(j &lt; k\)</span>) reads:</p>
+<p><span class="math display">\[
+\begin{aligned}
+h_{ik} &amp;= q_i^T A q_k \qquad (i = 1, \dots, k), \\
+r_k &amp;= A q_k - \sum_{i=1}^k h_{ik} q_i, \\
+h_{k+1, k} &amp;= \|r_k\|_2, \\
+q_{k+1} &amp;= \frac{r_k}{h_{k+1, k}}.
+\end{aligned}
+\]</span></p>
+<p>In floating-point arithmetic, rather than computing all <span class="math inline">\(h_{ik} = q_i^T (A q_k)\)</span> against the unmodified vector <span class="math inline">\(A q_k\)</span> (<strong>Classical Gram–Schmidt</strong>, CGS), the practical algorithm subtracts each projection from the working residual <span class="math inline">\(v\)</span> <strong>in place</strong> inside the inner loop (<strong>Modified Gram–Schmidt</strong>, MGS). In exact arithmetic the two are identical because <span class="math inline">\(q_{i+1}^T \bigl(A q_k - \sum_{j=1}^i h_{jk} q_j\bigr) = q_{i+1}^T A q_k\)</span>, but MGS is substantially more stable numerically (and production codes often perform a second reorthogonalization pass to maintain orthogonality to machine precision).</p>
+<p>Given a nonzero starting vector <span class="math inline">\(q \in \mathbb{R}^m\)</span> and iteration budget <span class="math inline">\(k_{\max} \le m\)</span>, the corrected algorithm is:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode julia"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">arnoldi</span>(A, q, k_max; tol <span class="op">=</span> <span class="fl">1e-14</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> <span class="fu">length</span>(q)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> <span class="fu">zeros</span>(k_max, k_max)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    Q <span class="op">=</span> <span class="fu">zeros</span>(m, k_max)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> <span class="fu">copy</span>(q)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    Q[<span class="op">:</span>, <span class="fl">1</span>] <span class="op">=</span> v <span class="op">/</span> <span class="fu">norm</span>(v)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>k_max</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="op">&gt;</span> <span class="fl">1</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>            Q[<span class="op">:</span>, k] <span class="op">=</span> v <span class="op">/</span> H[k, k<span class="op">-</span><span class="fl">1</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        v <span class="op">=</span> A <span class="op">*</span> Q[<span class="op">:</span>, k]                  <span class="co"># 1 matvec: Ω(q_k)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="op">=</span> <span class="fl">1</span><span class="op">:</span>k                      <span class="co"># Modified Gram-Schmidt</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>            H[i, k] <span class="op">=</span> Q[<span class="op">:</span>, i]<span class="ch">' * v       # Q[:, i]^T * v in the real case</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            v <span class="op">-=</span> H[i, k] <span class="op">*</span> Q[<span class="op">:</span>, i]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="op">&lt;</span> k_max</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            H[k<span class="op">+</span><span class="fl">1</span>, k] <span class="op">=</span> <span class="fu">norm</span>(v)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> H[k<span class="op">+</span><span class="fl">1</span>, k] <span class="op">&lt;=</span> tol          <span class="co"># happy breakdown: invariant subspace found</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> Q[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k], H[<span class="fl">1</span><span class="op">:</span>k, <span class="fl">1</span><span class="op">:</span>k]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">end</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">end</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Q, H</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span></code></pre></div>
+<p><strong>Cost of <span class="math inline">\(k_{\max}\)</span> steps of Arnoldi:</strong></p>
+<ul>
+<li><strong>Matvec oracle calls:</strong> Exactly <span class="math inline">\(k_{\max}\)</span> applications of <span class="math inline">\(\Omega(x) = Ax\)</span> (one per outer iteration).</li>
+<li><strong>Orthogonalization compute:</strong> At step <span class="math inline">\(k\)</span>, the inner loop performs <span class="math inline">\(k\)</span> inner products and <span class="math inline">\(k\)</span> vector updates of length <span class="math inline">\(m\)</span> (<span class="math inline">\(4km\)</span> flops). Summing over <span class="math inline">\(k = 1, \dots, k_{\max}\)</span> gives <span class="math display">\[
+\sum_{k=1}^{k_{\max}} 4 k m \approx 2 k_{\max}^2 m = O(k_{\max}^2 m)\text{ flops},
+\]</span> matching the cost anticipated in Section 17.4.1 without needing <span class="math inline">\(Q\)</span> in advance.</li>
+<li><strong>Storage:</strong> <span class="math inline">\(O(m k_{\max})\)</span> for <span class="math inline">\(Q_k\)</span> and <span class="math inline">\(O(k_{\max}^2)\)</span> for <span class="math inline">\(H_k\)</span>.</li>
+<li><strong>Subsequent QR iteration on <span class="math inline">\(H_{k_{\max}}\)</span>:</strong> <span class="math inline">\(O(k_{\max}^3)\)</span> flops, negligible whenever <span class="math inline">\(k_{\max} \ll m\)</span>.</li>
+</ul>
+<h2 data-original-heading="17.5 Convergence Behavior of Arnoldi" id="convergence-behavior-of-arnoldi">17.5 Convergence Behavior of Arnoldi</h2>
+<!-- Source: Lecture 17.pdf, p. 9. -->
+<p>After <span class="math inline">\(k\)</span> steps, <span class="math inline">\(H_k = H[1{:}k, 1{:}k]\)</span> is a <span class="math inline">\(k\times k\)</span> matrix, so the Arnoldi process <strong>can capture at most <span class="math inline">\(k\)</span> eigenvalues</strong> (the eigenvalues of <span class="math inline">\(H_k\)</span>, called <em>Ritz values</em>).</p>
+<ul>
+<li><strong>Idea / hope:</strong> As we increase <span class="math inline">\(k\)</span>, the Ritz values capture more eigenvalues of <span class="math inline">\(A\)</span>, and approximate them more accurately.</li>
+<li><strong>Typical behavior:</strong> <strong>The larger the magnitude of an eigenvalue, the more likely it is to be captured early</strong> (and more generally, well-separated, extreme eigenvalues on the outer boundary of the spectrum converge fastest).
+<ul>
+<li>In the complex plane (<span class="math inline">\(\operatorname{Re}\)</span> horizontal, <span class="math inline">\(\operatorname{Im}\)</span> vertical), if true eigenvalues (<span class="math inline">\(\times\)</span>) form a cluster around the origin together with a well-separated outlier far out along the positive real axis, the Ritz values (<span class="math inline">\(\square\)</span>) typically lock onto the distant real outlier first, next approximate the eigenvalues along the outer perimeter of the spectral cloud (in conjugate pairs for real <span class="math inline">\(A\)</span>), and only slowly (or inaccurately) resolve eigenvalues buried in the interior of the cluster.</li>
+</ul></li>
+<li><strong>There exist counterexamples (<span class="math inline">\(\exists\)</span> counterexamples)!</strong> Convergence to large-magnitude eigenvalues is <strong>not</strong> guaranteed for every matrix or starting vector:
+<ol type="1">
+<li><strong>Cyclic shift matrix:</strong> Let <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span> be the cyclic permutation matrix satisfying <span class="math inline">\(A e_j = e_{j+1}\)</span> (<span class="math inline">\(j = 1, \dots, m-1\)</span>) and <span class="math inline">\(A e_m = e_1\)</span>, with starting vector <span class="math inline">\(q_1 = e_1\)</span>. Its true eigenvalues are the <span class="math inline">\(m\)</span>-th roots of unity <span class="math inline">\(e^{2\pi i j/m}\)</span> (all with <span class="math inline">\(|\lambda| = 1\)</span>). Yet for every <span class="math inline">\(k &lt; m\)</span>, Arnoldi produces <span class="math inline">\(q_j = e_j\)</span> (<span class="math inline">\(j = 1, \dots, k\)</span>) and a strictly lower-subdiagonal (nilpotent) matrix <span class="math inline">\(H_k\)</span> whose diagonal is identically zero—so <strong>all <span class="math inline">\(k\)</span> Ritz values equal <span class="math inline">\(0\)</span></strong>, giving zero spectral information until the final step <span class="math inline">\(k = m\)</span>.</li>
+<li><strong>Deficient starting vector:</strong> If <span class="math inline">\(q_1\)</span> happens to lie in a proper <span class="math inline">\(A\)</span>-invariant subspace that omits the largest-magnitude eigenvector(s) (for instance, <span class="math inline">\(q_1 \perp v_1\)</span> for a normal matrix), exact Arnoldi can never detect <span class="math inline">\(\lambda_1\)</span>.</li>
+</ol></li>
+</ul>
+<h2 data-original-heading="17.6 Krylov Subspaces" id="krylov-subspaces">17.6 Krylov Subspaces</h2>
+<!-- Source: Lecture 17.pdf, p. 10. -->
+<p>To analyze <em>why</em> Arnoldi converges as it does—and to prepare for Krylov linear-system solvers and symmetric/polynomial convergence theory—we characterize the subspace spanned by the Arnoldi basis vectors <span class="math inline">\(q_1, \dots, q_k\)</span>.</p>
+<div class="math-theorem definition" data-callout="definition">
+<div class="theorem-header">
+<p><span class="theorem-badge">Definition</span><span class="theorem-title">Krylov Subspace and Krylov Matrix</span></p>
+</div>
+<div class="theorem-content">
+<p>Given <span class="math inline">\(A \in \mathbb{R}^{m\times m}\)</span>, a starting vector <span class="math inline">\(q_1 \in \mathbb{R}^m\)</span> (with <span class="math inline">\(\|q_1\|_2 = 1\)</span>), and <span class="math inline">\(k \ge 1\)</span>, the <strong><span class="math inline">\(k\)</span>-th Krylov subspace</strong> is the space spanned by <span class="math inline">\(A^i q_1\)</span> for <span class="math inline">\(0 \le i &lt; k\)</span>: <span class="math display">\[
+\mathcal{K}(A, q_1, k) := \operatorname{span}\!\left(q_1,\, A q_1,\, A^2 q_1,\, \dots,\, A^{k-1} q_1\right)
+= \left\{\, p(A) q_1 : \deg(p) &lt; k \,\right\}.
+\]</span> The <span class="math inline">\(m\times k\)</span> matrix whose columns are these power-method iterates, <span class="math display">\[
+K_k := \begin{bmatrix} q_1 &amp; A q_1 &amp; A^2 q_1 &amp; \cdots &amp; A^{k-1} q_1 \end{bmatrix},
+\]</span> is called the <strong><span class="math inline">\(k\)</span>-th Krylov matrix</strong>.</p>
+</div>
+</div>
+<p>The fundamental structural link is:</p>
+<p><span class="math display">\[
+\text{Arnoldi process} \;\approx\; \text{Gram–Schmidt on } K_k = [q_1,\, A q_1,\, A^2 q_1,\, \dots,\, A^{k-1} q_1].
+\]</span></p>
+<p><strong>Proof of exact-arithmetic equivalence (no breakdown):</strong> Assume <span class="math inline">\(h_{j+1, j} &gt; 0\)</span> for all <span class="math inline">\(j = 1, \dots, k - 1\)</span>. We prove by induction on <span class="math inline">\(j\)</span> that <span class="math inline">\(\operatorname{span}(q_1, \dots, q_j) = \mathcal{K}(A, q_1, j)\)</span>.</p>
+<ul>
+<li><em>Base case (<span class="math inline">\(j = 1\)</span>):</em> <span class="math inline">\(\operatorname{span}(q_1) = \mathcal{K}(A, q_1, 1)\)</span>.</li>
+<li><em>Inductive step:</em> Suppose <span class="math inline">\(\operatorname{span}(q_1, \dots, q_j) = \mathcal{K}(A, q_1, j)\)</span>. Because <span class="math inline">\(q_j \in \mathcal{K}(A, q_1, j)\)</span>, multiplying by <span class="math inline">\(A\)</span> gives <span class="math inline">\(A q_j \in \mathcal{K}(A, q_1, j+1)\)</span>. Since <span class="math inline">\(h_{j+1, j} &gt; 0\)</span> and <span class="math inline">\(\sum_{i=1}^j h_{ij} q_i \in \mathcal{K}(A, q_1, j) \subseteq \mathcal{K}(A, q_1, j+1)\)</span>, it follows that <span class="math display">\[
+q_{j+1} = \frac{1}{h_{j+1, j}}\!\left(A q_j - \sum_{i=1}^j h_{ij} q_i\right) \in \mathcal{K}(A, q_1, j+1),
+\]</span> and therefore <span class="math inline">\(\operatorname{span}(q_1, \dots, q_{j+1}) \subseteq \mathcal{K}(A, q_1, j+1)\)</span>. Because <span class="math inline">\(q_1, \dots, q_{j+1}\)</span> are <span class="math inline">\(j+1\)</span> orthonormal (hence linearly independent) vectors while <span class="math inline">\(\mathcal{K}(A, q_1, j+1)\)</span> is spanned by <span class="math inline">\(j+1\)</span> vectors, comparing dimensions forces <span class="math display">\[
+\operatorname{span}(q_1, \dots, q_{j+1}) = \mathcal{K}(A, q_1, j+1).
+\]</span></li>
+</ul>
+<p>Consequently, <span class="math inline">\(Q_k\)</span> gives the <strong>exact reduced QR factorization</strong> of the Krylov matrix:</p>
+<p><span class="math display">\[
+K_k = Q_k R_k,
+\]</span></p>
+<p>where <span class="math inline">\(R_k \in \mathbb{R}^{k\times k}\)</span> is upper triangular with positive diagonal entries <span class="math inline">\(R_{11} = 1\)</span> and <span class="math inline">\(R_{jj} = \prod_{i=1}^{j-1} h_{i+1, i} &gt; 0\)</span> for <span class="math inline">\(j \ge 2\)</span> (seen by induction from <span class="math inline">\(A^{j-1} q_1 \in \bigl(\prod_{i=1}^{j-1} h_{i+1, i}\bigr) q_j + \operatorname{span}(q_1, \dots, q_{j-1})\)</span>, since applying <span class="math inline">\(A\)</span> to <span class="math inline">\(q_i\)</span> contributes <span class="math inline">\(h_{i+1, i}\, q_{i+1}\)</span> modulo earlier basis vectors).</p>
+<p><strong>Why <span class="math inline">\(\approx\)</span> instead of forming <span class="math inline">\(K_k\)</span> directly?</strong> Although Arnoldi produces the same <span class="math inline">\(Q_k\)</span> as Gram–Schmidt on <span class="math inline">\(K_k\)</span> in exact arithmetic, explicitly forming <span class="math inline">\(K_k = [q_1, Aq_1, \dots, A^{k-1} q_1]\)</span> and then running Gram–Schmidt is <strong>catastrophically unstable in floating-point arithmetic</strong>. Just like plain power iteration, the columns <span class="math inline">\(A^i q_1\)</span> collapse exponentially fast onto the dominant eigenvector, so <span class="math inline">\(\kappa_2(K_k)\)</span> explodes with <span class="math inline">\(k\)</span> and nearly all information about subdominant directions is lost to rounding before Gram–Schmidt even begins. Arnoldi avoids this by orthogonalizing <strong>at every step</strong> before applying <span class="math inline">\(A\)</span>—multiplying <span class="math inline">\(A\)</span> into a fresh unit vector <span class="math inline">\(q_k\)</span> already orthogonal to the previously captured directions.</p>
+<h2 data-original-heading="Corrections and Clarifications to the Source" id="corrections-and-clarifications-to-the-source">17.7 Corrections and Clarifications to the Source</h2>
+<ul>
+<li><strong>Page 1:</strong> For the symmetric dilation <span class="math inline">\(\begin{pmatrix} 0 &amp; A \\ A^* &amp; 0 \end{pmatrix}\)</span> (note that Page 1 fixes the block ordering mismatch from Lecture 16, p.&nbsp;10 so that <span class="math inline">\(\begin{pmatrix} u_i \\ \pm v_i \end{pmatrix}\)</span> are indeed the eigenvectors), the eigenvectors require the normalization factor <span class="math inline">\(1/\sqrt{2}\)</span> to be unit vectors, and rectangular matrices <span class="math inline">\(A \in \mathbb{C}^{m\times n}\)</span> (<span class="math inline">\(m \ne n\)</span>) also contribute <span class="math inline">\(|m - n|\)</span> zero eigenvalues.</li>
+<li><strong>Page 2:</strong> In Step 1 of Golub–Kahan bidiagonalization, the right-hand Householder reflector in the second matrix diagram is labeled simply <span class="math inline">\(V\)</span> (denoting <span class="math inline">\(V_1 = \operatorname{diag}(1, \widetilde V_1)\)</span>). Step 2’s implicit QR iteration on <span class="math inline">\(B^* B\)</span> via bulge chasing directly on <span class="math inline">\(B\)</span> (with Givens rotations and the implicit <span class="math inline">\(Q\)</span> theorem) is expanded in full in Section 17.2.2.</li>
+<li><strong>Page 3:</strong> Next to the hierarchical low-rank block diagram, the handwritten notes contain an abandoned text fragment (“<span class="math inline">\(U\)</span> and”, likely beginning a side remark that <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span> in <span class="math inline">\(I + UV^T\)</span> have few columns). For the Hessian-vector product <span class="math inline">\(A v = \nabla(\nabla f(x) \cdot v)\)</span>, we clarify explicitly that the outer gradient <span class="math inline">\(\nabla_x\)</span> differentiates with respect to <span class="math inline">\(x\)</span> while holding <span class="math inline">\(v\)</span> fixed.</li>
+<li><strong>Page 6:</strong> The source writes <span class="math inline">\(q_i A q_k = H_{ik}\)</span> without a transpose on <span class="math inline">\(q_i\)</span>; this is corrected to <span class="math inline">\(q_i^T A q_k = H_{ik}\)</span> (and <span class="math inline">\(q_i^* A q_k\)</span> in the complex case), matching Page 8.</li>
+<li><strong>Page 7:</strong> Dividing by <span class="math inline">\(H[k+1, k]\)</span> requires <span class="math inline">\(H[k+1, k] = \|r_k\|_2 \ne 0\)</span>; the zero-residual case (<strong>happy breakdown</strong>, where <span class="math inline">\(\operatorname{span}(q_1, \dots, q_k)\)</span> is an exact <span class="math inline">\(A\)</span>-invariant subspace) is added explicitly.</li>
+<li><strong>Page 8:</strong> Three algorithmic issues in the handwritten <code>Arnoldi(A, q, k_max)</code> pseudocode are fixed and clarified:
+<ol type="1">
+<li>Inside <code>if k &gt; 1</code>, the source writes <code>Q[:, k] / H[k, k-1]</code> without assigning from <code>v</code> (leaving <code>Q[:, k]</code> zero and discarding the expression); this is corrected to <code>Q[:, k] = v / H[k, k-1]</code>.</li>
+<li>A happy-breakdown guard (<code>if H[k+1, k] &lt;= tol</code>) is added before the next division to prevent division by zero, along with an explicit <code>return Q, H</code> and <code>m = length(q)</code>.</li>
+<li>The mathematical recurrence in the left column of Page 8 is written in <strong>Classical Gram–Schmidt (CGS)</strong> form (<span class="math inline">\(h_{ik} = q_i^T A q_k\)</span>), whereas the in-place loop in the right column implements <strong>Modified Gram–Schmidt (MGS)</strong>; Section 17.4.3 explains their exact-arithmetic equivalence and MGS’s superior floating-point stability.</li>
+</ol></li>
+<li><strong>Page 9:</strong> The existence of convergence counterexamples (<span class="math inline">\(\exists\)</span> counterexamples) is made concrete via the cyclic shift matrix (whose Ritz values are all <span class="math inline">\(0\)</span> for <span class="math inline">\(k &lt; m\)</span> despite all eigenvalues lying on the unit circle) and invariant-subspace starting vectors.</li>
+<li><strong>Page 10:</strong> The inductive proof that <span class="math inline">\(\operatorname{span}(q_1, \dots, q_k) = \mathcal{K}(A, q_1, k)\)</span> and <span class="math inline">\(K_k = Q_k R_k\)</span> (assuming <span class="math inline">\(\|q_1\|_2 = 1\)</span> and no breakdown), together with the numerical explanation of why Arnoldi is written as <span class="math inline">\(\approx\)</span> rather than directly running Gram–Schmidt on <span class="math inline">\(K_k\)</span>, is expanded in Section 17.6.</li>
+</ul></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span>← Previous page</span><span>16. Shift Strategies, Symmetric QR, and SVD</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span>Next page →</span><span>18. Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">17. Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#recap-shifts-symmetric-tridiagonal-qr-and-svd-dilation" class="is-active" aria-current="location">17.1 Recap: Shifts, Symmetric Tridiagonal QR, and SVD Dilation</a></li><li style="--depth:0"><a href="#the-golubkahan-algorithm-for-the-svd">17.2 The Golub–Kahan Algorithm for the SVD</a></li><li style="--depth:1"><a href="#step-1-householder-bidiagonalization">17.2.1 Step 1: Householder Bidiagonalization</a></li><li style="--depth:1"><a href="#step-2-implicit-qr-iteration-on-b-b-via-bulge-chasing">17.2.2 Step 2: Implicit QR Iteration on B^* B via Bulge Chasing</a></li><li style="--depth:0"><a href="#algorithms-based-on-matrixvector-products-matvecs">17.3 Algorithms Based on Matrix–Vector Products (Matvecs)</a></li><li style="--depth:0"><a href="#the-arnoldi-process">17.4 The Arnoldi Process</a></li><li style="--depth:1"><a href="#truncating-hessenberg-reduction">17.4.1 Truncating Hessenberg Reduction</a></li><li style="--depth:1"><a href="#column-by-column-derivation-from-aq-qh">17.4.2 Column-by-Column Derivation from AQ = QH</a></li><li style="--depth:1"><a href="#arnoldi-recurrence-pseudocode-and-complexity">17.4.3 Arnoldi Recurrence, Pseudocode, and Complexity</a></li><li style="--depth:0"><a href="#convergence-behavior-of-arnoldi">17.5 Convergence Behavior of Arnoldi</a></li><li style="--depth:0"><a href="#krylov-subspaces">17.6 Krylov Subspaces</a></li><li style="--depth:0"><a href="#corrections-and-clarifications-to-the-source">17.7 Corrections and Clarifications to the Source</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>
