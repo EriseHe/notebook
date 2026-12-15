@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>HW 4 — E.H. Notebook</title>
+<meta name="description" content="1 Numerical Methods I, Homework 4Schäfer, Fall 2026Deadline: Nov. 09 Monday, 4:55 pm1 Power Method [30 pts]Let \boldsymbol{Q}=[\boldsymbol{q}_1,\ldots,\boldsymbol{q}_m] b">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="true"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="true"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6"><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%204.html"><span class="page-number"></span><span>HW 4</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%205.html"><span class="page-number"></span><span>HW 5</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%206.html"><span class="page-number"></span><span>HW 6</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/index.html">Homework</a></nav><h1 id="reader-title">HW 4</h1></header><div id="article-body" class="prose"><h2 data-original-heading="Numerical Methods I, Homework 4" id="numerical-methods-i-homework-4">1 Numerical Methods I, Homework 4</h2>
+<p>Schäfer, Fall 2026</p>
+<p>Deadline: Nov.&nbsp;09 Monday, 4:55 pm</p>
+<h3 data-original-heading="1 Power Method [30 pts]" id="power-method-30-pts">1 Power Method [30 pts]</h3>
+<p>Let <span class="math inline">\(\boldsymbol{Q}=[\boldsymbol{q}_1,\ldots,\boldsymbol{q}_m]\)</span> be orthogonal, with <span class="math display">\[
+\boldsymbol{Q}^T\boldsymbol{A}\boldsymbol{Q}
+=\operatorname{diag}(\lambda_1,\ldots,\lambda_m).
+\tag{1}
+\]</span> Starting from <span class="math inline">\(\|\boldsymbol{\nu}^{(0)}\|_2=1\)</span>, set <span class="math display">\[
+\boldsymbol{z}^{(k)}=\boldsymbol{A}\boldsymbol{\nu}^{(k-1)},
+\tag{2}
+\]</span> <span class="math display">\[
+\boldsymbol{\nu}^{(k)}=\frac{\boldsymbol{z}^{(k)}}{\|\boldsymbol{z}^{(k)}\|_2}.
+\tag{3}
+\]</span> Measure the angle with the first eigenvector by <span class="math display">\[
+\cos\theta_k=\boldsymbol{q}_1^T\boldsymbol{\nu}^{(k)}.
+\tag{4}
+\]</span> Write <span class="math inline">\(a_i=\boldsymbol{q}_i^T\boldsymbol{\nu}^{(0)}\)</span>. Assuming <span class="math inline">\(a_1\ne 0\)</span> and <span class="math inline">\(\lambda_1\ne 0\)</span>, prove <span class="math display">\[
+1-\cos^2\theta_k
+\le \frac{1}{a_1^2}\sum_{i=2}^m a_i^2
+\left(\frac{\lambda_i}{\lambda_1}\right)^{2k}.
+\tag{5}
+\]</span></p>
+<h4 data-original-heading="Solution to 1" id="solution-to-1">1.1.1 Solution to 1</h4>
+<blockquote>
+<p><strong>1. Expand in the eigenbasis.</strong> As in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html#convergence-of-power-iteration">Lecture 10, §10.5</a>, <span class="math inline">\(\boldsymbol{A}\boldsymbol{q}_i=\lambda_i\boldsymbol{q}_i\)</span>, so <span class="math display">\[
+\boldsymbol{\nu}^{(0)}=\sum_{i=1}^m a_i\boldsymbol{q}_i,
+\qquad
+\boldsymbol{A}^k\boldsymbol{\nu}^{(0)}
+=\sum_{i=1}^m a_i\lambda_i^k\boldsymbol{q}_i.
+\]</span> The first coefficient <span class="math inline">\(a_1\lambda_1^k\)</span> never vanishes.</p>
+<p><strong>2. Cancel the intermediate normalizations.</strong> Suppose <span class="math inline">\(\boldsymbol{\nu}^{(k-1)}\)</span> is obtained by normalizing <span class="math inline">\(\boldsymbol{A}^{k-1}\boldsymbol{\nu}^{(0)}\)</span>. Then <span class="math display">\[
+\begin{aligned}
+\boldsymbol{z}^{(k)}
+&amp;=\frac{\boldsymbol{A}^k\boldsymbol{\nu}^{(0)}}
+{\|\boldsymbol{A}^{k-1}\boldsymbol{\nu}^{(0)}\|_2},\\
+\boldsymbol{\nu}^{(k)}
+&amp;=\frac{\boldsymbol{A}^k\boldsymbol{\nu}^{(0)}}
+{\|\boldsymbol{A}^k\boldsymbol{\nu}^{(0)}\|_2}.
+\end{aligned}
+\]</span> The second identity holds at <span class="math inline">\(k=0\)</span> by the unit-norm assumption, so it holds for all <span class="math inline">\(k\)</span> by induction.</p>
+<p><strong>3. Separate the first component.</strong> Put <span class="math inline">\(s_k=\sum_{i=2}^m a_i^2\lambda_i^{2k}\)</span>. Orthogonality gives <span class="math display">\[
+\begin{aligned}
+\|\boldsymbol{A}^k\boldsymbol{\nu}^{(0)}\|_2^2
+&amp;=a_1^2\lambda_1^{2k}+s_k,\\
+\cos^2\theta_k
+&amp;=\frac{a_1^2\lambda_1^{2k}}{a_1^2\lambda_1^{2k}+s_k},\\
+1-\cos^2\theta_k
+&amp;=\frac{s_k}{a_1^2\lambda_1^{2k}+s_k}
+\le \frac{s_k}{a_1^2\lambda_1^{2k}}\\
+&amp;=\frac{1}{a_1^2}\sum_{i=2}^m a_i^2
+\left(\frac{\lambda_i}{\lambda_1}\right)^{2k}.
+\end{aligned}
+\]</span></p>
+<p><em>Note.</em> The inequality needs no spectral gap. If <span class="math inline">\(\rho=\max_{i\ge2}|\lambda_i/\lambda_1|&lt;1\)</span>, it gives <span class="math inline">\(|\sin\theta_k|\le \sqrt{1-a_1^2}\,\rho^k/|a_1|\)</span>. A negative <span class="math inline">\(\lambda_1\)</span> can reverse the sign of the iterate at each step.</p>
+</blockquote>
+<h3 data-original-heading="2 The LU iteration algorithm [30 pts]" id="the-lu-iteration-algorithm-30-pts">2 The LU iteration algorithm [30 pts]</h3>
+<p>Start with any nonsingular <span class="math inline">\(\boldsymbol{G}_0\in\mathbb{C}^{m\times m}\)</span>. At each step form <span class="math display">\[
+\boldsymbol{Z}_k=\boldsymbol{A}\boldsymbol{G}_{k-1},
+\tag{6}
+\]</span> then factor without pivoting: <span class="math display">\[
+\boldsymbol{G}_k\boldsymbol{R}_k=\boldsymbol{Z}_k,
+\tag{7}
+\]</span> with <span class="math inline">\(\boldsymbol{G}_k\)</span> unit lower triangular and <span class="math inline">\(\boldsymbol{R}_k\)</span> upper triangular. Derive a QR-like iteration for <span class="math display">\[
+\boldsymbol{T}_k=\boldsymbol{G}_k^{-1}\boldsymbol{A}\boldsymbol{G}_k.
+\tag{8}
+\]</span></p>
+<h4 data-original-heading="Solution to 2" id="solution-to-2">1.2.1 Solution to 2</h4>
+<blockquote>
+<p><strong>1. Factor the old iterate.</strong> Following the change of basis in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html#deriving-basic-qr-iteration">Lecture 13, §13.5</a>, define <span class="math inline">\(\boldsymbol{L}_k=\boldsymbol{G}_{k-1}^{-1}\boldsymbol{G}_k\)</span>. Then <span class="math display">\[
+\begin{aligned}
+\boldsymbol{T}_{k-1}
+&amp;=\boldsymbol{G}_{k-1}^{-1}\boldsymbol{A}\boldsymbol{G}_{k-1}\\
+&amp;=\boldsymbol{G}_{k-1}^{-1}\boldsymbol{G}_k\boldsymbol{R}_k
+=\boldsymbol{L}_k\boldsymbol{R}_k.
+\end{aligned}
+\]</span></p>
+<p><strong>2. Reverse the factors.</strong> Since <span class="math inline">\(\boldsymbol{G}_k=\boldsymbol{G}_{k-1}\boldsymbol{L}_k\)</span>, <span class="math display">\[
+\begin{aligned}
+\boldsymbol{T}_k
+&amp;=\boldsymbol{L}_k^{-1}\boldsymbol{T}_{k-1}\boldsymbol{L}_k\\
+&amp;=\boldsymbol{L}_k^{-1}(\boldsymbol{L}_k\boldsymbol{R}_k)\boldsymbol{L}_k
+=\boldsymbol{R}_k\boldsymbol{L}_k.
+\end{aligned}
+\]</span></p>
+<p><strong>3. Initialize carefully.</strong> For a general <span class="math inline">\(\boldsymbol{G}_0\)</span>, the matrix <span class="math inline">\(\boldsymbol{L}_1\)</span> need not be lower triangular. Factor <span class="math inline">\(\boldsymbol{A}\boldsymbol{G}_0=\boldsymbol{G}_1\boldsymbol{R}_1\)</span> without pivoting, solve <span class="math inline">\(\boldsymbol{G}_0\boldsymbol{L}_1=\boldsymbol{G}_1\)</span>, and set <span class="math display">\[
+\boldsymbol{T}_0=\boldsymbol{L}_1\boldsymbol{R}_1,
+\qquad
+\boldsymbol{T}_1=\boldsymbol{R}_1\boldsymbol{L}_1.
+\]</span></p>
+<p><strong>4. Iterate using only <span class="math inline">\(\boldsymbol{T}\)</span>.</strong> For <span class="math inline">\(k\ge2\)</span>, both <span class="math inline">\(\boldsymbol{G}_{k-1}\)</span> and <span class="math inline">\(\boldsymbol{G}_k\)</span> are unit lower triangular, hence so is <span class="math inline">\(\boldsymbol{L}_k\)</span> (<a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html#algebra-of-lower-triangular-matrices">Lecture 3, §3.4</a>). Thus the first product in the following pair is an ordinary unpivoted LU factorization: <span class="math display">\[
+\boxed{
+\boldsymbol{T}_{k-1}=\boldsymbol{L}_k\boldsymbol{R}_k,
+\qquad
+\boldsymbol{T}_k=\boldsymbol{R}_k\boldsymbol{L}_k.
+}
+\]</span> For <span class="math inline">\(\boldsymbol{G}_0=\boldsymbol{I}\)</span>, start this rule at <span class="math inline">\(k=1\)</span> with <span class="math inline">\(\boldsymbol{T}_0=\boldsymbol{A}\)</span>.</p>
+<p><em>Note.</em> The recurrence assumes no <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html#zero-pivots">zero-pivot breakdown</a>. Similarity preserves the eigenvalues at every step. If <span class="math inline">\(\boldsymbol{T}_k\)</span> converges to a triangular matrix, its limiting diagonal lists the eigenvalues; a finite iterate generally does not.</p>
+</blockquote>
+<h3 data-original-heading="4 LU and QR iteration [20 bonus pts]" id="lu-and-qr-iteration-20-bonus-pts">4 LU and QR iteration [20 bonus pts]</h3>
+<p>Let <span class="math inline">\(\boldsymbol{A}_0\)</span> be real symmetric positive definite. At each step use the upper Cholesky factor <span class="math inline">\(\boldsymbol{G}_i\)</span> with positive diagonal and reverse the factors: <span class="math display">\[
+\boldsymbol{A}_i=\boldsymbol{G}_i^T\boldsymbol{G}_i,
+\qquad
+\boldsymbol{A}_{i+1}=\boldsymbol{G}_i\boldsymbol{G}_i^T.
+\tag{13}
+\]</span> Compare two such steps with one unshifted QR step, taking <span class="math inline">\(\boldsymbol{R}\)</span> with positive diagonal: <span class="math display">\[
+\boldsymbol{A}_0=\boldsymbol{Q}\boldsymbol{R},
+\qquad
+\boldsymbol{A}'=\boldsymbol{R}\boldsymbol{Q}.
+\tag{14}
+\]</span></p>
+<h4 data-original-heading="(a) [10 bonus pts]" id="a-10-bonus-pts">1.3.1 (a) [10 bonus pts]</h4>
+<p>Find the upper Cholesky factor of <span class="math inline">\(\boldsymbol{A}_0^2\)</span> in two ways to prove <span class="math display">\[
+\boldsymbol{R}=\boldsymbol{G}_1\boldsymbol{G}_0.
+\tag{15}
+\]</span></p>
+<h5 data-original-heading="Solution to 4(a)" id="solution-to-4a">1.3.1.1 Solution to 4(a)</h5>
+<blockquote>
+<p><strong>1. Use QR.</strong> Symmetry and <span class="math inline">\(\boldsymbol{Q}^T\boldsymbol{Q}=\boldsymbol{I}\)</span> give the Gram matrix identity from <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html#cholesky-and-qr">Lecture 9, §9.10</a>: <span class="math display">\[
+\boldsymbol{A}_0^2
+=\boldsymbol{A}_0^T\boldsymbol{A}_0
+=\boldsymbol{R}^T\boldsymbol{Q}^T\boldsymbol{Q}\boldsymbol{R}
+=\boldsymbol{R}^T\boldsymbol{R}.
+\]</span></p>
+<p><strong>2. Use the two Cholesky steps.</strong> Group the middle factors to expose <span class="math inline">\(\boldsymbol{A}_1\)</span>: <span class="math display">\[
+\begin{aligned}
+\boldsymbol{A}_0^2
+&amp;=\boldsymbol{G}_0^T(\boldsymbol{G}_0\boldsymbol{G}_0^T)\boldsymbol{G}_0\\
+&amp;=\boldsymbol{G}_0^T\boldsymbol{A}_1\boldsymbol{G}_0\\
+&amp;=\boldsymbol{G}_0^T\boldsymbol{G}_1^T\boldsymbol{G}_1\boldsymbol{G}_0\\
+&amp;=(\boldsymbol{G}_1\boldsymbol{G}_0)^T(\boldsymbol{G}_1\boldsymbol{G}_0).
+\end{aligned}
+\]</span></p>
+<p><strong>3. Apply uniqueness.</strong> Both <span class="math inline">\(\boldsymbol{R}\)</span> and <span class="math inline">\(\boldsymbol{G}_1\boldsymbol{G}_0\)</span> are upper triangular with positive diagonals. Uniqueness of the Cholesky factor gives <span class="math inline">\(\boldsymbol{R}=\boldsymbol{G}_1\boldsymbol{G}_0\)</span>.</p>
+<p><em>Note.</em> The sign convention matters. Without it, the two upper factors of the same Gram matrix can differ by row signs.</p>
+</blockquote>
+<h4 data-original-heading="(b) [10 bonus pts]" id="b-10-bonus-pts">1.3.2 (b) [10 bonus pts]</h4>
+<p>Show that the QR step and the two Cholesky steps give the same iterate: <span class="math display">\[
+\boldsymbol{A}'=\boldsymbol{A}_2.
+\tag{16}
+\]</span></p>
+<h5 data-original-heading="Solution to 4(b)" id="solution-to-4b">1.3.2.1 Solution to 4(b)</h5>
+<blockquote>
+<p><strong>1. Recover the orthogonal factor.</strong> By part (a), <span class="math display">\[
+\begin{aligned}
+\boldsymbol{Q}
+&amp;=\boldsymbol{A}_0\boldsymbol{R}^{-1}
+=\boldsymbol{G}_0^T\boldsymbol{G}_0(\boldsymbol{G}_1\boldsymbol{G}_0)^{-1}\\
+&amp;=\boldsymbol{G}_0^T\boldsymbol{G}_0\boldsymbol{G}_0^{-1}\boldsymbol{G}_1^{-1}
+=\boldsymbol{G}_0^T\boldsymbol{G}_1^{-1}.
+\end{aligned}
+\]</span></p>
+<p><strong>2. Reverse the QR factors</strong> as in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html#algorithm-basic-qr-without-shifts">Lecture 13, §13.6</a>: <span class="math display">\[
+\begin{aligned}
+\boldsymbol{A}'
+&amp;=\boldsymbol{R}\boldsymbol{Q}
+=\boldsymbol{G}_1(\boldsymbol{G}_0\boldsymbol{G}_0^T)\boldsymbol{G}_1^{-1}\\
+&amp;=\boldsymbol{G}_1\boldsymbol{A}_1\boldsymbol{G}_1^{-1}\\
+&amp;=\boldsymbol{G}_1(\boldsymbol{G}_1^T\boldsymbol{G}_1)\boldsymbol{G}_1^{-1}\\
+&amp;=\boldsymbol{G}_1\boldsymbol{G}_1^T=\boldsymbol{A}_2.
+\end{aligned}
+\]</span></p>
+</blockquote>
+<h3 data-original-heading="5 Sensitivity of Eigenvalues [20 bonus pts]" id="sensitivity-of-eigenvalues-20-bonus-pts">5 Sensitivity of Eigenvalues [20 bonus pts]</h3>
+<p>Suppose <span class="math inline">\(\boldsymbol{A}\in\mathbb{C}^{m\times m}\)</span> is diagonalizable, with <span class="math inline">\(\boldsymbol{A}=\boldsymbol{V}\boldsymbol{\Lambda}\boldsymbol{V}^{-1}\)</span>. For the induced <span class="math inline">\(p\)</span>-norm, let <span class="math inline">\(\kappa_p(\boldsymbol{V})=\|\boldsymbol{V}\|_p\|\boldsymbol{V}^{-1}\|_p\)</span>. Prove that every eigenvalue <span class="math inline">\(\mu\)</span> of <span class="math inline">\(\boldsymbol{A}+\boldsymbol{E}\)</span> satisfies the Bauer–Fike bound <span class="math display">\[
+\min_{\lambda\in\lambda(\boldsymbol{A})}|\mu-\lambda|
+\le \kappa_p(\boldsymbol{V})\|\boldsymbol{E}\|_p.
+\tag{17}
+\]</span></p>
+<h4 data-original-heading="Solution to 5" id="solution-to-5">1.4.1 Solution to 5</h4>
+<blockquote>
+<p><strong>1. Work in the eigenbasis.</strong> If <span class="math inline">\(\mu\in\lambda(\boldsymbol{A})\)</span>, the left side is zero. Otherwise <span class="math inline">\(\boldsymbol{D}=\boldsymbol{\Lambda}-\mu\boldsymbol{I}\)</span> is invertible. Using the diagonalization in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html#schur-and-eigenvalue-decompositions">Lecture 13, §13.2</a>, set <span class="math inline">\(\boldsymbol{F}=\boldsymbol{D}^{-1}\boldsymbol{V}^{-1}\boldsymbol{E}\boldsymbol{V}\)</span>. Then <span class="math display">\[
+\begin{aligned}
+\boldsymbol{A}+\boldsymbol{E}-\mu\boldsymbol{I}
+&amp;=\boldsymbol{V}(\boldsymbol{D}+\boldsymbol{V}^{-1}\boldsymbol{E}\boldsymbol{V})\boldsymbol{V}^{-1}\\
+&amp;=\boldsymbol{V}\boldsymbol{D}(\boldsymbol{I}+\boldsymbol{F})\boldsymbol{V}^{-1}.
+\end{aligned}
+\]</span></p>
+<p><strong>2. Use singularity.</strong> The left side is singular because <span class="math inline">\(\mu\)</span> is a perturbed eigenvalue. The outer factors are invertible, so <span class="math inline">\((\boldsymbol{I}+\boldsymbol{F})\boldsymbol{x}=\boldsymbol{0}\)</span> for some <span class="math inline">\(\boldsymbol{x}\ne\boldsymbol{0}\)</span>. Thus <span class="math display">\[
+\boldsymbol{F}\boldsymbol{x}=-\boldsymbol{x}
+\quad\Longrightarrow\quad
+1=\frac{\|\boldsymbol{F}\boldsymbol{x}\|_p}{\|\boldsymbol{x}\|_p}
+\le \|\boldsymbol{F}\|_p.
+\]</span></p>
+<p><strong>3. Evaluate the diagonal norm.</strong> Write <span class="math inline">\(d=\min_i|\mu-\lambda_i|&gt;0\)</span>. Each component of <span class="math inline">\(\boldsymbol{D}^{-1}\boldsymbol{x}\)</span> has magnitude at most <span class="math inline">\(|x_i|/d\)</span>, and a coordinate vector at a minimizing index attains the bound. Hence for <span class="math inline">\(1\le p\le\infty\)</span>, <span class="math display">\[
+\|\boldsymbol{D}^{-1}\|_p
+=\max_i\frac{1}{|\lambda_i-\mu|}
+=\frac{1}{d}.
+\]</span></p>
+<p><strong>4. Bound the product.</strong> Submultiplicativity gives <span class="math display">\[
+\begin{aligned}
+1&amp;\le \|\boldsymbol{F}\|_p\\
+&amp;\le \|\boldsymbol{D}^{-1}\|_p\|\boldsymbol{V}^{-1}\|_p
+\|\boldsymbol{E}\|_p\|\boldsymbol{V}\|_p\\
+&amp;=\frac{\kappa_p(\boldsymbol{V})\|\boldsymbol{E}\|_p}{d}.
+\end{aligned}
+\]</span> Multiplying by <span class="math inline">\(d\)</span> proves (17). For a normal matrix we can choose <span class="math inline">\(\boldsymbol{V}\)</span> unitary, so <span class="math inline">\(\kappa_2(\boldsymbol{V})=1\)</span> and the bound simplifies to <span class="math inline">\(d\le\|\boldsymbol{E}\|_2\)</span>.</p>
+</blockquote></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span>← Previous page</span><span>HW 3</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%205.html"><span>Next page →</span><span>HW 5</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">HW 4</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#numerical-methods-i-homework-4" class="is-active" aria-current="location">1 Numerical Methods I, Homework 4</a></li><li style="--depth:1"><a href="#power-method-30-pts">1 Power Method [30 pts]</a></li><li style="--depth:2"><a href="#solution-to-1">1.1.1 Solution to 1</a></li><li style="--depth:1"><a href="#the-lu-iteration-algorithm-30-pts">2 The LU iteration algorithm [30 pts]</a></li><li style="--depth:2"><a href="#solution-to-2">1.2.1 Solution to 2</a></li><li style="--depth:1"><a href="#lu-and-qr-iteration-20-bonus-pts">4 LU and QR iteration [20 bonus pts]</a></li><li style="--depth:2"><a href="#a-10-bonus-pts">1.3.1 (a) [10 bonus pts]</a></li><li style="--depth:3"><a href="#solution-to-4a">1.3.1.1 Solution to 4(a)</a></li><li style="--depth:2"><a href="#b-10-bonus-pts">1.3.2 (b) [10 bonus pts]</a></li><li style="--depth:3"><a href="#solution-to-4b">1.3.2.1 Solution to 4(b)</a></li><li style="--depth:1"><a href="#sensitivity-of-eigenvalues-20-bonus-pts">5 Sensitivity of Eigenvalues [20 bonus pts]</a></li><li style="--depth:2"><a href="#solution-to-5">1.4.1 Solution to 5</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>

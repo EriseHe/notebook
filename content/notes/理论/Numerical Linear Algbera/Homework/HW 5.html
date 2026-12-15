@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>HW 5 — E.H. Notebook</title>
+<meta name="description" content="1 Numerical Methods I, Homework 5Schäfer, Fall 2026Deadline: Nov. 23 Monday, 4:55 pm1 Convergence of QR iteration [50 pts]For \boldsymbol{A}\in\mathbb{R}^{m\times m}, tak">
+<link rel="stylesheet" href="/notebook/assets/reader.css"><link rel="preload" href="/notebook/assets/fonts/texgyretermes-regular.otf" as="font" type="font/otf" crossorigin>
+<script defer src="/notebook/assets/reader.js"></script>
+
+<script src="/notebook/assets/math-config.js"></script><script defer id="MathJax-script" src="/notebook/assets/vendor/mathjax/tex-chtml-full.js"></script>
+</head><body data-layout="reader" data-has-notes="true" data-has-outline="true" data-notes-open="true" data-outline-open="true" data-search-index="/notebook/assets/search.json">
+<a class="skip-link" href="#article-body">Skip to content</a>
+<header class="toolbar"><div class="identity"><button class="icon-button" id="notes-toggle" aria-label="Toggle notes sidebar" aria-controls="notes-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/sidebar.svg" alt="" width="20" height="20"></button><a class="brand" href="/notebook/">E.H. Notebook</a></div>
+<nav class="top-navigation" aria-label="Notebook sections"><a href="/notebook/content/notes/index.html" aria-current="page">Notes</a><a href="/notebook/content/posts/index.html">Posts</a><a href="/notebook/content/research/index.html">Research</a></nav>
+<div class="reading-tools"><button class="icon-button appearance-toggle" id="appearance-toggle" aria-label="Reading text size" aria-controls="appearance-dialog">Aa</button><button class="icon-button" id="search-toggle" aria-label="Search notes" aria-keyshortcuts="Control+k Meta+k"><img src="/notebook/assets/icons/search.svg" alt="" width="20" height="20"></button><a class="icon-button github-link" href="https://github.com/EriseHe/notebook" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository"><img src="/notebook/assets/icons/github.svg" alt="" width="20" height="20"></a><button class="icon-button" id="outline-toggle" aria-label="Toggle outline" aria-controls="outline-sidebar" aria-expanded="true" ><img src="/notebook/assets/icons/outline.svg" alt="" width="20" height="20"></button></div></header>
+<div class="reader-layout"><aside class="notes-sidebar" id="notes-sidebar" aria-label="Notes navigation"><nav aria-label="Numerical Linear Algbera file hierarchy" data-sidebar-root="content/notes/理论/Numerical Linear Algbera"><a class="sidebar-root" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><ul class="notes-tree"><li class="folder-node" data-folder="content/notes/理论/Numerical Linear Algbera/Homework" data-active-branch="true"><div class="folder-row"><button class="tree-toggle folder-label" aria-controls="folder-209a64aec9e6" aria-expanded="true"><img class="folder-chevron" src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""><span>Homework</span></button></div><ul class="tree-children" id="folder-209a64aec9e6"><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%201.html"><span class="page-number"></span><span>HW 1</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%202.html"><span class="page-number"></span><span>HW 2</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%203.html"><span class="page-number"></span><span>HW 3</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%204.html"><span class="page-number"></span><span>HW 4</span></a></li><li class="file-node"><a class="note-link is-current" aria-current="page" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%205.html"><span class="page-number"></span><span>HW 5</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%206.html"><span class="page-number"></span><span>HW 6</span></a></li></ul></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/1.%20Vectors%20and%20Matrices.html"><span class="page-number">1</span><span>Vectors and Matrices</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/2.%20Storing%20Matrices%20%26%20Vectors.html"><span class="page-number">2</span><span>Storing Matrices &amp; Vectors</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/3.%20Lecture.html"><span class="page-number">3</span><span>LU Factorization and Zero Pivots</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/4.%20LU%20Factorization%20with%20Pivoting.html"><span class="page-number">4</span><span>LU Factorization with Pivoting</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/5.%20Least%20Squares%20and%20Gram-Schmidt.html"><span class="page-number">5</span><span>Least Squares and Gram-Schmidt</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/6.%20Error%20Bounds%20and%20Householder%20QR.html"><span class="page-number">6</span><span>Error Bounds and Householder QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html"><span class="page-number">7</span><span>Orthogonal Transformations and QR</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/8.%20Least%20Squares%20and%20Normal%20Equations.html"><span class="page-number">8</span><span>Least Squares and Normal Equations</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/9.%20Cholesky%20Factorization%20and%20Schur%20Complements.html"><span class="page-number">9</span><span>Cholesky Factorization and Schur Complements</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/10.%20Eigenvalues%20and%20Iterative%20Methods.html"><span class="page-number">10</span><span>Eigenvalues and Iterative Methods</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/11.%20Schur%20Factorization.html"><span class="page-number">11</span><span>Schur Factorization</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/12.%20Orthogonal%20Iteration.html"><span class="page-number">12</span><span>Orthogonal Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/13.%20QR%20without%20Shifts.html"><span class="page-number">13</span><span>QR without Shifts</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html"><span class="page-number">14</span><span>Hessenberg QR and Bulge Chasing</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html"><span class="page-number">15</span><span>Shifted QR Iteration</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html"><span class="page-number">16</span><span>Shift Strategies, Symmetric QR, and SVD</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/17.%20Golub-Kahan%20SVD%2C%20Arnoldi%20Process%2C%20and%20Krylov%20Subspaces.html"><span class="page-number">17</span><span>Golub-Kahan SVD, Arnoldi Process, and Krylov Subspaces</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/18.%20Krylov%20QR%20Factorization%2C%20Matrix%20Polynomials%2C%20and%20Arnoldi%20Optimality.html"><span class="page-number">18</span><span>Krylov QR Factorization, Matrix Polynomials, and Arnoldi Optimality</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/19.%20Arnoldi%20Optimality%2C%20Lanczos%20Iteration%2C%20and%20the%20Rayleigh-Ritz%20Method.html"><span class="page-number">19</span><span>Arnoldi Optimality, Lanczos Iteration, and the Rayleigh-Ritz Method</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/20.%20Rayleigh-Ritz%20Error%20Bounds%2C%20Selective%20Reorthogonalization%2C%20and%20Orthogonal%20Polynomials.html"><span class="page-number">20</span><span>Rayleigh-Ritz Error Bounds, Selective Reorthogonalization, and Orthogonal Polynomials</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/21.%20Orthogonal%20Polynomials%2C%20Gauss%20Quadrature%2C%20Finite-Precision%20Lanczos%2C%20and%20Matrix%20Functions.html"><span class="page-number">21</span><span>Orthogonal Polynomials, Gauss Quadrature, Finite-Precision Lanczos, and Matrix Functions</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/22.%20Lanczos%20Matrix%20Functions%2C%20Quadrature%2C%20and%20Low-Rank%20Approximation.html"><span class="page-number">22</span><span>Lanczos Matrix Functions, Quadrature, and Low-Rank Approximation</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/23.%20Nystrom%2C%20Pivoted%20Cholesky%2C%20and%20the%20Eckart-Young%20Theorem.html"><span class="page-number">23</span><span>Nystrom, Pivoted Cholesky, and the Eckart-Young Theorem</span></a></li><li class="file-node"><a class="note-link" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Midterm%20Study%20Plan.html"><span class="page-number"></span><span>Midterm Study Plan</span></a></li></ul></nav></aside>
+<main class="reading-viewport" id="reading-viewport" tabindex="-1"><article class="article"><header class="article-header"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/index.html">理论</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/index.html">Numerical Linear Algbera</a><span aria-hidden="true"> / </span><a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/index.html">Homework</a></nav><h1 id="reader-title">HW 5</h1></header><div id="article-body" class="prose"><h2 data-original-heading="Numerical Methods I, Homework 5" id="numerical-methods-i-homework-5">1 Numerical Methods I, Homework 5</h2>
+<p>Schäfer, Fall 2026</p>
+<p>Deadline: Nov.&nbsp;23 Monday, 4:55 pm</p>
+<h3 data-original-heading="1 Convergence of QR iteration [50 pts]" id="convergence-of-qr-iteration-50-pts">1 Convergence of QR iteration [50 pts]</h3>
+<p>For <span class="math inline">\(\boldsymbol{A}\in\mathbb{R}^{m\times m}\)</span>, take the bottom-right entry <span class="math inline">\(\mu_k=A^{(k)}_{m,m}\)</span> as the shift. The <strong>single-shift QR iteration</strong> starts with <span class="math display">\[
+\boldsymbol{A}^{(0)}=\boldsymbol{A}
+\tag{1}
+\]</span> and factors the shifted matrix before reversing the factors: <span class="math display">\[
+\boldsymbol{A}^{(k)}-\mu_k I=\boldsymbol{Q}_k\boldsymbol{R}_k,
+\tag{2}
+\]</span> <span class="math display">\[
+\boldsymbol{A}^{(k+1)}=\boldsymbol{R}_k\boldsymbol{Q}_k+\mu_k I.
+\tag{3}
+\]</span></p>
+<h4 data-original-heading="(a) [10 pts]" id="a-10-pts">1.1.1 (a) [10 pts]</h4>
+<p>If the initial matrix is upper Hessenberg, prove that every iterate has the same zero pattern below the first subdiagonal.</p>
+<h5 data-original-heading="Solution to 1(a)" id="solution-to-1a">1.1.1.1 Solution to 1(a)</h5>
+<blockquote>
+<p><strong>1. Factor with adjacent rotations.</strong> Suppose <span class="math inline">\(A^{(k)}\)</span> is upper Hessenberg. The shift changes only its diagonal. Let <span class="math inline">\(G_i\)</span> act from the left on rows <span class="math inline">\(i,i+1\)</span> to zero entry <span class="math inline">\((i+1,i)\)</span>. Then <span class="math display">\[
+R_k=G_{m-1}\cdots G_1(A^{(k)}-\mu_k I),
+\qquad Q_k=G_1^T\cdots G_{m-1}^T.
+\]</span> This uses the left-rotation convention in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html#givens-rotations">Lecture 7, §7.3</a>.</p>
+<p><strong>2. Track column <span class="math inline">\(j\)</span> of <span class="math inline">\(Q_k\)</span>.</strong> Write <span class="math inline">\(E_j=\operatorname{span}\{e_1,\ldots,e_j\}\)</span>. For <span class="math inline">\(j&lt;m\)</span>, apply the factors of <span class="math inline">\(Q_k\)</span> to <span class="math inline">\(e_j\)</span> from right to left: <span class="math display">\[
+\begin{aligned}
+G_i^T e_j&amp;=e_j &amp;&amp;(i&gt;j),\\
+G_j^T e_j&amp;\in\operatorname{span}\{e_j,e_{j+1}\},\\
+G_i^T E_{j+1}&amp;=E_{j+1} &amp;&amp;(i&lt;j).
+\end{aligned}
+\]</span> Thus <span class="math inline">\(Q_ke_j\in E_{j+1}\)</span>.</p>
+<p><strong>3. Reverse the factors.</strong> Upper triangularity gives <span class="math inline">\(R_kE_{j+1}\subseteq E_{j+1}\)</span>. Hence <span class="math display">\[
+A^{(k+1)}e_j=R_kQ_ke_j+\mu_ke_j\in E_{j+1}.
+\]</span> Column <span class="math inline">\(j\)</span> is zero below row <span class="math inline">\(j+1\)</span>. Induction from <span class="math inline">\(A^{(0)}=A\)</span> proves the claim. <span class="math inline">\(\square\)</span></p>
+</blockquote>
+<h4 data-original-heading="(b) [10 pts]" id="b-10-pts">1.1.2 (b) [10 pts]</h4>
+<p>Account for both halves of a shifted QR step on an upper Hessenberg matrix and show that the total cost is <span class="math inline">\(O(m^2)\)</span>.</p>
+<h5 data-original-heading="Solution to 1(b)" id="solution-to-1b">1.1.2.1 Solution to 1(b)</h5>
+<blockquote>
+<p><strong>1. Left rotations.</strong> When <span class="math inline">\(G_j\)</span> acts on rows <span class="math inline">\(j,j+1\)</span>, both rows are zero in columns <span class="math inline">\(1,\ldots,j-1\)</span>. It updates <span class="math inline">\(m-j+1\)</span> pairs of entries.</p>
+<p><strong>2. Right rotations.</strong> Apply <span class="math inline">\(G_1^T,\ldots,G_{m-1}^T\)</span> to <span class="math inline">\(R_k\)</span> in that order. Just before <span class="math inline">\(G_j^T\)</span>, column <span class="math inline">\(j\)</span> is a combination of the first <span class="math inline">\(j\)</span> columns of <span class="math inline">\(R_k\)</span>, and column <span class="math inline">\(j+1\)</span> is untouched. Both vanish below row <span class="math inline">\(j+1\)</span>, so the rotation updates at most <span class="math inline">\(j+1\)</span> pairs.</p>
+<p><strong>3. Count the pairs.</strong> Each pair costs a constant number of operations: <span class="math display">\[
+\begin{aligned}
+N_{\mathrm{left}}&amp;=\sum_{j=1}^{m-1}(m-j+1)=\frac{(m-1)(m+2)}{2},\\
+N_{\mathrm{right}}&amp;=\sum_{j=1}^{m-1}(j+1)=\frac{(m-1)(m+2)}{2}.
+\end{aligned}
+\]</span> Computing the rotations and shifting the diagonal cost another <span class="math inline">\(O(m)\)</span>. The total is <span class="math inline">\(O(m^2)\)</span> because we apply the rotations directly, as in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/14.%20Hessenberg%20QR%20and%20Bulge%20Chasing.html#qr-iteration-on-a-hessenberg-matrix">Lecture 14, §14.4</a>. <span class="math inline">\(\square\)</span></p>
+</blockquote>
+<h4 data-original-heading="(c) [10 pts]" id="c-10-pts">1.1.3 (c) [10 pts]</h4>
+<p>After the first <span class="math inline">\(m-2\)</span> left rotations, write the trailing block as <span class="math display">\[
+\begin{pmatrix}a&amp;b\\ \varepsilon&amp;0\end{pmatrix}.
+\tag{4}
+\]</span> Explain the zero in the corner and derive the next subdiagonal entry for <span class="math inline">\(a^2+\varepsilon^2&gt;0\)</span>: <span class="math display">\[
+A^{(k+1)}_{m,m-1}=-\frac{\varepsilon^2 b}{a^2+\varepsilon^2}.
+\tag{5}
+\]</span></p>
+<h5 data-original-heading="Solution to 1(c)" id="solution-to-1c">1.1.3.1 Solution to 1(c)</h5>
+<blockquote>
+<p><strong>1. Identify the last row.</strong> The shift sets <span class="math inline">\(A^{(k)}_{m,m}-\mu_k=0\)</span>. None of <span class="math inline">\(G_1,\ldots,G_{m-2}\)</span> touches row <span class="math inline">\(m\)</span>, so the corner stays zero and <span class="math inline">\(\varepsilon=A^{(k)}_{m,m-1}\)</span>.</p>
+<p><strong>2. Apply the last left rotation.</strong> Set <span class="math inline">\(r=\sqrt{a^2+\varepsilon^2}\)</span>, <span class="math inline">\(c=a/r\)</span> and <span class="math inline">\(s=\varepsilon/r\)</span>. On the last two rows, <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/7.%20Orthogonal%20Transformations%20and%20QR.html#the-two-dimensional-rotation">Lecture 7, §7.3.1</a> gives <span class="math display">\[
+\underbrace{\begin{pmatrix}c&amp;s\\-s&amp;c\end{pmatrix}}_{G}
+\begin{pmatrix}a&amp;b\\\varepsilon&amp;0\end{pmatrix}
+=
+\begin{pmatrix}r&amp;cb\\0&amp;-sb\end{pmatrix}.
+\]</span> Thus <span class="math inline">\(e_m^TR_k=-sb\,e_m^T\)</span>.</p>
+<p><strong>3. Apply the last right rotation.</strong> Earlier right rotations leave this row unchanged. The last two entries become <span class="math display">\[
+(0,-sb)G^T
+=(0,-sb)\begin{pmatrix}c&amp;-s\\s&amp;c\end{pmatrix}
+=(-s^2b,-scb).
+\]</span> Adding <span class="math inline">\(\mu_k I\)</span> changes only the diagonal. Hence <span class="math inline">\(A^{(k+1)}_{m,m-1}=-s^2b=-\varepsilon^2b/(a^2+\varepsilon^2)\)</span>. <span class="math inline">\(\square\)</span></p>
+<p><em>Note.</em> If <span class="math inline">\(r=0\)</span>, then <span class="math inline">\(\varepsilon=0\)</span> already. Deflate instead of dividing by zero.</p>
+</blockquote>
+<h4 data-original-heading="(d) [10 pts]" id="d-10-pts">1.1.4 (d) [10 pts]</h4>
+<p>Assume the last subdiagonal entry tends to zero and <span class="math inline">\(|a|\ge\alpha&gt;0\)</span> for all sufficiently large <span class="math inline">\(k\)</span>. What local convergence rate follows from (5)?</p>
+<h5 data-original-heading="Solution to 1(d)" id="solution-to-1d">1.1.4.1 Solution to 1(d)</h5>
+<blockquote>
+<p><strong>1. Bound <span class="math inline">\(b\)</span> uniformly.</strong> By <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html#shifted-qr-iteration">orthogonal similarity</a>, <span class="math display">\[
+A^{(k+1)}=Q_k^TA^{(k)}Q_k,\qquad \|A^{(k)}\|_2=\|A\|_2.
+\]</span> The shift satisfies <span class="math inline">\(|\mu_k|=|e_m^TA^{(k)}e_m|\le\|A\|_2\)</span>. Since <span class="math inline">\(b\)</span> is an entry after orthogonal left rotations, <span class="math display">\[
+|b|\le\|A^{(k)}-\mu_k I\|_2\le 2\|A\|_2.
+\]</span></p>
+<p><strong>2. Substitute in (5).</strong> Write <span class="math inline">\(e_k=|A^{(k)}_{m,m-1}|=|\varepsilon|\)</span>. Then <span class="math display">\[
+e_{k+1}=\frac{|b|e_k^2}{a^2+e_k^2}
+\le\frac{2\|A\|_2}{\alpha^2}e_k^2.
+\]</span> The last subdiagonal converges <strong>at least quadratically</strong>. This estimate is local; it does not guarantee convergence from every starting matrix. <span class="math inline">\(\square\)</span></p>
+<p><em>Symmetric case.</em> If <span class="math inline">\(A\)</span> is symmetric, <span class="math inline">\(A^{(k)}\)</span> is symmetric tridiagonal. The shifted last column is <span class="math inline">\(\varepsilon e_{m-1}\)</span>, so the first <span class="math inline">\(m-2\)</span> rotations give <span class="math inline">\(|b|\le|\varepsilon|\)</span>. The same estimate now gives <span class="math inline">\(e_{k+1}\le e_k^3/\alpha^2\)</span>. See <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html#local-convergence-rates-of-shifted-qr-iteration">Lecture 16, §16.6</a>.</p>
+</blockquote>
+<h4 data-original-heading="(e) [10 pts]" id="e-10-pts">1.1.5 (e) [10 pts]</h4>
+<p>Find a matrix for which the bottom-right shift never leads to deflation.</p>
+<h5 data-original-heading="Solution to 1(e)" id="solution-to-1e">1.1.5.1 Solution to 1(e)</h5>
+<blockquote>
+<p><strong>1. Start with a tie.</strong> For <span class="math inline">\(t\in\{-1,1\}\)</span>, let <span class="math display">\[
+A(t)=\begin{pmatrix}0&amp;t\\t&amp;0\end{pmatrix},\qquad A^{(0)}=A(1).
+\]</span> The shift is <span class="math inline">\(0\)</span>, equidistant from the eigenvalues <span class="math inline">\(1\)</span> and <span class="math inline">\(-1\)</span>.</p>
+<p><strong>2. Compute a step.</strong> With the rotation convention in (c), <span class="math display">\[
+G=\begin{pmatrix}0&amp;t\\-t&amp;0\end{pmatrix},
+\qquad R=GA(t)=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}.
+\]</span> Therefore <span class="math inline">\(RQ=RG^T=A(-t)\)</span>. Every step flips the sign, so <span class="math inline">\(A^{(k)}=A((-1)^k)\)</span> and <span class="math inline">\(|A^{(k)}_{2,1}|=1\)</span>. Here <span class="math inline">\(a=0\)</span> at every step, so (d) does not apply. <span class="math inline">\(\square\)</span></p>
+<p><em>Sign convention.</em> <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/16.%20Shift%20Strategies%2C%20Symmetric%20QR%2C%20and%20SVD.html#selecting-shifts-and-the-symmetry-counterexample">Lecture 16, §16.2</a> chooses <span class="math inline">\(R=I\)</span> and <span class="math inline">\(Q=A(1)\)</span> instead. The iterate then stays fixed. Both conventions fail to reduce the subdiagonal.</p>
+</blockquote>
+<h3 data-original-heading="2 Deflation upon Convergence [20 pts]" id="deflation-upon-convergence-20-pts">2 Deflation upon Convergence [20 pts]</h3>
+<p>Let <span class="math inline">\(\boldsymbol{H}\in\mathbb{R}^{m\times m}\)</span> be upper Hessenberg. Use an exact eigenvalue <span class="math inline">\(\lambda\)</span> as the shift: <span class="math display">\[
+\boldsymbol{H}-\lambda I=\boldsymbol{U}_1\boldsymbol{R}_1,
+\tag{6}
+\]</span> <span class="math display">\[
+\boldsymbol{H}_1=\boldsymbol{R}_1\boldsymbol{U}_1+\lambda I.
+\tag{7}
+\]</span></p>
+<h4 data-original-heading="(a) [10 pts]" id="a-10-pts-1">1.2.1 (a) [10 pts]</h4>
+<p>Assume <span class="math inline">\(H\)</span> is <strong>unreduced</strong>, i.e., <span class="math inline">\(H_{i+1,i}\ne0\)</span> for every <span class="math inline">\(1\le i&lt;m\)</span>. Show that a single step gives <span class="math display">\[
+H_1(m,:)=\lambda e_m^T.
+\tag{8}
+\]</span></p>
+<h5 data-original-heading="Solution to 2(a)" id="solution-to-2a">1.2.1.1 Solution to 2(a)</h5>
+<blockquote>
+<p><strong>1. Prove independence of the first <span class="math inline">\(m-1\)</span> columns.</strong> Set <span class="math inline">\(B=H-\lambda I\)</span>. Removing row <span class="math inline">\(1\)</span> and column <span class="math inline">\(m\)</span> leaves an upper triangular matrix whose diagonal consists of the original subdiagonal entries: <span class="math display">\[
+\det B[2:m,\,1:m-1]=\prod_{i=1}^{m-1}H_{i+1,i}\ne0.
+\]</span> Thus <span class="math inline">\(B[:,1:m-1]\)</span> has rank <span class="math inline">\(m-1\)</span>.</p>
+<p><strong>2. Locate the zero in <span class="math inline">\(R_1\)</span>.</strong> Multiplication by <span class="math inline">\(U_1^*\)</span> preserves rank. Since <span class="math inline">\(R_1=U_1^*B\)</span> is upper triangular, <span class="math display">\[
+R_1[:,1:m-1]=\begin{pmatrix}\widehat R\\0\end{pmatrix},
+\qquad \det\widehat R\ne0.
+\]</span> But <span class="math inline">\(\lambda\)</span> is an eigenvalue, so <span class="math display">\[
+0=\det B=\det(U_1)\det(\widehat R)(R_1)_{mm}.
+\]</span> Only the last factor can vanish. Hence <span class="math inline">\((R_1)_{mm}=0\)</span> and the entire last row of <span class="math inline">\(R_1\)</span> is zero.</p>
+<p><strong>3. Restore the shift.</strong> Now <span class="math display">\[
+e_m^TH_1=(e_m^TR_1)U_1+\lambda e_m^T=\lambda e_m^T.
+\]</span> This is the exact-shift argument in <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html#choosing-a-shift-and-deflation">Lecture 15, §15.4</a>. <span class="math inline">\(\square\)</span></p>
+<p><em>Note.</em> A real Hessenberg matrix can have a nonreal eigenvalue. For such a shift, use unitary QR with <span class="math inline">\(U_1^*\)</span>; for a real shift, <span class="math inline">\(U_1^*=U_1^T\)</span>.</p>
+</blockquote>
+<h4 data-original-heading="(b) [10 pts]" id="b-10-pts-1">1.2.2 (b) [10 pts]</h4>
+<p>Why does (8) let us reduce the size of the remaining eigenvalue problem?</p>
+<h5 data-original-heading="Solution to 2(b)" id="solution-to-2b">1.2.2.1 Solution to 2(b)</h5>
+<blockquote>
+<p><strong>1. Split off the eigenvalue.</strong> Since <span class="math inline">\(H_1=U_1^*HU_1\)</span>, the two matrices have the same characteristic polynomial. By (8), <span class="math display">\[
+H_1=\begin{pmatrix}\widehat H&amp;w\\0&amp;\lambda\end{pmatrix},
+\qquad
+\det(zI-H_1)=(z-\lambda)\det(zI-\widehat H).
+\]</span></p>
+<p><strong>2. Continue on the smaller block.</strong> Keep <span class="math inline">\(\lambda\)</span> and apply QR to <span class="math inline">\(\widehat H\)</span> of size <span class="math inline">\(m-1\)</span>. The column <span class="math inline">\(w\)</span> need not vanish. In floating-point arithmetic, <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html#a-practical-qr-iteration">practical deflation</a> sets a negligible last subdiagonal entry to zero before splitting the matrix. <span class="math inline">\(\square\)</span></p>
+</blockquote>
+<h3 data-original-heading="3 An implicit QR Factorization [15 bonus pts]" id="an-implicit-qr-factorization-15-bonus-pts">3 An implicit QR Factorization [15 bonus pts]</h3>
+<p>Restart the indexing with <span class="math inline">\(H_1=H\)</span>. For <span class="math inline">\(k\ge1\)</span>, let <span class="math display">\[
+H_k-\mu_k I=U_kR_k,\qquad H_{k+1}=R_kU_k+\mu_k I.
+\tag{9}
+\]</span> Prove the product identity <span class="math display">\[
+(U_1\cdots U_j)(R_j\cdots R_1)
+=(H-\mu_j I)\cdots(H-\mu_1 I).
+\tag{10}
+\]</span> Explain why it gives a QR factorization of the matrix polynomial <span class="math display">\[
+p_j(H)=(H-\mu_j I)\cdots(H-\mu_1 I).
+\tag{11}
+\]</span></p>
+<h4 data-original-heading="Solution to 3" id="solution-to-3">1.3.1 Solution to 3</h4>
+<blockquote>
+<p><strong>1. Move <span class="math inline">\(H_k\)</span> across <span class="math inline">\(U_k\)</span>.</strong> Multiplying the first relation in (9) by <span class="math inline">\(U_k\)</span> on the right gives <span class="math display">\[
+(H_k-\mu_k I)U_k=U_kR_kU_k=U_k(H_{k+1}-\mu_k I).
+\]</span> Cancel the shift to obtain <span class="math inline">\(H_kU_k=U_kH_{k+1}\)</span>.</p>
+<p><strong>2. Accumulate the orthogonal factors.</strong> Define <span class="math inline">\(V_0=I\)</span> and <span class="math inline">\(V_k=U_1\cdots U_k\)</span>. Starting from <span class="math inline">\(HV_0=V_0H_1\)</span>, induction gives <span class="math display">\[
+HV_k=(HV_{k-1})U_k=V_{k-1}H_kU_k=V_kH_{k+1}.
+\]</span> In particular, <span class="math inline">\(V_{j-1}(H_j-\mu_j I)=(H-\mu_j I)V_{j-1}\)</span>.</p>
+<p><strong>3. Accumulate the triangular factors in reverse order.</strong> For <span class="math inline">\(j=1\)</span>, <span class="math inline">\(V_1R_1=H-\mu_1 I\)</span>. For <span class="math inline">\(j\ge2\)</span>, <span class="math display">\[
+\begin{aligned}
+V_jR_j\cdots R_1
+&amp;=V_{j-1}(U_jR_j)R_{j-1}\cdots R_1\\
+&amp;=V_{j-1}(H_j-\mu_j I)R_{j-1}\cdots R_1\\
+&amp;=(H-\mu_j I)V_{j-1}R_{j-1}\cdots R_1\\
+&amp;=(H-\mu_j I)\cdots(H-\mu_1 I).
+\end{aligned}
+\]</span> The last equality uses the induction hypothesis at <span class="math inline">\(j-1\)</span>. Since <span class="math inline">\(V_j\)</span> is orthogonal (unitary for complex shifts) and <span class="math inline">\(R_j\cdots R_1\)</span> is upper triangular, these are QR factors of <span class="math inline">\(p_j(H)\)</span>. No inverse of a shifted matrix is needed. See <a href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/15.%20Shifted%20QR%20Iteration.html#relation-to-shifted-orthogonal-and-inverse-iteration">Lecture 15, §15.6</a>. <span class="math inline">\(\square\)</span></p>
+</blockquote></div><footer class="article-footer"><nav class="page-navigation" aria-label="Previous and next pages">
+    <a rel="prev" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%204.html"><span>← Previous page</span><span>HW 4</span></a>
+    <a rel="next" href="/notebook/content/notes/%E7%90%86%E8%AE%BA/Numerical%20Linear%20Algbera/Homework/HW%206.html"><span>Next page →</span><span>HW 6</span></a>
+  </nav></footer></article></main>
+<aside class="outline-sidebar" id="outline-sidebar" aria-label="Current note outline"><div class="outline-document"><button id="outline-fold" class="outline-fold" aria-label="Collapse or expand outline entries" aria-expanded="true" aria-controls="outline-items"><img src="/notebook/assets/icons/chevron.svg" width="12" height="12" alt=""></button><a class="outline-title" href="#reader-title">HW 5</a></div><div class="outline-contents" id="outline-contents"><div id="outline-progress" class="outline-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-controls="reading-viewport"><span class="outline-marker"></span></div><ol id="outline-items"><li style="--depth:0"><a href="#numerical-methods-i-homework-5" class="is-active" aria-current="location">1 Numerical Methods I, Homework 5</a></li><li style="--depth:1"><a href="#convergence-of-qr-iteration-50-pts">1 Convergence of QR iteration [50 pts]</a></li><li style="--depth:2"><a href="#a-10-pts">1.1.1 (a) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-1a">1.1.1.1 Solution to 1(a)</a></li><li style="--depth:2"><a href="#b-10-pts">1.1.2 (b) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-1b">1.1.2.1 Solution to 1(b)</a></li><li style="--depth:2"><a href="#c-10-pts">1.1.3 (c) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-1c">1.1.3.1 Solution to 1(c)</a></li><li style="--depth:2"><a href="#d-10-pts">1.1.4 (d) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-1d">1.1.4.1 Solution to 1(d)</a></li><li style="--depth:2"><a href="#e-10-pts">1.1.5 (e) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-1e">1.1.5.1 Solution to 1(e)</a></li><li style="--depth:1"><a href="#deflation-upon-convergence-20-pts">2 Deflation upon Convergence [20 pts]</a></li><li style="--depth:2"><a href="#a-10-pts-1">1.2.1 (a) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-2a">1.2.1.1 Solution to 2(a)</a></li><li style="--depth:2"><a href="#b-10-pts-1">1.2.2 (b) [10 pts]</a></li><li style="--depth:3"><a href="#solution-to-2b">1.2.2.1 Solution to 2(b)</a></li><li style="--depth:1"><a href="#an-implicit-qr-factorization-15-bonus-pts">3 An implicit QR Factorization [15 bonus pts]</a></li><li style="--depth:2"><a href="#solution-to-3">1.3.1 Solution to 3</a></li></ol></div></aside></div>
+<button class="sidebar-scrim" tabindex="-1" aria-label="Close sidebar" hidden></button>
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-label"><form method="dialog" class="search-heading"><label id="search-label" for="search-input">Search notes</label><button value="close" aria-label="Close search">×</button></form><input id="search-input" type="search" placeholder="Title, topic, or phrase…" autocomplete="off"><p id="search-status" role="status">Search the published notes on this site.</p><ol id="search-results"></ol></dialog>
+<dialog id="appearance-dialog" class="appearance-dialog" aria-labelledby="appearance-label"><form method="dialog"><h2 id="appearance-label">Reading appearance</h2><button aria-label="Close text settings">×</button></form><p class="settings-label">Typeface</p><div class="font-options"><button data-font="termes">Classic textbook<small>TeX Gyre Termes</small></button><button data-font="stix">STIX Two Text<small>Original reader</small></button></div><p class="settings-label">Text size</p><div class="size-options"><button data-size="18">Compact</button><button data-size="20">Comfortable</button><button data-size="22">Large</button></div></dialog>
+</body></html>
